@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-require_once __DIR__ . '/../includes/bootstrap.php';
-require_once __DIR__ . '/../includes/auth_guard.php';
+require_once __DIR__ . '/../../includes/bootstrap.php';
+require_once __DIR__ . '/../../includes/auth_guard.php';
 
 // Arahkan user ke halaman dasbor yang sesuai dengan role di sesi (atau cek ke DB jika belum ada)
 $userRepo = new UserRepository($pdo);

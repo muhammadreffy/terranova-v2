@@ -23,6 +23,6 @@ if (isset($requiredRole) && is_string($requiredRole) && $requiredRole !== '') {
     }
 
     if ($roleName !== $requiredRole) {
-        redirect(getDashboardPathByRole($roleName));
+        abortError(403, 'Akses Ditolak', 'Anda tidak memiliki izin untuk mengakses halaman dasbor ini.');
     }
 }

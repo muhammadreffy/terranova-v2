@@ -2,16 +2,111 @@
 
 declare(strict_types=1);
 
+// Aktifkan output buffering agar HTML setengah jadi bisa dibersihkan saat terjadi error
+if (ob_get_level() === 0) {
+    ob_start();
+}
+
 $autoloadFile = dirname(__DIR__) . '/vendor/autoload.php';
 if (is_file($autoloadFile)) {
     require_once $autoloadFile;
 }
 
-$appConfig  = require_once __DIR__ . '/../config/app.php';
+$appConfig = require_once __DIR__ . '/../config/app.php';
+require_once __DIR__ . '/functions.php';
+
+/**
+ * Catat detail error ke storage/logs/app.log dan tampilkan halaman 500 sesuai mode APP_DEBUG.
+ */
+$handleAppError = static function (
+    string $type,
+    string $message,
+    string $file,
+    int $line,
+    string $trace = ''
+) use ($appConfig): void {
+    $logDir  = dirname(__DIR__) . '/storage/logs';
+    $logFile = $logDir . '/app.log';
+
+    if (!is_dir($logDir)) {
+        @mkdir($logDir, 0775, true);
+    }
+
+    $timestamp = date('Y-m-d H:i:s');
+    $logEntry  = sprintf("[%s] [%s] %s in %s:%d\n", $timestamp, $type, $message, $file, $line);
+    if ($trace !== '') {
+        $logEntry .= $trace . "\n";
+    }
+
+    @file_put_contents($logFile, $logEntry, FILE_APPEND | LOCK_EX);
+
+    if (ob_get_level() > 0) {
+        ob_clean();
+    }
+
+    if (!headers_sent()) {
+        http_response_code(500);
+    }
+
+    $isDebug = (bool) ($appConfig['debug'] ?? false);
+
+    if ($isDebug) {
+        echo '<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8">'
+            . '<meta name="viewport" content="width=device-width, initial-scale=1.0">'
+            . '<title>Debug Error — ' . e((string) ($appConfig['name'] ?? 'Terranova')) . '</title>'
+            . '<style>body{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;background:#111a17;color:#f8f9f7;padding:24px;line-height:1.6;}'
+            . '.box{max-width:900px;margin:0 auto;background:#182c25;border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:24px;}'
+            . '.badge{display:inline-block;background:#d4f34a;color:#111a17;font-weight:700;padding:2px 10px;border-radius:999px;font-size:12px;}'
+            . 'pre{background:#0c1411;padding:16px;border-radius:12px;overflow-x:auto;font-size:13px;color:#d7dfda;}</style></head><body>'
+            . '<div class="box">'
+            . '<span class="badge">' . e($type) . '</span>'
+            . '<h1 style="margin:12px 0 8px;font-size:20px;">' . e($message) . '</h1>'
+            . '<p style="color:#d7dfda;font-size:14px;">File: <strong>' . e($file) . '</strong> pada baris <strong>' . $line . '</strong></p>';
+        if ($trace !== '') {
+            echo '<pre>' . e($trace) . '</pre>';
+        }
+        echo '</div></body></html>';
+        return;
+    }
+
+    require dirname(__DIR__) . '/views/errors/500.php';
+};
+
+// Tangkap seluruh uncaught Exception/Throwable (termasuk PDOException)
+set_exception_handler(static function (Throwable $exception) use ($handleAppError): void {
+    $handleAppError(
+        $exception::class,
+        $exception->getMessage(),
+        $exception->getFile(),
+        $exception->getLine(),
+        $exception->getTraceAsString()
+    );
+    exit(1);
+});
+
+// Tangkap fatal error PHP yang tidak melewati exception handler
+register_shutdown_function(static function () use ($handleAppError): void {
+    $lastError = error_get_last();
+    if ($lastError === null) {
+        return;
+    }
+
+    $fatalTypes = [E_ERROR, E_PARSE, E_CORE_ERROR, E_COMPILE_ERROR];
+    if (!in_array($lastError['type'], $fatalTypes, true)) {
+        return;
+    }
+
+    $handleAppError(
+        'FatalError',
+        (string) $lastError['message'],
+        (string) $lastError['file'],
+        (int) $lastError['line']
+    );
+});
+
 $pdo        = require_once __DIR__ . '/../config/database.php';
 $mailConfig = require_once __DIR__ . '/../config/mail.php';
 
-require_once __DIR__ . '/functions.php';
 require_once __DIR__ . '/../src/UserRepository.php';
 require_once __DIR__ . '/../src/OtpRepository.php';
 require_once __DIR__ . '/../src/MailerService.php';
