@@ -76,14 +76,19 @@ terranova-tubes/
 ├── resources/
 │   └── css/
 │       └── app.css         # Source CSS Tailwind v4 (@import "tailwindcss" & @theme)
-├── src/                    # Class OOP Mandiri (Constructor Injection)
-│   ├── UserRepository.php  # Query users, user_profiles, levels, user_level_histories (+ PDO Transaction)
-│   ├── OtpRepository.php   # Query email_otps & sliding-window rate limiting
-│   └── MailerService.php   # Pembungkus PHPMailer SMTP untuk pengiriman kode OTP
+├── src/                    # Class OOP Mandiri per Domain (Constructor Injection)
+│   ├── Auth/
+│   │   └── OtpRepository.php   # Query email_otps & sliding-window rate limiting
+│   ├── User/
+│   │   └── UserRepository.php  # Query users, user_profiles, levels, user_level_histories (+ PDO Transaction)
+│   └── Mail/
+│       └── MailerService.php   # Pembungkus PHPMailer SMTP untuk pengiriman kode OTP
 ├── storage/                # Log aplikasi (storage/logs/app.log) & uploads
 ├── composer.json
 └── package.json
 ```
+
+> **Konvensi Domain di `src/`:** Setiap class repository maupun service di dalam `src/` dikelompokkan berdasarkan domain/fiturnya (saat ini `Auth/`, `User/`, dan `Mail/`). Untuk pengembangan fitur selanjutnya, ikuti pola subfolder domain yang sama seperti `src/Events/`, `src/Rewards/`, atau `src/Gamification/` lalu daftarkan melalui `require_once` di `includes/bootstrap.php`.
 
 ---
 

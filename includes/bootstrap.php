@@ -107,6 +107,6 @@ register_shutdown_function(static function () use ($handleAppError): void {
 $pdo        = require_once __DIR__ . '/../config/database.php';
 $mailConfig = require_once __DIR__ . '/../config/mail.php';
 
-require_once __DIR__ . '/../src/UserRepository.php';
-require_once __DIR__ . '/../src/OtpRepository.php';
-require_once __DIR__ . '/../src/MailerService.php';
+require_once __DIR__ . '/../src/User/UserRepository.php';
+require_once __DIR__ . '/../src/Auth/OtpRepository.php';
+require_once __DIR__ . '/../src/Mail/MailerService.php';
