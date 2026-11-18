@@ -5,17 +5,10 @@
             <!-- Kolom 1: Brand & Info Kontak -->
             <div class="lg:col-span-5 space-y-4">
                 <a href="/index.php" class="inline-flex items-center gap-2.5">
-                    <div
-                        class="w-8 h-8 rounded-lg bg-lime-accent flex items-center justify-center text-ink">
-                        <svg
-                            class="w-5 h-5"
-                            viewBox="0 0 24 24"
-                            fill="currentColor"
-                            aria-hidden="true">
-                            <path
-                                d="M17.657 4.343a1 1 0 0 1 .282.905c-.445 3.116-1.89 5.792-4.293 7.826a11.95 11.95 0 0 1-4.889 2.464l-1.343 1.343a1 1 0 1 1-1.414-1.414l1.39-1.39C6.122 10.618 7.51 6.72 10.757 4.62c1.995-1.29 4.44-1.577 6.9-.277Z" />
-                        </svg>
-                    </div>
+                    <img
+                        class="w-8 h-8 sm:w-9 sm:h-9 rounded-lg object-cover group-hover:scale-105 transition-transform"
+                        src="<?= asset('images/logos/lime-to-green.webp') ?>"
+                        alt="Logo Terranova" />
                     <span class="text-lg font-extrabold tracking-tight text-white">Terranova</span>
                 </a>
 

@@ -238,3 +238,22 @@ if (!function_exists('abortError')) {
         exit;
     }
 }
+
+// Bikin URL dasar otomatis sesuai domain yang lagi aktif (Herd / server asli)
+if (!function_exists('base_url')) {
+    function base_url(string $path = ''): string
+    {
+        $protocol = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https://' : 'http://';
+        $host = $_SERVER['HTTP_HOST'] ?? 'localhost';
+
+        return $protocol . $host . '/' . ltrim($path, '/');
+    }
+}
+
+// Helper khusus buat manggil file di dalam folder public/assets/
+if (!function_exists('asset')) {
+    function asset(string $path): string
+    {
+        return base_url('assets/' . ltrim($path, '/'));
+    }
+}
