@@ -32,10 +32,15 @@ terranova-tubes/
 │   ├── seeders/            # Seeder roles, levels, users, dan admin
 │   └── schema_full.sql     # Skema database lengkap siap import
 ├── includes/
-│   ├── bootstrap.php       # Inisialisasi utama (autoloader, config, PDO, functions, repositories)
-│   ├── functions.php       # Helper prosedural: e(), redirect(), CSRF, flash/modal, role helpers
-│   ├── auth_guard.php      # Proteksi halaman terautentikasi & validasi role
-│   └── guest_guard.php     # Redirect otomatis user yang sudah login ke dashboard masing-masing
+│   ├── bootstrap.php       # Inisialisasi utama (autoloader, config, PDO, helpers, repositories)
+│   ├── helpers/
+│   │   ├── security.php    # Sanitasi HTML e(), token CSRF, dan whitelist role
+│   │   ├── url.php         # Redirect halaman, base_url(), asset(), dan rute dasbor per role
+│   │   ├── session.php     # Regenerasi session, flash message, dan modal status autentikasi
+│   │   └── http.php        # Penanganan respons error HTTP via abortError()
+│   └── guards/
+│       ├── auth_guard.php  # Proteksi halaman terautentikasi & validasi role
+│       └── guest_guard.php # Redirect otomatis user yang sudah login ke dashboard masing-masing
 ├── public/                 # Document Root (Alur Logika & Entry Point)
 │   ├── index.php           # Entry point landing page
 │   ├── about.php           # Entry point halaman ringkasan arsitektur
@@ -98,7 +103,7 @@ terranova-tubes/
 
 Setiap file di `public/` disusun secara lurus dari atas ke bawah:
 
-1. **Bootstrap & Guard:** Memuat `includes/bootstrap.php`, lalu `includes/auth_guard.php` (untuk halaman dashboard) atau `includes/guest_guard.php` (untuk `login.php` dan `register.php`).
+1. **Bootstrap & Guard:** Memuat `includes/bootstrap.php`, lalu `includes/guards/auth_guard.php` (untuk halaman dashboard) atau `includes/guards/guest_guard.php` (untuk `login.php` dan `register.php`).
 2. **Inisialisasi Repository/Service:** Menginstansiasi `UserRepository($pdo)`, `OtpRepository($pdo)`, atau `MailerService($mailConfig)` sesuai kebutuhan halaman.
 3. **Handler `POST` (PRG Pattern):** Memvalidasi CSRF token, memproses input form, menjalankan query/transaksi PDO, menyimpan pesan flash/modal ke `$_SESSION`, lalu melakukan `redirect(...)`.
 4. **Render View:** Memanggil file tampilan di `views/` (`require_once __DIR__ . '/../views/...'`) yang sudah membungkus `views/layouts/header.php` dan `views/layouts/footer.php` beserta `views/partials/auth-status-modal.php` (jika ada payload modal di session).

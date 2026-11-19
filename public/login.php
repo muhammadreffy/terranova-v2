@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/../includes/bootstrap.php';
-require_once __DIR__ . '/../includes/guest_guard.php';
+require_once __DIR__ . '/../includes/guards/guest_guard.php';
 
 // Pengaturan OTP login: masa berlaku 5 menit, maksimal 3 kali kirim per 10 menit
 const LOGIN_OTP_EXPIRY_MINUTES = 5;

@@ -13,7 +13,10 @@ if (is_file($autoloadFile)) {
 }
 
 $appConfig = require_once __DIR__ . '/../config/app.php';
-require_once __DIR__ . '/functions.php';
+require_once __DIR__ . '/helpers/security.php';
+require_once __DIR__ . '/helpers/url.php';
+require_once __DIR__ . '/helpers/session.php';
+require_once __DIR__ . '/helpers/http.php';
 
 /**
  * Catat detail error ke storage/logs/app.log dan tampilkan halaman 500 sesuai mode APP_DEBUG.
