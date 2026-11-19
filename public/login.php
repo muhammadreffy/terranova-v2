@@ -165,13 +165,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         unset($_SESSION['login'], $_SESSION['login_otp_attempts']);
         regenerate_session();
 
-        $roleName = (string) ($user['role_name'] ?? 'User');
+        $roleName    = (string) ($user['role_name'] ?? 'User');
+        $accountType = (string) ($user['account_type'] ?? 'personal');
 
         $_SESSION['user_id']      = (int) $user['id'];
         $_SESSION['user_email']   = (string) $user['email'];
         $_SESSION['role_id']      = (int) $user['role_id'];
         $_SESSION['role_name']    = $roleName;
-        $_SESSION['account_type'] = (string) $user['account_type'];
+        $_SESSION['account_type'] = $accountType;
 
         setAuthModal(
             'login',
@@ -180,7 +181,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             'Lanjut ke Dasbor'
         );
 
-        redirect(getDashboardPathByRole($roleName));
+        redirect(getDashboardPathByRole($roleName, $accountType));
     }
 
     redirect('/login.php');

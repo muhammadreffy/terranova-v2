@@ -26,15 +26,20 @@ if (!function_exists('redirect')) {
 
 if (!function_exists('getDashboardPathByRole')) {
     /**
-     * Tentukan URL halaman dasbor berdasarkan role user.
+     * Tentukan URL halaman dasbor berdasarkan role dan tipe akun user.
      */
-    function getDashboardPathByRole(?string $roleName): string
+    function getDashboardPathByRole(?string $roleName, ?string $accountType = null): string
     {
-        return match ($roleName) {
-            'Admin'   => '/dashboard/admin.php',
-            'Partner' => '/dashboard/partner.php',
-            default   => '/dashboard/volunteer.php',
-        };
+        if ($roleName === 'Admin') {
+            return '/dashboard/admin.php';
+        }
+
+        // Akun bertipe business tetap diarahkan ke dasbor Partner (termasuk saat mode onboarding)
+        if ($roleName === 'Partner' || $accountType === 'business') {
+            return '/dashboard/partner.php';
+        }
+
+        return '/dashboard/volunteer.php';
     }
 }
 

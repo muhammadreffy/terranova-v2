@@ -209,7 +209,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             'Mulai Jelajahi Dasbor'
         );
 
-        redirect('/dashboard/volunteer.php');
+        redirect(getDashboardPathByRole($created['role_name'], $created['account_type']));
     }
 
     redirect('/register.php');

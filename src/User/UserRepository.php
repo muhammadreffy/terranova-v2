@@ -84,17 +84,39 @@ class UserRepository
      */
     public function getRoleNameByUserId(int $userId): ?string
     {
+        $info = $this->getAccessInfoByUserId($userId);
+
+        return $info !== null ? $info['role_name'] : null;
+    }
+
+    /**
+     * Ambil nama role dan tipe akun milik user berdasarkan user ID.
+     *
+     * @return array{role_name: string, account_type: string}|null
+     */
+    public function getAccessInfoByUserId(int $userId): ?array
+    {
         $stmt = $this->pdo->prepare(
-            'SELECT `r`.`name`
+            'SELECT `r`.`name` AS `role_name`, `art`.`account_type` AS `account_type`
              FROM `users` AS `u`
              INNER JOIN `roles` AS `r` ON `r`.`id` = `u`.`role_id`
+             INNER JOIN `account_role_types` AS `art`
+                 ON `art`.`account_type` = `u`.`account_type`
+                 AND `art`.`role_id` = `u`.`role_id`
              WHERE `u`.`id` = :user_id
              LIMIT 1'
         );
         $stmt->execute(['user_id' => $userId]);
         $row = $stmt->fetch();
 
-        return $row !== false ? (string) $row['name'] : null;
+        if ($row === false) {
+            return null;
+        }
+
+        return [
+            'role_name'    => (string) $row['role_name'],
+            'account_type' => (string) $row['account_type'],
+        ];
     }
 
     /**

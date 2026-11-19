@@ -1,6 +1,5 @@
 -- =============================================================================
 -- Terranova Database Schema (schema_full.sql)
--- Sumber Kebenaran: database/migrations/ (001 s/d 028)
 -- Total: 28 tabel dari 9 modul
 -- Kompatibilitas Target: MySQL 9.7.1
 -- =============================================================================

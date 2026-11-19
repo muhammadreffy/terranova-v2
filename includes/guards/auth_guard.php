@@ -8,21 +8,42 @@ if (empty($_SESSION['user_id'])) {
     redirect('/login.php');
 }
 
-// Jika halaman mensyaratkan role tertentu, cek kesesuaiannya dan arahkan ke dasbor yang benar
+// Jika halaman mensyaratkan role tertentu, cek kesesuaian role dan tipe akunnya
 if (isset($requiredRole) && is_string($requiredRole) && $requiredRole !== '') {
     $roleName = isset($_SESSION['role_name']) && is_string($_SESSION['role_name'])
         ? $_SESSION['role_name']
         : null;
+    $accountType = isset($_SESSION['account_type']) && is_string($_SESSION['account_type'])
+        ? $_SESSION['account_type']
+        : null;
 
-    if (($roleName === null || $roleName === '') && isset($pdo) && $pdo instanceof PDO) {
+    if (($roleName === null || $roleName === '' || $accountType === null || $accountType === '') && isset($pdo) && $pdo instanceof PDO) {
         $guardUserRepo = new UserRepository($pdo);
-        $roleName      = $guardUserRepo->getRoleNameByUserId((int) $_SESSION['user_id']);
-        if ($roleName !== null) {
-            $_SESSION['role_name'] = $roleName;
+        $accessInfo    = $guardUserRepo->getAccessInfoByUserId((int) $_SESSION['user_id']);
+        if ($accessInfo !== null) {
+            $roleName                 = $accessInfo['role_name'];
+            $accountType              = $accessInfo['account_type'];
+            $_SESSION['role_name']    = $roleName;
+            $_SESSION['account_type'] = $accountType;
         }
     }
 
-    if ($roleName !== $requiredRole) {
+    // Izinkan akun bertipe business mengakses dasbor Partner (termasuk saat masih berstatus onboarding)
+    $hasPartnerAccess = $roleName === 'Partner' || $accountType === 'business';
+
+    if ($requiredRole === 'Partner') {
+        if (!$hasPartnerAccess) {
+            abortError(403, 'Akses Ditolak', 'Anda tidak memiliki izin untuk mengakses halaman dasbor ini.');
+        }
+    } elseif ($requiredRole === 'User') {
+        // Jaga akun bisnis tetap berada di jalur dasbor Partner
+        if ($accountType === 'business' && $roleName !== 'Admin') {
+            redirect('/dashboard/partner.php');
+        }
+        if ($roleName !== 'User') {
+            abortError(403, 'Akses Ditolak', 'Anda tidak memiliki izin untuk mengakses halaman dasbor ini.');
+        }
+    } elseif ($roleName !== $requiredRole) {
         abortError(403, 'Akses Ditolak', 'Anda tidak memiliki izin untuk mengakses halaman dasbor ini.');
     }
 }
