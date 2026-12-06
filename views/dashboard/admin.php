@@ -3,6 +3,62 @@
 declare(strict_types=1);
 
 require __DIR__ . '/../layouts/header.php';
+
+$counts = is_array($partnerCounts ?? null) ? $partnerCounts : [
+    'pending'  => 0,
+    'approved' => 0,
+    'rejected' => 0,
+    'total'    => 0,
+];
+$applications     = is_array($partnerApplications ?? null) ? $partnerApplications : [];
+$pendingApps      = is_array($pendingPartnerApplications ?? null) ? $pendingPartnerApplications : [];
+$statusFilter     = is_string($partnerStatusFilter ?? null) ? $partnerStatusFilter : 'all';
+$flashErr         = is_string($flashError ?? null) ? $flashError : null;
+$rejectErr        = is_string($rejectError ?? null) ? $rejectError : null;
+$rejectAppId      = is_int($rejectApplicationId ?? null) ? $rejectApplicationId : 0;
+$oldRejectReason  = is_string($oldRejectionReason ?? null) ? $oldRejectionReason : '';
+
+$admin = is_array($adminProfile ?? null) ? $adminProfile : [
+    'display_name' => 'Admin Terranova',
+    'email'        => 'admin@terranova.id',
+    'role_name'    => 'Admin',
+    'initials'     => 'AT',
+];
+$kpi = is_array($kpiSummary ?? null) ? $kpiSummary : [
+    'total_users'          => 0,
+    'volunteer_count'      => 0,
+    'partner_count'        => 0,
+    'total_points_balance' => 0,
+    'pending_events'       => 0,
+    'published_events'     => 0,
+    'total_events'         => 0,
+    'pending_rewards'      => 0,
+    'active_rewards'       => 0,
+];
+$gamification = is_array($gamificationSummary ?? null) ? $gamificationSummary : [
+    'active_levels_count'            => 0,
+    'base_level_label'               => 'Belum ada level aktif',
+    'active_badges_count'            => 0,
+    'active_event_categories_count'  => 0,
+    'event_categories_preview'       => 'Belum ada kategori kegiatan aktif',
+    'active_reward_categories_count' => 0,
+    'reward_categories_preview'      => 'Belum ada kategori reward aktif',
+];
+$pendingEvts = is_array($pendingEvents ?? null) ? $pendingEvents : [];
+$pendingRwds = is_array($pendingRewards ?? null) ? $pendingRewards : [];
+$recentTx    = is_array($recentTransactions ?? null) ? $recentTransactions : [];
+
+$totalPendingQueue = (int) $counts['pending'] + (int) $kpi['pending_events'] + (int) $kpi['pending_rewards'];
+
+$rejectTargetName = '';
+if ($rejectAppId > 0) {
+    foreach ($applications as $appItem) {
+        if ((int) ($appItem['id'] ?? 0) === $rejectAppId) {
+            $rejectTargetName = (string) ($appItem['business_name'] ?? '');
+            break;
+        }
+    }
+}
 ?>
 <?php if (!empty($authModal)): ?>
   <?php require __DIR__ . '/../partials/auth-status-modal.php'; ?>
@@ -112,7 +168,7 @@ require __DIR__ . '/../layouts/header.php';
       </a>
 
       <a
-        href="#"
+        href="#partner-applications-section"
         class="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-ink/80 hover:text-ink hover:bg-bento text-sm font-medium transition-colors group">
         <div class="flex items-center gap-3">
           <svg
@@ -131,7 +187,7 @@ require __DIR__ . '/../layouts/header.php';
         </div>
         <span
           class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10px] font-extrabold">
-          2
+          <?= (int) $counts['pending'] ?>
         </span>
       </a>
 
@@ -160,7 +216,7 @@ require __DIR__ . '/../layouts/header.php';
         </div>
         <span
           class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10px] font-extrabold">
-          4
+          <?= (int) $kpi['pending_events'] ?>
         </span>
       </a>
 
@@ -202,7 +258,7 @@ require __DIR__ . '/../layouts/header.php';
         </div>
         <span
           class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10px] font-extrabold">
-          3
+          <?= (int) $kpi['pending_rewards'] ?>
         </span>
       </a>
 
@@ -299,14 +355,14 @@ require __DIR__ . '/../layouts/header.php';
       <div class="flex items-center gap-3">
         <div
           class="w-10 h-10 rounded-full bg-forest text-lime-accent flex items-center justify-center font-extrabold text-sm ring-2 ring-lime-accent shrink-0">
-          AT
+          <?= e((string) $admin['initials']) ?>
         </div>
         <div class="min-w-0 flex-1">
           <div class="text-xs font-extrabold text-ink truncate">
-            Admin Terranova
+            <?= e((string) $admin['display_name']) ?>
           </div>
           <div class="text-[11px] font-medium text-muted truncate">
-            Pengelola Platform
+            <?= e((string) $admin['email']) ?>
           </div>
         </div>
       </div>
@@ -418,6 +474,14 @@ require __DIR__ . '/../layouts/header.php';
 
   <div
     class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6 sm:space-y-8">
+    <?php if ($flashErr !== null && $rejectAppId === 0): ?>
+      <div class="p-4 rounded-2xl bg-rose-50 border border-rose-200 flex items-start gap-3" role="alert">
+        <svg class="w-5 h-5 text-rose-600 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 3.75h.008v.008H12v-.008Z" />
+        </svg>
+        <p class="text-xs sm:text-sm font-medium text-rose-900"><?= e($flashErr) ?></p>
+      </div>
+    <?php endif; ?>
     <section
       aria-label="Ringkasan Metrik Ekosistem"
       class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-5">
@@ -446,10 +510,10 @@ require __DIR__ . '/../layouts/header.php';
         <div class="mt-4">
           <div
             class="text-2xl sm:text-3xl font-extrabold text-ink tracking-tight">
-            1.420 Akun
+            <?= e(number_format((int) $kpi['total_users'], 0, ',', '.')) ?> Akun
           </div>
           <p class="mt-1 text-xs text-muted">
-            1.365 Volunteer • 55 Partner Terverifikasi
+            <?= e(number_format((int) $kpi['volunteer_count'], 0, ',', '.')) ?> Volunteer • <?= e(number_format((int) $kpi['partner_count'], 0, ',', '.')) ?> Partner Terverifikasi
           </p>
         </div>
       </div>
@@ -479,10 +543,10 @@ require __DIR__ . '/../layouts/header.php';
         <div class="mt-4">
           <div
             class="text-2xl sm:text-3xl font-extrabold text-ink tracking-tight">
-            9 Pengajuan
+            <?= e(number_format($totalPendingQueue, 0, ',', '.')) ?> Pengajuan
           </div>
           <p class="mt-1 text-xs text-muted">
-            2 Partner, 4 Event, 3 Reward Pending
+            <?= (int) $counts['pending'] ?> Partner, <?= (int) $kpi['pending_events'] ?> Event, <?= (int) $kpi['pending_rewards'] ?> Reward Pending
           </p>
         </div>
       </div>
@@ -512,10 +576,10 @@ require __DIR__ . '/../layouts/header.php';
         <div class="mt-4">
           <div
             class="text-2xl sm:text-3xl font-extrabold text-ink tracking-tight">
-            24 Kegiatan
+            <?= e(number_format((int) $kpi['published_events'], 0, ',', '.')) ?> Kegiatan
           </div>
           <p class="mt-1 text-xs text-muted">
-            Aktif di zona WIB, WITA, WIT
+            <?= e(number_format((int) $kpi['total_events'], 0, ',', '.')) ?> total kegiatan terdaftar
           </p>
         </div>
       </div>
@@ -545,7 +609,7 @@ require __DIR__ . '/../layouts/header.php';
         <div class="mt-4">
           <div
             class="text-2xl sm:text-3xl font-extrabold text-ink tracking-tight">
-            84.500 Poin
+            <?= e(number_format((int) $kpi['total_points_balance'], 0, ',', '.')) ?> Poin
           </div>
           <p class="mt-1 text-xs text-muted">
             Total saldo poin beredar pengguna
@@ -575,202 +639,429 @@ require __DIR__ . '/../layouts/header.php';
               class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-forest text-white text-xs font-bold shadow-2xs">
               <span>Semua</span>
               <span
-                class="px-1.5 py-0.2 rounded-md bg-lime-accent text-ink text-[10px] font-extrabold">9</span>
+                class="px-1.5 py-0.2 rounded-md bg-lime-accent text-ink text-[10px] font-extrabold"><?= (int) $totalPendingQueue ?></span>
             </span>
-            <span
-              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-bento text-ink/80 border border-black/5 text-xs font-semibold">
+            <a
+              href="#partner-applications-section"
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-bento text-ink/80 border border-black/5 text-xs font-semibold hover:bg-lime-accent/30 transition-colors">
               <span>Pengajuan Partner</span>
-              <span class="text-[11px] font-bold text-forest">2</span>
-            </span>
+              <span class="text-[11px] font-bold text-forest"><?= (int) $counts['pending'] ?></span>
+            </a>
             <span
               class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-bento text-ink/80 border border-black/5 text-xs font-semibold">
               <span>Event Partner</span>
-              <span class="text-[11px] font-bold text-forest">4</span>
+              <span class="text-[11px] font-bold text-forest"><?= (int) $kpi['pending_events'] ?></span>
             </span>
             <span
               class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-bento text-ink/80 border border-black/5 text-xs font-semibold">
               <span>Reward Partner</span>
-              <span class="text-[11px] font-bold text-forest">3</span>
+              <span class="text-[11px] font-bold text-forest"><?= (int) $kpi['pending_rewards'] ?></span>
             </span>
           </div>
         </div>
 
         <div class="mt-5 space-y-3.5">
-          <div
-            class="p-4 sm:p-5 rounded-2xl bg-canvas border border-black/5 flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <div class="flex items-start gap-3.5 min-w-0">
-              <div
-                class="w-11 h-11 rounded-xl bg-sky-100 text-sky-800 flex items-center justify-center shrink-0 mt-0.5">
-                <svg
-                  class="w-5 h-5"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke-width="1.8"
-                  stroke="currentColor"
-                  aria-hidden="true">
-                  <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    d="M13.5 21v-7.5a.75.75 0 0 1 .75-.75h3a.75.75 0 0 1 .75.75V21m-4.5 0H2.36m11.14 0H18m0 0h3.64m-1.39 0V9.349M3.75 21V9.349m0 0a3.001 3.001 0 0 0 3.75-.615A2.993 2.993 0 0 0 9.75 9.75c.896 0 1.7-.393 2.25-1.016a2.993 2.993 0 0 0 2.25 1.016c.896 0 1.7-.393 2.25-1.015a3.001 3.001 0 0 0 3.75.614m-16.5 0a3.004 3.004 0 0 1-.621-4.72l1.189-1.19A1.5 1.5 0 0 1 5.378 3h13.243a1.5 1.5 0 0 1 1.06.44l1.19 1.189a3 3 0 0 1-.621 4.72" />
-                </svg>
-              </div>
-
-              <div class="min-w-0">
-                <div class="flex flex-wrap items-center gap-2">
-                  <span
-                    class="px-2.5 py-0.5 rounded-md bg-sky-100 text-sky-900 text-[10px] font-extrabold uppercase tracking-wide">
-                    Pengajuan Partner
-                  </span>
-                  <span class="text-sm font-extrabold text-ink">
-                    PT Hijau Lestari Jaya
-                  </span>
-                </div>
-                <div
-                  class="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted">
-                  <span>Akun Bisnis</span>
-                  <span>•</span>
-                  <span>Kota Medan, Sumatera Utara</span>
-                  <span>•</span>
-                  <span class="font-bold text-amber-800">Status: Pending</span>
-                </div>
-              </div>
-            </div>
-
+          <?php foreach ($pendingApps as $pendingApp): ?>
+            <?php
+            $pAppId       = (int) ($pendingApp['id'] ?? 0);
+            $pBizName     = (string) ($pendingApp['business_name'] ?? 'Calon Mitra');
+            $pCity        = trim((string) ($pendingApp['city'] ?? ''));
+            $pProvince    = trim((string) ($pendingApp['province'] ?? ''));
+            $pLocation    = trim($pCity . ($pCity !== '' && $pProvince !== '' ? ', ' : '') . $pProvince);
+            $pEmail       = (string) ($pendingApp['applicant_email'] ?? '-');
+            $pSubmittedAt = (string) ($pendingApp['submitted_at_formatted'] ?? '-');
+            ?>
             <div
-              class="flex items-center gap-2 shrink-0 self-end md:self-center">
-              <a
-                href="#"
-                class="px-4 py-2 rounded-xl bg-forest text-white text-xs font-semibold hover:bg-forest-hover transition-colors shadow-2xs">
-                Setujui
-              </a>
-              <a
-                href="#"
-                class="px-4 py-2 rounded-xl bg-surface border border-rose-200 text-rose-700 text-xs font-semibold hover:bg-rose-50 transition-colors">
-                Tolak
-              </a>
+              class="p-4 sm:p-5 rounded-2xl bg-canvas border border-black/5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div class="flex items-start gap-3.5 min-w-0">
+                <div
+                  class="w-11 h-11 rounded-xl bg-sky-100 text-sky-800 flex items-center justify-center shrink-0 mt-0.5">
+                  <svg
+                    class="w-5 h-5"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke-width="1.8"
+                    stroke="currentColor"
+                    aria-hidden="true">
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      d="M13.5 21v-7.5a.75.75 0 0 1 .75-.75h3a.75.75 0 0 1 .75.75V21m-4.5 0H2.36m11.14 0H18m0 0h3.64m-1.39 0V9.349M3.75 21V9.349m0 0a3.001 3.001 0 0 0 3.75-.615A2.993 2.993 0 0 0 9.75 9.75c.896 0 1.7-.393 2.25-1.016a2.993 2.993 0 0 0 2.25 1.016c.896 0 1.7-.393 2.25-1.015a3.001 3.001 0 0 0 3.75.614m-16.5 0a3.004 3.004 0 0 1-.621-4.72l1.189-1.19A1.5 1.5 0 0 1 5.378 3h13.243a1.5 1.5 0 0 1 1.06.44l1.19 1.189a3 3 0 0 1-.621 4.72" />
+                  </svg>
+                </div>
+
+                <div class="min-w-0">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span
+                      class="px-2.5 py-0.5 rounded-md bg-sky-100 text-sky-900 text-[10px] font-extrabold uppercase tracking-wide">
+                      Pengajuan Partner
+                    </span>
+                    <span class="text-sm font-extrabold text-ink">
+                      <?= e($pBizName) ?>
+                    </span>
+                  </div>
+                  <div
+                    class="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted">
+                    <span><?= e($pEmail) ?></span>
+                    <?php if ($pLocation !== ''): ?>
+                      <span>•</span>
+                      <span><?= e($pLocation) ?></span>
+                    <?php endif; ?>
+                    <span>•</span>
+                    <span><?= e($pSubmittedAt) ?></span>
+                    <span>•</span>
+                    <span class="font-bold text-amber-800">Status: Pending</span>
+                  </div>
+                </div>
+              </div>
+
+              <div
+                class="flex items-center gap-2 shrink-0 self-end md:self-center">
+                <a
+                  href="#partner-app-<?= $pAppId ?>"
+                  class="px-3.5 py-2 rounded-xl bg-bento text-ink text-xs font-semibold hover:bg-lime-accent/40 transition-colors">
+                  Detail
+                </a>
+                <form action="/dashboard/admin.php" method="POST" class="inline">
+                  <?= csrf_field() ?>
+                  <input type="hidden" name="action" value="approve" />
+                  <input type="hidden" name="application_id" value="<?= $pAppId ?>" />
+                  <input type="hidden" name="return_filter" value="<?= e($statusFilter) ?>" />
+                  <button
+                    type="submit"
+                    class="px-4 py-2 rounded-xl bg-forest text-white text-xs font-semibold hover:bg-forest-hover transition-colors shadow-2xs cursor-pointer">
+                    Setujui
+                  </button>
+                </form>
+                <button
+                  type="button"
+                  data-application-id="<?= $pAppId ?>"
+                  data-business-name="<?= e($pBizName) ?>"
+                  class="js-open-reject-modal px-4 py-2 rounded-xl bg-surface border border-rose-200 text-rose-700 text-xs font-semibold hover:bg-rose-50 transition-colors cursor-pointer">
+                  Tolak
+                </button>
+              </div>
             </div>
+          <?php endforeach; ?>
+
+          <?php foreach ($pendingEvts as $pendingEvent): ?>
+            <div
+              class="p-4 sm:p-5 rounded-2xl bg-canvas border border-black/5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div class="flex items-start gap-3.5 min-w-0">
+                <div
+                  class="w-11 h-11 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center shrink-0 mt-0.5">
+                  <svg
+                    class="w-5 h-5"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke-width="1.8"
+                    stroke="currentColor"
+                    aria-hidden="true">
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5" />
+                  </svg>
+                </div>
+
+                <div class="min-w-0">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span
+                      class="px-2.5 py-0.5 rounded-md bg-emerald-100 text-emerald-900 text-[10px] font-extrabold uppercase tracking-wide">
+                      Event Partner
+                    </span>
+                    <span class="text-sm font-extrabold text-ink">
+                      <?= e((string) ($pendingEvent['title'] ?? '-')) ?>
+                    </span>
+                  </div>
+                  <div
+                    class="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted">
+                    <span>Oleh
+                      <strong class="font-semibold text-ink"><?= e((string) ($pendingEvent['organizer_name'] ?? '-')) ?></strong></span>
+                    <span>•</span>
+                    <span class="font-bold text-forest"><?= e(number_format((int) ($pendingEvent['points'] ?? 0), 0, ',', '.')) ?> Poin</span>
+                    <span>•</span>
+                    <span><?= $pendingEvent['quota'] !== null ? 'Kuota ' . (int) $pendingEvent['quota'] : 'Tanpa Batas Kuota' ?></span>
+                    <span>•</span>
+                    <span><?= e((string) ($pendingEvent['start_at_formatted'] ?? '-')) ?></span>
+                    <span>•</span>
+                    <span class="font-bold text-amber-800">Status: Pending</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="shrink-0 self-end md:self-center">
+                <span class="inline-flex items-center px-3 py-1.5 rounded-xl bg-bento text-xs font-semibold text-muted">
+                  Menunggu Moderasi Event
+                </span>
+              </div>
+            </div>
+          <?php endforeach; ?>
+
+          <?php foreach ($pendingRwds as $pendingReward): ?>
+            <div
+              class="p-4 sm:p-5 rounded-2xl bg-canvas border border-black/5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div class="flex items-start gap-3.5 min-w-0">
+                <div
+                  class="w-11 h-11 rounded-xl bg-amber-100 text-amber-900 flex items-center justify-center shrink-0 mt-0.5">
+                  <svg
+                    class="w-5 h-5"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke-width="1.8"
+                    stroke="currentColor"
+                    aria-hidden="true">
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      d="M16.5 6v.75m0 3v.75m0 3v.75m0 3V18m-9-5.25h5.25M7.5 15h3M3.375 5.25c-.621 0-1.125.504-1.125 1.125v3.026a2.999 2.999 0 0 1 0 5.198v3.026c0 .621.504 1.125 1.125 1.125h17.25c.621 0 1.125-.504 1.125-1.125v-3.026a2.999 2.999 0 0 1 0-5.198V6.375c0-.621-.504-1.125-1.125-1.125H3.375Z" />
+                  </svg>
+                </div>
+
+                <div class="min-w-0">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span
+                      class="px-2.5 py-0.5 rounded-md bg-amber-100 text-amber-900 text-[10px] font-extrabold uppercase tracking-wide">
+                      Reward Partner
+                    </span>
+                    <span class="text-sm font-extrabold text-ink">
+                      <?= e((string) ($pendingReward['name'] ?? '-')) ?>
+                    </span>
+                  </div>
+                  <div
+                    class="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted">
+                    <span>Oleh
+                      <strong class="font-semibold text-ink"><?= e((string) ($pendingReward['provider_name'] ?? '-')) ?></strong></span>
+                    <span>•</span>
+                    <span>Tipe:
+                      <strong class="font-semibold text-ink"><?= e((string) ($pendingReward['reward_type'] ?? '-')) ?></strong></span>
+                    <span>•</span>
+                    <span class="font-bold text-forest"><?= e(number_format((int) ($pendingReward['points_price'] ?? 0), 0, ',', '.')) ?> Poin</span>
+                    <span>•</span>
+                    <span><?= e((string) ($pendingReward['fulfillment_method'] ?? '-')) ?></span>
+                    <span>•</span>
+                    <span class="font-bold text-amber-800">Status: Pending</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="shrink-0 self-end md:self-center">
+                <span class="inline-flex items-center px-3 py-1.5 rounded-xl bg-bento text-xs font-semibold text-muted">
+                  Menunggu Moderasi Reward
+                </span>
+              </div>
+            </div>
+          <?php endforeach; ?>
+
+          <?php if (empty($pendingApps) && empty($pendingEvts) && empty($pendingRwds)): ?>
+            <div class="p-8 rounded-2xl bg-canvas border border-black/5 text-center">
+              <p class="text-sm font-bold text-ink">Semua antrean peninjauan bersih</p>
+              <p class="mt-1 text-xs text-muted">
+                Saat ini belum ada pengajuan Partner, Event, maupun Reward baru yang berstatus Pending.
+              </p>
+            </div>
+          <?php endif; ?>
+        </div>
+      </div>
+    </section>
+
+    <section
+      id="partner-applications-section"
+      aria-label="Verifikasi dan Riwayat Pengajuan Mitra">
+      <div
+        class="bg-surface rounded-3xl p-6 sm:p-8 border border-black/6 shadow-2xs">
+        <div
+          class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-6 border-b border-gray-100">
+          <div>
+            <h2
+              class="text-lg sm:text-xl font-extrabold text-ink tracking-tight">
+              Verifikasi Pengajuan Mitra Bisnis
+            </h2>
+            <p class="text-xs sm:text-sm text-muted mt-0.5">
+              Periksa detail profil usaha, lokasi operasional, dan ide kolaborasi sebelum menyetujui atau menolak pengajuan mitra.
+            </p>
           </div>
 
-          <div
-            class="p-4 sm:p-5 rounded-2xl bg-canvas border border-black/5 flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <div class="flex items-start gap-3.5 min-w-0">
-              <div
-                class="w-11 h-11 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center shrink-0 mt-0.5">
-                <svg
-                  class="w-5 h-5"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke-width="1.8"
-                  stroke="currentColor"
-                  aria-hidden="true">
-                  <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5" />
-                </svg>
-              </div>
-
-              <div class="min-w-0">
-                <div class="flex flex-wrap items-center gap-2">
-                  <span
-                    class="px-2.5 py-0.5 rounded-md bg-emerald-100 text-emerald-900 text-[10px] font-extrabold uppercase tracking-wide">
-                    Event Partner
-                  </span>
-                  <span class="text-sm font-extrabold text-ink">
-                    Gerakan Tanam 1.000 Pohon Medan
-                  </span>
-                </div>
-                <div
-                  class="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted">
-                  <span>Oleh
-                    <strong class="font-semibold text-ink">EcoMart Nusantara</strong></span>
-                  <span>•</span>
-                  <span class="font-bold text-forest">400 Poin</span>
-                  <span>•</span>
-                  <span>Kuota 50</span>
-                  <span>•</span>
-                  <span>25 Nov 2026, 08:00 WIB</span>
-                  <span>•</span>
-                  <span class="font-bold text-amber-800">Status: Pending</span>
-                </div>
-              </div>
-            </div>
-
-            <div
-              class="flex items-center gap-2 shrink-0 self-end md:self-center">
+          <div class="flex flex-wrap items-center gap-2">
+            <?php
+            $filterTabs = [
+                'all'      => ['label' => 'Semua', 'count' => (int) $counts['total']],
+                'pending'  => ['label' => 'Pending', 'count' => (int) $counts['pending']],
+                'approved' => ['label' => 'Approved', 'count' => (int) $counts['approved']],
+                'rejected' => ['label' => 'Rejected', 'count' => (int) $counts['rejected']],
+            ];
+            ?>
+            <?php foreach ($filterTabs as $tabKey => $tabMeta): ?>
+              <?php
+              $isTabActive = $statusFilter === $tabKey;
+              $tabHref     = $tabKey === 'all'
+                  ? '/dashboard/admin.php#partner-applications-section'
+                  : '/dashboard/admin.php?partner_status=' . $tabKey . '#partner-applications-section';
+              ?>
               <a
-                href="#"
-                class="px-4 py-2 rounded-xl bg-forest text-white text-xs font-semibold hover:bg-forest-hover transition-colors shadow-2xs">
-                Setujui
+                href="<?= e($tabHref) ?>"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs transition-colors <?= $isTabActive ? 'bg-forest text-white font-bold shadow-2xs' : 'bg-bento text-ink/80 border border-black/5 font-semibold hover:bg-lime-accent/30' ?>">
+                <span><?= e($tabMeta['label']) ?></span>
+                <span
+                  class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold <?= $isTabActive ? 'bg-lime-accent text-ink' : 'bg-surface text-forest' ?>">
+                  <?= (int) $tabMeta['count'] ?>
+                </span>
               </a>
-              <a
-                href="#"
-                class="px-4 py-2 rounded-xl bg-surface border border-rose-200 text-rose-700 text-xs font-semibold hover:bg-rose-50 transition-colors">
-                Tolak
-              </a>
-            </div>
+            <?php endforeach; ?>
           </div>
+        </div>
 
-          <div
-            class="p-4 sm:p-5 rounded-2xl bg-canvas border border-black/5 flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <div class="flex items-start gap-3.5 min-w-0">
-              <div
-                class="w-11 h-11 rounded-xl bg-amber-100 text-amber-900 flex items-center justify-center shrink-0 mt-0.5">
-                <svg
-                  class="w-5 h-5"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke-width="1.8"
-                  stroke="currentColor"
-                  aria-hidden="true">
-                  <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    d="M16.5 6v.75m0 3v.75m0 3v.75m0 3V18m-9-5.25h5.25M7.5 15h3M3.375 5.25c-.621 0-1.125.504-1.125 1.125v3.026a2.999 2.999 0 0 1 0 5.198v3.026c0 .621.504 1.125 1.125 1.125h17.25c.621 0 1.125-.504 1.125-1.125v-3.026a2.999 2.999 0 0 1 0-5.198V6.375c0-.621-.504-1.125-1.125-1.125H3.375Z" />
-                </svg>
-              </div>
-
-              <div class="min-w-0">
-                <div class="flex flex-wrap items-center gap-2">
-                  <span
-                    class="px-2.5 py-0.5 rounded-md bg-amber-100 text-amber-900 text-[10px] font-extrabold uppercase tracking-wide">
-                    Reward Partner
-                  </span>
-                  <span class="text-sm font-extrabold text-ink">
-                    Diskon 30% Produk Daur Ulang
-                  </span>
-                </div>
-                <div
-                  class="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted">
-                  <span>Oleh
-                    <strong class="font-semibold text-ink">EcoMart Nusantara</strong></span>
-                  <span>•</span>
-                  <span>Tipe:
-                    <strong class="font-semibold text-ink">Discount</strong></span>
-                  <span>•</span>
-                  <span class="font-bold text-forest">200 Poin</span>
-                  <span>•</span>
-                  <span>Lokasi Mitra</span>
-                  <span>•</span>
-                  <span class="font-bold text-amber-800">Status: Pending</span>
-                </div>
-              </div>
+        <div class="mt-5 space-y-4">
+          <?php if (empty($applications)): ?>
+            <div class="p-8 rounded-2xl bg-canvas border border-black/5 text-center">
+              <p class="text-sm font-bold text-ink">Belum ada data pengajuan mitra</p>
+              <p class="mt-1 text-xs text-muted">
+                Tidak ada pengajuan mitra yang cocok dengan filter status saat ini.
+              </p>
             </div>
+          <?php else: ?>
+            <?php foreach ($applications as $app): ?>
+              <?php
+              $appId         = (int) ($app['id'] ?? 0);
+              $appStatus     = (string) ($app['status'] ?? 'Pending');
+              $bizName       = trim((string) ($app['business_name'] ?? '')) !== '' ? (string) $app['business_name'] : 'Profil Bisnis Belum Lengkap';
+              $applicantName = trim((string) ($app['applicant_name'] ?? ''));
+              $applicantMail = (string) ($app['applicant_email'] ?? '-');
+              $city          = trim((string) ($app['city'] ?? ''));
+              $province      = trim((string) ($app['province'] ?? ''));
+              $locationShort = trim($city . ($city !== '' && $province !== '' ? ', ' : '') . $province);
+              $submittedAt   = (string) ($app['submitted_at_formatted'] ?? '-');
+              $reviewedAt    = (string) ($app['reviewed_at_formatted'] ?? '-');
+              $reviewerName  = trim((string) ($app['reviewer_name'] ?? ''));
+              $reviewerEmail = trim((string) ($app['reviewer_email'] ?? ''));
+              $reviewerLabel = $reviewerName !== '' ? $reviewerName : ($reviewerEmail !== '' ? $reviewerEmail : 'Admin');
 
-            <div
-              class="flex items-center gap-2 shrink-0 self-end md:self-center">
-              <a
-                href="#"
-                class="px-4 py-2 rounded-xl bg-forest text-white text-xs font-semibold hover:bg-forest-hover transition-colors shadow-2xs">
-                Setujui
-              </a>
-              <a
-                href="#"
-                class="px-4 py-2 rounded-xl bg-surface border border-rose-200 text-rose-700 text-xs font-semibold hover:bg-rose-50 transition-colors">
-                Tolak
-              </a>
-            </div>
-          </div>
+              $badgeClass = match ($appStatus) {
+                  'Approved' => 'bg-emerald-100 text-emerald-900',
+                  'Rejected' => 'bg-rose-100 text-rose-800',
+                  default    => 'bg-amber-100 text-amber-900',
+              };
+              ?>
+              <article
+                id="partner-app-<?= $appId ?>"
+                class="p-4 sm:p-5 rounded-2xl bg-canvas border border-black/6 space-y-4">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                  <div class="min-w-0">
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wide <?= $badgeClass ?>">
+                        <?= e($appStatus) ?>
+                      </span>
+                      <h3 class="text-sm sm:text-base font-extrabold text-ink truncate">
+                        <?= e($bizName) ?>
+                      </h3>
+                    </div>
+
+                    <div class="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted">
+                      <span>
+                        Pemohon:
+                        <strong class="font-semibold text-ink">
+                          <?= e($applicantName !== '' ? $applicantName . ' (' . $applicantMail . ')' : $applicantMail) ?>
+                        </strong>
+                      </span>
+                      <?php if ($locationShort !== ''): ?>
+                        <span>•</span>
+                        <span><?= e($locationShort) ?></span>
+                      <?php endif; ?>
+                      <span>•</span>
+                      <span>Diajukan: <?= e($submittedAt) ?></span>
+                    </div>
+                  </div>
+
+                  <?php if ($appStatus === 'Pending'): ?>
+                    <div class="flex items-center gap-2 shrink-0 self-end md:self-center">
+                      <form action="/dashboard/admin.php" method="POST" class="inline">
+                        <?= csrf_field() ?>
+                        <input type="hidden" name="action" value="approve" />
+                        <input type="hidden" name="application_id" value="<?= $appId ?>" />
+                        <input type="hidden" name="return_filter" value="<?= e($statusFilter) ?>" />
+                        <button
+                          type="submit"
+                          class="px-4 py-2 rounded-xl bg-forest text-white text-xs font-semibold hover:bg-forest-hover transition-colors shadow-2xs cursor-pointer">
+                          Setujui
+                        </button>
+                      </form>
+                      <button
+                        type="button"
+                        data-application-id="<?= $appId ?>"
+                        data-business-name="<?= e($bizName) ?>"
+                        class="js-open-reject-modal px-4 py-2 rounded-xl bg-surface border border-rose-200 text-rose-700 text-xs font-semibold hover:bg-rose-50 transition-colors cursor-pointer">
+                        Tolak
+                      </button>
+                    </div>
+                  <?php else: ?>
+                    <div class="text-xs text-muted shrink-0">
+                      Ditinjau oleh <strong class="font-semibold text-ink"><?= e($reviewerLabel) ?></strong>
+                      pada <?= e($reviewedAt) ?>
+                    </div>
+                  <?php endif; ?>
+                </div>
+
+                <?php if ($appStatus === 'Rejected' && trim((string) ($app['rejection_reason'] ?? '')) !== ''): ?>
+                  <div class="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-900 leading-relaxed">
+                    <strong class="font-bold">Alasan Penolakan:</strong>
+                    <?= e((string) $app['rejection_reason']) ?>
+                  </div>
+                <?php endif; ?>
+
+                <details class="group rounded-xl bg-surface border border-black/6 p-3.5">
+                  <summary class="cursor-pointer list-none flex items-center justify-between text-xs font-bold text-forest select-none">
+                    <span>Lihat Detail Profil Usaha &amp; Proposal Kolaborasi</span>
+                    <span class="text-muted group-open:rotate-180 transition-transform">▾</span>
+                  </summary>
+
+                  <dl class="mt-4 pt-4 border-t border-black/6 grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+                    <div class="md:col-span-2">
+                      <dt class="text-[11px] font-bold uppercase tracking-wider text-muted">Deskripsi Bisnis &amp; Ide Program Hijau</dt>
+                      <dd class="mt-1 text-ink leading-relaxed whitespace-pre-line"><?= e((string) ($app['description'] ?? '-')) ?></dd>
+                    </div>
+
+                    <div class="md:col-span-2">
+                      <dt class="text-[11px] font-bold uppercase tracking-wider text-muted">Alamat Lengkap</dt>
+                      <dd class="mt-1 text-ink">
+                        <?= e((string) ($app['address'] ?? '-')) ?>,
+                        Kel. <?= e((string) ($app['village'] ?? '-')) ?>,
+                        Kec. <?= e((string) ($app['district'] ?? '-')) ?>,
+                        <?= e((string) ($app['city'] ?? '-')) ?>,
+                        <?= e((string) ($app['province'] ?? '-')) ?>
+                        <?= !empty($app['postal_code']) ? ' (' . e((string) $app['postal_code']) . ')' : '' ?>
+                      </dd>
+                    </div>
+
+                    <div>
+                      <dt class="text-[11px] font-bold uppercase tracking-wider text-muted">Website Resmi</dt>
+                      <dd class="mt-1 font-medium text-forest break-all">
+                        <?php if (!empty($app['website_url'])): ?>
+                          <a href="<?= e((string) $app['website_url']) ?>" target="_blank" rel="noopener noreferrer" class="underline underline-offset-2">
+                            <?= e((string) $app['website_url']) ?>
+                          </a>
+                        <?php else: ?>
+                          <span class="text-muted">Tidak dicantumkan</span>
+                        <?php endif; ?>
+                      </dd>
+                    </div>
+
+                    <div>
+                      <dt class="text-[11px] font-bold uppercase tracking-wider text-muted">Media Sosial</dt>
+                      <dd class="mt-1 font-medium text-forest break-all">
+                        <?php if (!empty($app['social_media_url'])): ?>
+                          <a href="<?= e((string) $app['social_media_url']) ?>" target="_blank" rel="noopener noreferrer" class="underline underline-offset-2">
+                            <?= e((string) $app['social_media_url']) ?>
+                          </a>
+                        <?php else: ?>
+                          <span class="text-muted">Tidak dicantumkan</span>
+                        <?php endif; ?>
+                      </dd>
+                    </div>
+                  </dl>
+                </details>
+              </article>
+            <?php endforeach; ?>
+          <?php endif; ?>
         </div>
       </div>
     </section>
@@ -799,137 +1090,94 @@ require __DIR__ . '/../layouts/header.php';
           </div>
 
           <div class="mt-5 space-y-3.5">
-            <div
-              class="p-4 rounded-2xl bg-canvas border border-black/5 flex items-center justify-between gap-3">
-              <div class="flex items-start gap-3 min-w-0">
+            <?php if (empty($recentTx)): ?>
+              <div class="p-8 rounded-2xl bg-canvas border border-black/5 text-center">
+                <p class="text-sm font-bold text-ink">Belum ada mutasi poin</p>
+                <p class="mt-1 text-xs text-muted">
+                  Riwayat transaksi poin Earn, Redeem, Refund, maupun Adjustment akan tampil di sini.
+                </p>
+              </div>
+            <?php else: ?>
+              <?php foreach ($recentTx as $tx): ?>
+                <?php
+                $txType   = (string) ($tx['type'] ?? 'Earn');
+                $txAmount = (int) ($tx['amount'] ?? 0);
+                $txMeta   = match ($txType) {
+                    'Adjustment' => [
+                        'icon_bg'    => 'bg-purple-100 text-purple-800',
+                        'badge_bg'   => 'bg-purple-100 text-purple-900',
+                        'amount_cls' => 'text-purple-800',
+                        'icon_path'  => 'M10.5 6h9.75M10.5 6a1.5 1.5 0 1 1-3 0m3 0a1.5 1.5 0 1 0-3 0M3.75 6H7.5m3 12h9.75m-9.75 0a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m-3.75 0H7.5m9-6h3.75m-3.75 0a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m-9.75 0h9.75',
+                    ],
+                    'Redeem' => [
+                        'icon_bg'    => 'bg-amber-100 text-amber-900',
+                        'badge_bg'   => 'bg-amber-100 text-amber-900',
+                        'amount_cls' => 'text-amber-800',
+                        'icon_path'  => 'M5 12h14',
+                    ],
+                    'Refund' => [
+                        'icon_bg'    => 'bg-sky-100 text-sky-800',
+                        'badge_bg'   => 'bg-sky-100 text-sky-900',
+                        'amount_cls' => 'text-sky-800',
+                        'icon_path'  => 'M9 15 3 9m0 0 6-6M3 9h12a6 6 0 0 1 0 12h-3',
+                    ],
+                    default => [
+                        'icon_bg'    => 'bg-emerald-100 text-emerald-800',
+                        'badge_bg'   => 'bg-emerald-100 text-emerald-900',
+                        'amount_cls' => 'text-forest',
+                        'icon_path'  => 'M12 4.5v15m7.5-7.5h-15',
+                    ],
+                };
+                $amountPrefix = $txAmount > 0 ? '+' : '';
+                ?>
                 <div
-                  class="w-9 h-9 rounded-xl bg-purple-100 text-purple-800 flex items-center justify-center shrink-0 mt-0.5">
-                  <svg
-                    class="w-4.5 h-4.5"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke-width="2.2"
-                    stroke="currentColor"
-                    aria-hidden="true">
-                    <path
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      d="M10.5 6h9.75M10.5 6a1.5 1.5 0 1 1-3 0m3 0a1.5 1.5 0 1 0-3 0M3.75 6H7.5m3 12h9.75m-9.75 0a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m-3.75 0H7.5m9-6h3.75m-3.75 0a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m-9.75 0h9.75" />
-                  </svg>
-                </div>
-                <div class="min-w-0">
-                  <div class="flex flex-wrap items-center gap-2">
-                    <span
-                      class="px-2 py-0.5 rounded-md bg-purple-100 text-purple-900 text-[10px] font-extrabold uppercase">
-                      Adjustment
-                    </span>
-                    <span
-                      class="text-xs sm:text-sm font-bold text-ink truncate">
-                      Raka Pratama
-                    </span>
+                  class="p-4 rounded-2xl bg-canvas border border-black/5 flex items-center justify-between gap-3">
+                  <div class="flex items-start gap-3 min-w-0">
+                    <div
+                      class="w-9 h-9 rounded-xl <?= $txMeta['icon_bg'] ?> flex items-center justify-center shrink-0 mt-0.5">
+                      <svg
+                        class="w-4.5 h-4.5"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke-width="2.2"
+                        stroke="currentColor"
+                        aria-hidden="true">
+                        <path
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          d="<?= $txMeta['icon_path'] ?>" />
+                      </svg>
+                    </div>
+                    <div class="min-w-0">
+                      <div class="flex flex-wrap items-center gap-2">
+                        <span
+                          class="px-2 py-0.5 rounded-md <?= $txMeta['badge_bg'] ?> text-[10px] font-extrabold uppercase">
+                          <?= e($txType) ?>
+                        </span>
+                        <span
+                          class="text-xs sm:text-sm font-bold text-ink truncate">
+                          <?= e((string) ($tx['user_display_name'] ?? '-')) ?>
+                        </span>
+                      </div>
+                      <div class="text-xs text-muted mt-1 truncate">
+                        <?= e((string) ($tx['description'] ?? '-')) ?>
+                      </div>
+                      <div class="text-[11px] font-medium text-muted mt-0.5">
+                        Saldo:
+                        <strong class="font-semibold text-ink"><?= e(number_format((int) ($tx['balance_before'] ?? 0), 0, ',', '.')) ?> &rarr; <?= e(number_format((int) ($tx['balance_after'] ?? 0), 0, ',', '.')) ?> Poin</strong>
+                        • <?= e((string) ($tx['created_at_formatted'] ?? '-')) ?>
+                      </div>
+                    </div>
                   </div>
-                  <div class="text-xs text-muted mt-1 truncate">
-                    Koreksi poin kegiatan oleh Admin
-                  </div>
-                  <div class="text-[11px] font-medium text-muted mt-0.5">
-                    Saldo:
-                    <strong class="font-semibold text-ink">1.100 &rarr; 1.250 Poin</strong>
-                  </div>
-                </div>
-              </div>
 
-              <div class="text-right shrink-0">
-                <span class="text-sm font-extrabold text-purple-800">+150 Poin</span>
-              </div>
-            </div>
-
-            <div
-              class="p-4 rounded-2xl bg-canvas border border-black/5 flex items-center justify-between gap-3">
-              <div class="flex items-start gap-3 min-w-0">
-                <div
-                  class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center shrink-0 mt-0.5">
-                  <svg
-                    class="w-4.5 h-4.5"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke-width="2.2"
-                    stroke="currentColor"
-                    aria-hidden="true">
-                    <path
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      d="M12 4.5v15m7.5-7.5h-15" />
-                  </svg>
-                </div>
-                <div class="min-w-0">
-                  <div class="flex flex-wrap items-center gap-2">
-                    <span
-                      class="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-900 text-[10px] font-extrabold uppercase">
-                      Earn
-                    </span>
-                    <span
-                      class="text-xs sm:text-sm font-bold text-ink truncate">
-                      Siti Aminah
+                  <div class="text-right shrink-0">
+                    <span class="text-sm font-extrabold <?= $txMeta['amount_cls'] ?>">
+                      <?= e($amountPrefix . number_format($txAmount, 0, ',', '.')) ?> Poin
                     </span>
                   </div>
-                  <div class="text-xs text-muted mt-1 truncate">
-                    Penanaman 500 Mangrove Pesisir
-                  </div>
-                  <div class="text-[11px] font-medium text-muted mt-0.5">
-                    Saldo:
-                    <strong class="font-semibold text-ink">450 &rarr; 750 Poin</strong>
-                  </div>
                 </div>
-              </div>
-
-              <div class="text-right shrink-0">
-                <span class="text-sm font-extrabold text-forest">+300 Poin</span>
-              </div>
-            </div>
-
-            <div
-              class="p-4 rounded-2xl bg-canvas border border-black/5 flex items-center justify-between gap-3">
-              <div class="flex items-start gap-3 min-w-0">
-                <div
-                  class="w-9 h-9 rounded-xl bg-amber-100 text-amber-900 flex items-center justify-center shrink-0 mt-0.5">
-                  <svg
-                    class="w-4.5 h-4.5"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke-width="2.2"
-                    stroke="currentColor"
-                    aria-hidden="true">
-                    <path
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      d="M5 12h14" />
-                  </svg>
-                </div>
-                <div class="min-w-0">
-                  <div class="flex flex-wrap items-center gap-2">
-                    <span
-                      class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-900 text-[10px] font-extrabold uppercase">
-                      Redeem
-                    </span>
-                    <span
-                      class="text-xs sm:text-sm font-bold text-ink truncate">
-                      Dimas Saputra
-                    </span>
-                  </div>
-                  <div class="text-xs text-muted mt-1 truncate">
-                    Penukaran Tumbler Bambu Eco
-                  </div>
-                  <div class="text-[11px] font-medium text-muted mt-0.5">
-                    Saldo:
-                    <strong class="font-semibold text-ink">900 &rarr; 400 Poin</strong>
-                  </div>
-                </div>
-              </div>
-
-              <div class="text-right shrink-0">
-                <span class="text-sm font-extrabold text-amber-800">-500 Poin</span>
-              </div>
-            </div>
+              <?php endforeach; ?>
+            <?php endif; ?>
           </div>
         </div>
       </div>
@@ -979,13 +1227,13 @@ require __DIR__ . '/../layouts/header.php';
                     Tingkatan Level
                   </div>
                   <div class="text-xs text-muted truncate mt-0.5">
-                    Level 1 Eco Starter min 0 Poin • Permanen
+                    <?= e((string) $gamification['base_level_label']) ?>
                   </div>
                 </div>
               </div>
               <span
                 class="px-2.5 py-1 rounded-full bg-bento border border-black/5 text-forest text-xs font-bold shrink-0">
-                5 Level Aktif
+                <?= (int) $gamification['active_levels_count'] ?> Level Aktif
               </span>
             </div>
 
@@ -1018,7 +1266,7 @@ require __DIR__ . '/../layouts/header.php';
               </div>
               <span
                 class="px-2.5 py-1 rounded-full bg-bento border border-black/5 text-forest text-xs font-bold shrink-0">
-                12 Badge Aktif
+                <?= (int) $gamification['active_badges_count'] ?> Badge Aktif
               </span>
             </div>
 
@@ -1045,13 +1293,13 @@ require __DIR__ . '/../layouts/header.php';
                     Kategori Kegiatan
                   </div>
                   <div class="text-xs text-muted truncate mt-0.5">
-                    Tanam Pohon, Bersih Pantai, Pilah Sampah, dll.
+                    <?= e((string) $gamification['event_categories_preview']) ?>
                   </div>
                 </div>
               </div>
               <span
                 class="px-2.5 py-1 rounded-full bg-bento border border-black/5 text-forest text-xs font-bold shrink-0">
-                6 Kategori Aktif
+                <?= (int) $gamification['active_event_categories_count'] ?> Kategori Aktif
               </span>
             </div>
 
@@ -1082,13 +1330,13 @@ require __DIR__ . '/../layouts/header.php';
                     Kategori Reward
                   </div>
                   <div class="text-xs text-muted truncate mt-0.5">
-                    Physical, Discount, Free_Product_Service
+                    <?= e((string) $gamification['reward_categories_preview']) ?>
                   </div>
                 </div>
               </div>
               <span
                 class="px-2.5 py-1 rounded-full bg-bento border border-black/5 text-forest text-xs font-bold shrink-0">
-                4 Kategori Aktif
+                <?= (int) $gamification['active_reward_categories_count'] ?> Kategori Aktif
               </span>
             </div>
           </div>
@@ -1103,5 +1351,126 @@ require __DIR__ . '/../layouts/header.php';
     <span>Zona Waktu Sistem ditampilkan sesuai Waktu Lokal Kegiatan</span>
   </footer>
 </div>
+
+<!-- Modal Alasan Penolakan Pengajuan Mitra -->
+<div
+  id="reject-partner-modal"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="reject-modal-title"
+  class="fixed inset-0 z-60 <?= $rejectAppId > 0 ? 'flex' : 'hidden' ?> items-center justify-center p-4 bg-ink/50 backdrop-blur-md">
+  <div
+    class="relative w-full max-w-lg rounded-3xl bg-surface border border-black/8 shadow-2xl p-6 sm:p-8">
+    <button
+      id="reject-modal-close-x"
+      type="button"
+      aria-label="Tutup modal penolakan"
+      class="absolute top-4 right-4 w-9 h-9 rounded-xl bg-bento/80 hover:bg-bento text-muted hover:text-ink flex items-center justify-center transition-colors cursor-pointer">
+      <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+      </svg>
+    </button>
+
+    <h2 id="reject-modal-title" class="text-lg sm:text-xl font-extrabold tracking-tight text-ink">
+      Tolak Pengajuan Mitra
+    </h2>
+    <p class="mt-1 text-xs sm:text-sm text-muted">
+      Berikan catatan perbaikan untuk
+      <strong id="reject-business-name" class="font-bold text-ink"><?= e($rejectTargetName !== '' ? $rejectTargetName : 'calon mitra') ?></strong>
+      agar dapat memperbarui profilnya dan mengajukan ulang.
+    </p>
+
+    <form action="/dashboard/admin.php" method="POST" class="mt-5 space-y-4">
+      <?= csrf_field() ?>
+      <input type="hidden" name="action" value="reject" />
+      <input type="hidden" name="application_id" id="reject-application-id" value="<?= $rejectAppId > 0 ? $rejectAppId : '' ?>" />
+      <input type="hidden" name="return_filter" value="<?= e($statusFilter) ?>" />
+
+      <div>
+        <label for="reject-reason-input" class="block text-xs sm:text-sm font-bold text-ink mb-2">
+          Alasan Penolakan <span class="text-rose-600">*</span>
+        </label>
+        <textarea
+          id="reject-reason-input"
+          name="rejection_reason"
+          rows="4"
+          required
+          minlength="10"
+          maxlength="2000"
+          placeholder="Contoh: Mohon lengkapi deskripsi program kolaborasi lingkungan dan detail jam operasional lokasi penukaran reward."
+          class="w-full px-4 py-3 rounded-xl bg-canvas border <?= $rejectErr !== null ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-500/15' : 'border-black/10 focus:border-forest focus:ring-forest/10' ?> text-sm font-medium text-ink placeholder:text-muted/60 focus:outline-none focus:bg-surface focus:ring-3 transition-all"><?= e($oldRejectReason) ?></textarea>
+        <?php if ($rejectErr !== null): ?>
+          <p id="reject-reason-error" class="mt-1.5 text-xs font-medium text-rose-600"><?= e($rejectErr) ?></p>
+        <?php else: ?>
+          <p class="mt-1.5 text-[11px] text-muted">Minimal 10 karakter agar calon mitra memahami alasan penolakan dengan jelas.</p>
+        <?php endif; ?>
+      </div>
+
+      <div class="pt-2 flex items-center justify-end gap-2.5">
+        <button
+          id="reject-modal-cancel"
+          type="button"
+          class="px-4 py-2.5 rounded-xl bg-surface border border-black/10 text-ink text-xs sm:text-sm font-semibold hover:bg-bento transition-colors cursor-pointer">
+          Batal
+        </button>
+        <button
+          type="submit"
+          class="px-5 py-2.5 rounded-xl bg-rose-600 text-white text-xs sm:text-sm font-semibold shadow-xs hover:bg-rose-700 transition-colors cursor-pointer">
+          Kirim Penolakan
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  // Buka-tutup modal penolakan pengajuan mitra (submit tetap POST standar + PRG)
+  (() => {
+    const modal = document.getElementById("reject-partner-modal");
+    const appIdInput = document.getElementById("reject-application-id");
+    const bizNameEl = document.getElementById("reject-business-name");
+    const reasonInput = document.getElementById("reject-reason-input");
+    const closeX = document.getElementById("reject-modal-close-x");
+    const cancelBtn = document.getElementById("reject-modal-cancel");
+
+    if (!modal || !appIdInput) return;
+
+    const openModal = (appId, bizName) => {
+      appIdInput.value = appId;
+      if (bizNameEl) {
+        bizNameEl.textContent = bizName || "calon mitra";
+      }
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      document.body.classList.add("overflow-hidden");
+      if (reasonInput) reasonInput.focus();
+    };
+
+    const closeModal = () => {
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+      document.body.classList.remove("overflow-hidden");
+    };
+
+    document.querySelectorAll(".js-open-reject-modal").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const appId = btn.getAttribute("data-application-id") || "";
+        const bizName = btn.getAttribute("data-business-name") || "calon mitra";
+        openModal(appId, bizName);
+      });
+    });
+
+    if (closeX) closeX.addEventListener("click", closeModal);
+    if (cancelBtn) cancelBtn.addEventListener("click", closeModal);
+    modal.addEventListener("click", (e) => {
+      if (e.target === modal) closeModal();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !modal.classList.contains("hidden")) {
+        closeModal();
+      }
+    });
+  })();
+</script>
 <?php
 require __DIR__ . '/../layouts/footer.php';

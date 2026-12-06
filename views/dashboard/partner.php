@@ -10,6 +10,23 @@ $isPending     = $statusCurrent === 'pending';
 $isRejected    = $statusCurrent === 'rejected';
 $appData       = is_array($partnerApplication ?? null) ? $partnerApplication : [];
 $errors        = is_array($fieldErrors ?? null) ? $fieldErrors : [];
+$oldValues     = is_array($oldInput ?? null) ? $oldInput : [];
+
+$rawBusinessName     = trim((string) ($appData['business_name'] ?? ''));
+$businessNameDisplay = $rawBusinessName !== ''
+    ? $rawBusinessName
+    : ($isApproved ? 'Mitra TerraNova' : 'Calon Mitra Bisnis');
+
+$nameParts = preg_split('/\s+/', $businessNameDisplay) ?: [];
+$businessInitials = '';
+foreach (array_slice($nameParts, 0, 2) as $part) {
+    if ($part !== '') {
+        $businessInitials .= mb_strtoupper(mb_substr($part, 0, 1));
+    }
+}
+if ($businessInitials === '') {
+    $businessInitials = 'MT';
+}
 
 // Label status ringkas untuk header, sidebar, dan badge onboarding
 $statusMeta = match ($statusCurrent) {
@@ -276,11 +293,11 @@ $statusMeta = match ($statusCurrent) {
       <div class="flex items-center gap-3">
         <div
           class="w-10 h-10 rounded-full bg-forest text-lime-accent flex items-center justify-center font-extrabold text-sm ring-2 ring-lime-accent shrink-0">
-          EN
+          <?= e($businessInitials) ?>
         </div>
         <div class="min-w-0 flex-1">
           <div class="text-xs font-extrabold text-ink truncate">
-            <?= $isApproved ? 'EcoMart Nusantara' : e((string) ($appData['business_name'] ?? 'Calon Mitra Bisnis')) ?>
+            <?= e($businessNameDisplay) ?>
           </div>
           <div class="text-[11px] font-medium text-muted truncate">
             Mitra Bisnis • <?= $isApproved ? 'Terverifikasi' : e($statusMeta['label']) ?>
@@ -393,6 +410,14 @@ $statusMeta = match ($statusCurrent) {
 
   <div
     class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6 sm:space-y-8">
+    <?php if (!empty($flashError) && empty($errors)): ?>
+      <div class="p-4 rounded-2xl bg-rose-50 border border-rose-200 flex items-start gap-3" role="alert">
+        <svg class="w-5 h-5 text-rose-600 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 3.75h.008v.008H12v-.008Z" />
+        </svg>
+        <p class="text-xs sm:text-sm font-medium text-rose-900"><?= e((string) $flashError) ?></p>
+      </div>
+    <?php endif; ?>
     <?php if ($isApproved): ?>
     <section aria-label="Identitas Profil Bisnis Mitra">
       <div
@@ -415,7 +440,7 @@ $statusMeta = match ($statusCurrent) {
           </div>
           <div class="text-xs sm:text-sm leading-snug">
             <div class="flex flex-wrap items-center gap-2">
-              <span class="font-extrabold text-ink">EcoMart Nusantara</span>
+              <span class="font-extrabold text-ink"><?= e($businessNameDisplay) ?></span>
               <span
                 class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-forest/10 text-forest text-[11px] font-bold">
                 <svg
@@ -434,7 +459,14 @@ $statusMeta = match ($statusCurrent) {
               </span>
             </div>
             <p class="text-xs text-muted mt-0.5">
-              Kota Medan, Sumatera Utara • Metode Pemenuhan Reward:
+              <?php
+              $locationParts = array_filter([
+                  trim((string) ($appData['city'] ?? '')),
+                  trim((string) ($appData['province'] ?? '')),
+              ]);
+              $locationDisplay = !empty($locationParts) ? implode(', ', $locationParts) : 'Lokasi mitra belum dilengkapi';
+              ?>
+              <?= e($locationDisplay) ?> • Metode Pemenuhan Reward:
               <strong class="font-semibold text-ink">Lokasi Mitra</strong>
             </p>
           </div>
@@ -1276,7 +1308,7 @@ $statusMeta = match ($statusCurrent) {
                 </div>
                 <p class="mt-2 text-xs sm:text-sm text-rose-900 leading-relaxed">
                   <strong class="font-bold">Catatan Admin:</strong>
-                  <?= e((string) ($appData['rejection_reason'] ?? 'Mohon lengkapi kembali detail profil bisnis dan rencana kolaborasi Anda.')) ?>
+                  <?= e(trim((string) ($appData['rejection_reason'] ?? '')) !== '' ? (string) $appData['rejection_reason'] : 'Mohon lengkapi kembali detail profil bisnis dan rencana kolaborasi Anda.') ?>
                 </p>
                 <p class="mt-2 text-xs text-rose-700">
                   Silakan perbarui data di formulir di bawah ini lalu kirim ulang untuk ditinjau kembali.
@@ -1335,8 +1367,8 @@ $statusMeta = match ($statusCurrent) {
 
       <!-- Kartu Formulir Pengajuan Ide & Profil Mitra (dipakai ulang untuk State 1 & State 3) -->
       <?php
-      // Nilai awal form: pre-filled jika status rejected, kosong jika not_submitted
-      $formValues = $isRejected ? $appData : [];
+      // Nilai awal form: pakai old input jika baru gagal validasi, atau data sebelumnya jika rejected
+      $formValues = !empty($oldValues) ? $oldValues : ($isRejected ? $appData : []);
       ?>
       <section aria-label="Formulir Pengajuan Mitra" class="bg-surface rounded-3xl p-6 sm:p-8 border border-black/6 shadow-2xs">
         <div class="pb-5 border-b border-black/6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -1423,7 +1455,10 @@ $statusMeta = match ($statusCurrent) {
                 required
                 placeholder="Nama jalan, nomor bangunan, patokan, atau jam operasional"
                 value="<?= e((string) ($formValues['address'] ?? '')) ?>"
-                class="w-full px-4 py-3 rounded-xl bg-canvas border border-black/10 text-sm font-medium text-ink placeholder:text-muted/60 focus:outline-none focus:bg-surface focus:border-forest focus:ring-3 focus:ring-forest/10 transition-all" />
+                class="w-full px-4 py-3 rounded-xl bg-canvas border <?= !empty($errors['address']) ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-500/15' : 'border-black/10 focus:border-forest focus:ring-forest/10' ?> text-sm font-medium text-ink placeholder:text-muted/60 focus:outline-none focus:bg-surface focus:ring-3 transition-all" />
+              <?php if (!empty($errors['address'])): ?>
+                <p class="mt-1.5 text-xs font-medium text-rose-600"><?= e((string) $errors['address']) ?></p>
+              <?php endif; ?>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -1439,7 +1474,10 @@ $statusMeta = match ($statusCurrent) {
                   required
                   placeholder="Contoh: Babura"
                   value="<?= e((string) ($formValues['village'] ?? '')) ?>"
-                  class="w-full px-4 py-3 rounded-xl bg-canvas border border-black/10 text-sm font-medium text-ink placeholder:text-muted/60 focus:outline-none focus:bg-surface focus:border-forest focus:ring-3 focus:ring-forest/10 transition-all" />
+                  class="w-full px-4 py-3 rounded-xl bg-canvas border <?= !empty($errors['village']) ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-500/15' : 'border-black/10 focus:border-forest focus:ring-forest/10' ?> text-sm font-medium text-ink placeholder:text-muted/60 focus:outline-none focus:bg-surface focus:ring-3 transition-all" />
+                <?php if (!empty($errors['village'])): ?>
+                  <p class="mt-1.5 text-xs font-medium text-rose-600"><?= e((string) $errors['village']) ?></p>
+                <?php endif; ?>
               </div>
 
               <div>
@@ -1454,7 +1492,10 @@ $statusMeta = match ($statusCurrent) {
                   required
                   placeholder="Contoh: Medan Baru"
                   value="<?= e((string) ($formValues['district'] ?? '')) ?>"
-                  class="w-full px-4 py-3 rounded-xl bg-canvas border border-black/10 text-sm font-medium text-ink placeholder:text-muted/60 focus:outline-none focus:bg-surface focus:border-forest focus:ring-3 focus:ring-forest/10 transition-all" />
+                  class="w-full px-4 py-3 rounded-xl bg-canvas border <?= !empty($errors['district']) ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-500/15' : 'border-black/10 focus:border-forest focus:ring-forest/10' ?> text-sm font-medium text-ink placeholder:text-muted/60 focus:outline-none focus:bg-surface focus:ring-3 transition-all" />
+                <?php if (!empty($errors['district'])): ?>
+                  <p class="mt-1.5 text-xs font-medium text-rose-600"><?= e((string) $errors['district']) ?></p>
+                <?php endif; ?>
               </div>
 
               <div>
@@ -1469,7 +1510,10 @@ $statusMeta = match ($statusCurrent) {
                   required
                   placeholder="Contoh: Kota Medan"
                   value="<?= e((string) ($formValues['city'] ?? '')) ?>"
-                  class="w-full px-4 py-3 rounded-xl bg-canvas border border-black/10 text-sm font-medium text-ink placeholder:text-muted/60 focus:outline-none focus:bg-surface focus:border-forest focus:ring-3 focus:ring-forest/10 transition-all" />
+                  class="w-full px-4 py-3 rounded-xl bg-canvas border <?= !empty($errors['city']) ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-500/15' : 'border-black/10 focus:border-forest focus:ring-forest/10' ?> text-sm font-medium text-ink placeholder:text-muted/60 focus:outline-none focus:bg-surface focus:ring-3 transition-all" />
+                <?php if (!empty($errors['city'])): ?>
+                  <p class="mt-1.5 text-xs font-medium text-rose-600"><?= e((string) $errors['city']) ?></p>
+                <?php endif; ?>
               </div>
 
               <div>
@@ -1484,7 +1528,10 @@ $statusMeta = match ($statusCurrent) {
                   required
                   placeholder="Contoh: Sumatera Utara"
                   value="<?= e((string) ($formValues['province'] ?? '')) ?>"
-                  class="w-full px-4 py-3 rounded-xl bg-canvas border border-black/10 text-sm font-medium text-ink placeholder:text-muted/60 focus:outline-none focus:bg-surface focus:border-forest focus:ring-3 focus:ring-forest/10 transition-all" />
+                  class="w-full px-4 py-3 rounded-xl bg-canvas border <?= !empty($errors['province']) ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-500/15' : 'border-black/10 focus:border-forest focus:ring-forest/10' ?> text-sm font-medium text-ink placeholder:text-muted/60 focus:outline-none focus:bg-surface focus:ring-3 transition-all" />
+                <?php if (!empty($errors['province'])): ?>
+                  <p class="mt-1.5 text-xs font-medium text-rose-600"><?= e((string) $errors['province']) ?></p>
+                <?php endif; ?>
               </div>
             </div>
 
@@ -1500,7 +1547,10 @@ $statusMeta = match ($statusCurrent) {
                   maxlength="10"
                   placeholder="Contoh: 20154"
                   value="<?= e((string) ($formValues['postal_code'] ?? '')) ?>"
-                  class="w-full px-4 py-3 rounded-xl bg-canvas border border-black/10 text-sm font-medium text-ink placeholder:text-muted/60 focus:outline-none focus:bg-surface focus:border-forest focus:ring-3 focus:ring-forest/10 transition-all" />
+                  class="w-full px-4 py-3 rounded-xl bg-canvas border <?= !empty($errors['postal_code']) ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-500/15' : 'border-black/10 focus:border-forest focus:ring-forest/10' ?> text-sm font-medium text-ink placeholder:text-muted/60 focus:outline-none focus:bg-surface focus:ring-3 transition-all" />
+                <?php if (!empty($errors['postal_code'])): ?>
+                  <p class="mt-1.5 text-xs font-medium text-rose-600"><?= e((string) $errors['postal_code']) ?></p>
+                <?php endif; ?>
               </div>
 
               <div>
@@ -1531,7 +1581,10 @@ $statusMeta = match ($statusCurrent) {
                   maxlength="255"
                   placeholder="https://instagram.com/bisnisanda"
                   value="<?= e((string) ($formValues['social_media_url'] ?? '')) ?>"
-                  class="w-full px-4 py-3 rounded-xl bg-canvas border border-black/10 text-sm font-medium text-ink placeholder:text-muted/60 focus:outline-none focus:bg-surface focus:border-forest focus:ring-3 focus:ring-forest/10 transition-all" />
+                  class="w-full px-4 py-3 rounded-xl bg-canvas border <?= !empty($errors['social_media_url']) ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-500/15' : 'border-black/10 focus:border-forest focus:ring-forest/10' ?> text-sm font-medium text-ink placeholder:text-muted/60 focus:outline-none focus:bg-surface focus:ring-3 transition-all" />
+                <?php if (!empty($errors['social_media_url'])): ?>
+                  <p class="mt-1.5 text-xs font-medium text-rose-600"><?= e((string) $errors['social_media_url']) ?></p>
+                <?php endif; ?>
               </div>
             </div>
           </div>

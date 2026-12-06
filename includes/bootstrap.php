@@ -113,3 +113,5 @@ $mailConfig = require_once __DIR__ . '/../config/mail.php';
 require_once __DIR__ . '/../src/User/UserRepository.php';
 require_once __DIR__ . '/../src/Auth/OtpRepository.php';
 require_once __DIR__ . '/../src/Mail/MailerService.php';
+require_once __DIR__ . '/../src/Partner/PartnerRepository.php';
+require_once __DIR__ . '/../src/Admin/AdminDashboardRepository.php';
