@@ -11,7 +11,7 @@ $volunteerRepo = new VolunteerDashboardRepository($pdo);
 $userId        = (int) $_SESSION['user_id'];
 
 /**
- * Format timestamp UTC dari database ke waktu Indonesia (WIB / zona lokal).
+ * Format timestamp UTC dari database ke waktu lokal Indonesia (WIB/WITA/WIT).
  */
 $formatLocalDateTime = static function (?string $utcTimestamp, string $timezone = 'Asia/Jakarta'): string {
     if ($utcTimestamp === null || trim($utcTimestamp) === '') {
@@ -50,37 +50,6 @@ $formatLocalDateTime = static function (?string $utcTimestamp, string $timezone 
     }
 };
 
-$formatShortDate = static function (?string $utcTimestamp): string {
-    if ($utcTimestamp === null || trim($utcTimestamp) === '') {
-        return '-';
-    }
-
-    try {
-        $dt = (new DateTimeImmutable($utcTimestamp, new DateTimeZone('UTC')))->setTimezone(new DateTimeZone('Asia/Jakarta'));
-
-        $months = [
-            1  => 'Jan',
-            2  => 'Feb',
-            3  => 'Mar',
-            4  => 'Apr',
-            5  => 'Mei',
-            6  => 'Jun',
-            7  => 'Jul',
-            8  => 'Agu',
-            9  => 'Sep',
-            10 => 'Okt',
-            11 => 'Nov',
-            12 => 'Des',
-        ];
-
-        $monthName = $months[(int) $dt->format('n')] ?? $dt->format('M');
-
-        return sprintf('%s %s %s', $dt->format('d'), $monthName, $dt->format('Y'));
-    } catch (Throwable) {
-        return '-';
-    }
-};
-
 $volunteerOverview = $volunteerRepo->getVolunteerOverview($userId);
 
 $activeMissions = array_map(
@@ -93,38 +62,6 @@ $activeMissions = array_map(
         return $mission;
     },
     $volunteerRepo->getActiveMissions($userId, 5)
-);
-
-$badgeShowcase = $volunteerRepo->getBadgeShowcase(
-    $userId,
-    (int) $volunteerOverview['completed_missions'],
-    (int) $volunteerOverview['total_earned_points']
-);
-$badgeShowcase['unlocked'] = array_map(
-    static function (array $badge) use ($formatShortDate): array {
-        $badge['awarded_at_formatted'] = $formatShortDate(isset($badge['awarded_at']) ? (string) $badge['awarded_at'] : null);
-
-        return $badge;
-    },
-    $badgeShowcase['unlocked']
-);
-
-$availableVouchers = array_map(
-    static function (array $voucher) use ($formatShortDate): array {
-        $voucher['expires_at_formatted'] = $formatShortDate(isset($voucher['expires_at']) ? (string) $voucher['expires_at'] : null);
-
-        return $voucher;
-    },
-    $volunteerRepo->getAvailableVouchers($userId, 4)
-);
-
-$recentPointsTransactions = array_map(
-    static function (array $tx) use ($formatLocalDateTime): array {
-        $tx['created_at_formatted'] = $formatLocalDateTime(isset($tx['created_at']) ? (string) $tx['created_at'] : null);
-
-        return $tx;
-    },
-    $volunteerRepo->getRecentPointsTransactions($userId, 5)
 );
 
 $appName     = (string) ($appConfig['name'] ?? 'Terranova');

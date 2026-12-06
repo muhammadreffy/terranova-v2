@@ -427,374 +427,116 @@ $accountLabel   = ($ov['account_type'] ?? 'personal') === 'business' ? 'Akun Bis
 
   <div
     class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6 sm:space-y-8">
-    <section aria-label="Profil Player dan Dompet EcoPoints">
-      <div
-        class="relative rounded-3xl bg-showcase text-white p-6 sm:p-8 lg:p-9 overflow-hidden shadow-xl border border-white/10">
-        <div
-          class="absolute inset-0 dark-grid-bg pointer-events-none"
-          aria-hidden="true"></div>
-
-        <div
-          class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-          <div class="lg:col-span-7 space-y-6">
-            <div class="flex flex-col sm:flex-row sm:items-center gap-5">
-              <div class="relative self-start sm:self-center shrink-0">
-                <div
-                  class="w-20 h-20 sm:w-22 sm:h-22 rounded-full p-1 bg-linear-to-tr from-lime-accent via-lime-accent to-emerald-400 shadow-lg">
-                  <?php if (!empty($ov['profile_photo'])): ?>
-                    <img
-                      src="<?= e((string) $ov['profile_photo']) ?>"
-                      alt="<?= e((string) $ov['display_name']) ?>"
-                      class="w-full h-full rounded-full object-cover border-2 border-showcase" />
-                  <?php else: ?>
-                    <div class="w-full h-full rounded-full bg-forest text-lime-accent flex items-center justify-center font-extrabold text-2xl border-2 border-showcase">
-                      <?= e((string) $ov['initials']) ?>
-                    </div>
-                  <?php endif; ?>
-                </div>
-                <span
-                  class="absolute -bottom-2 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-full bg-lime-accent text-ink text-[11px] font-extrabold tracking-wide shadow-sm whitespace-nowrap">
-                  LEVEL <?= (int) $ov['current_level_number'] ?>
-                </span>
-              </div>
-
-              <div class="space-y-2">
-                <div class="flex flex-wrap items-center gap-2">
-                  <span
-                    class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-bold text-lime-accent">
-                    <svg
-                      class="w-3.5 h-3.5 text-lime-accent shrink-0"
-                      fill="none"
-                      viewBox="0 0 24 24"
-                      stroke-width="2.5"
-                      stroke="currentColor"
-                      aria-hidden="true">
-                      <path
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        d="m4.5 12.75 6 6 9-13.5" />
-                    </svg>
-                    <span>
-                      <?= $ov['is_email_verified'] ? 'Email Terverifikasi' : 'Menunggu Verifikasi' ?>
-                      •
-                      <?= $ov['is_profile_complete'] ? 'Profil Lengkap' : 'Profil Belum Lengkap' ?>
-                    </span>
-                  </span>
-                </div>
-
-                <h2
-                  class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
-                  <?= e((string) $ov['display_name']) ?>
-                </h2>
-
-                <div class="flex flex-wrap items-center gap-2">
-                  <span
-                    class="text-sm sm:text-base font-bold text-white/90">
-                    Level <?= (int) $ov['current_level_number'] ?> — <?= e((string) $ov['current_level_name']) ?>
-                  </span>
-                  <span
-                    class="px-2 py-0.5 rounded-md bg-lime-accent/20 border border-lime-accent/40 text-lime-accent text-[10px] font-extrabold uppercase tracking-wider">
-                    Permanen
-                  </span>
-                </div>
-              </div>
+    <!-- Ringkasan Level & Progress Poin Volunteer -->
+    <section aria-label="Ringkasan Level dan Progress Poin">
+      <div class="rounded-2xl bg-forest text-white p-6 sm:p-7 border border-black/8">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+          <div class="flex items-center gap-4 min-w-0">
+            <div class="w-16 h-16 rounded-2xl bg-lime-accent text-ink flex items-center justify-center font-extrabold text-xl shrink-0">
+              <?php if (!empty($ov['profile_photo'])): ?>
+                <img
+                  src="<?= e((string) $ov['profile_photo']) ?>"
+                  alt="<?= e((string) $ov['display_name']) ?>"
+                  class="w-full h-full rounded-2xl object-cover" />
+              <?php else: ?>
+                <?= e((string) $ov['initials']) ?>
+              <?php endif; ?>
             </div>
 
-            <div
-              class="p-4 sm:p-5 rounded-2xl bg-white/6 border border-white/12 backdrop-blur-xs">
-              <div
-                class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
-                <div class="flex items-center gap-2">
-                  <span
-                    class="text-xs font-extrabold uppercase tracking-wider text-lime-accent">
-                    Total Akumulasi Poin Earn
-                  </span>
-                </div>
-                <div class="text-xs sm:text-sm font-extrabold text-white">
-                  <?php if ($ov['next_level_min_points'] !== null): ?>
-                    <?= e(number_format((int) $ov['total_earned_points'], 0, ',', '.')) ?> / <?= e(number_format((int) $ov['next_level_min_points'], 0, ',', '.')) ?> Poin Earn
-                    <span class="text-lime-accent ml-1">(<?= (int) $ov['level_progress_pct'] ?>%)</span>
-                  <?php else: ?>
-                    <?= e(number_format((int) $ov['total_earned_points'], 0, ',', '.')) ?> Poin Earn
-                    <span class="text-lime-accent ml-1">(Level Maksimum)</span>
-                  <?php endif; ?>
-                </div>
-              </div>
-
-              <div
-                class="w-full h-3.5 rounded-full bg-charcoal/80 p-0.5 overflow-hidden border border-white/10">
-                <div
-                  class="h-full rounded-full bg-lime-accent transition-all duration-500"
-                  style="width: <?= (int) $ov['level_progress_pct'] ?>%"
-                  role="progressbar"
-                  aria-valuenow="<?= (int) $ov['total_earned_points'] ?>"
-                  aria-valuemin="0"
-                  aria-valuemax="<?= (int) ($ov['next_level_min_points'] ?? max(1, (int) $ov['total_earned_points'])) ?>"></div>
-              </div>
-
-              <div
-                class="mt-3 flex items-center justify-between gap-2 text-xs text-white/80">
-                <span class="inline-flex items-center gap-1.5 font-medium">
-                  <svg
-                    class="w-4 h-4 text-lime-accent shrink-0"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke-width="2"
-                    stroke="currentColor"
-                    aria-hidden="true">
-                    <path
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z" />
-                  </svg>
-                  <?php if ($ov['next_level_name'] !== null): ?>
-                    <span>Kumpulkan
-                      <strong class="font-bold text-lime-accent"><?= e(number_format((int) $ov['points_to_next_level'], 0, ',', '.')) ?> Poin Earn</strong>
-                      lagi untuk membuka
-                      <strong class="font-bold text-white">Level <?= (int) $ov['next_level_number'] ?>: <?= e((string) $ov['next_level_name']) ?></strong></span>
-                  <?php else: ?>
-                    <span>Kamu telah mencapai level tertinggi yang tersedia saat ini. Terus lanjutkan aksi hijaumu!</span>
-                  <?php endif; ?>
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-full bg-lime-accent text-ink text-[11px] font-extrabold uppercase tracking-wide">
+                  Level <?= (int) $ov['current_level_number'] ?> — <?= e((string) $ov['current_level_name']) ?>
+                </span>
+                <span class="text-[11px] font-semibold text-white/75">
+                  <?= $ov['is_email_verified'] ? 'Email Terverifikasi' : 'Menunggu Verifikasi' ?>
                 </span>
               </div>
+              <h2 class="mt-1.5 text-xl sm:text-2xl font-extrabold tracking-tight text-white truncate">
+                <?= e((string) $ov['display_name']) ?>
+              </h2>
+              <p class="mt-0.5 text-xs text-white/75">
+                Total Akumulasi: <strong class="text-lime-accent font-bold"><?= e(number_format((int) $ov['total_earned_points'], 0, ',', '.')) ?> Poin Earn</strong>
+              </p>
             </div>
           </div>
 
-          <div class="lg:col-span-5">
-            <div
-              class="rounded-2xl bg-white/8 border border-white/15 p-5 sm:p-6 backdrop-blur-xs flex flex-col justify-between space-y-5">
-              <div class="flex items-start justify-between gap-4">
-                <div>
-                  <span
-                    class="text-xs font-bold uppercase tracking-wider text-white/70 block">
-                    Saldo Poin Bisa Ditukar
-                  </span>
-                  <div class="mt-1.5 flex items-baseline gap-2">
-                    <span
-                      class="text-3xl sm:text-4xl font-extrabold text-white tracking-tight"><?= e(number_format((int) $ov['points_balance'], 0, ',', '.')) ?></span>
-                    <span
-                      class="text-sm font-extrabold text-lime-accent uppercase">Poin</span>
-                  </div>
-                </div>
-
-                <div
-                  class="w-12 h-12 rounded-2xl bg-lime-accent text-ink flex items-center justify-center shrink-0 shadow-md">
-                  <svg
-                    class="w-6 h-6"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke-width="2"
-                    stroke="currentColor"
-                    aria-hidden="true">
-                    <path
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      d="M20.25 6.375c0 2.278-3.694 4.125-8.25 4.125S3.75 8.653 3.75 6.375m16.5 0c0-2.278-3.694-4.125-8.25-4.125S3.75 4.097 3.75 6.375m16.5 0v11.25c0 2.278-3.694 4.125-8.25 4.125s-8.25-1.847-8.25-4.125V6.375m16.5 0v3.75m-16.5-3.75v3.75m16.5 0v3.75C20.25 16.153 16.556 18 12 18s-8.25-1.847-8.25-4.125v-3.75m16.5 0c0 2.278-3.694 4.125-8.25 4.125s-8.25-1.847-8.25-4.125" />
-                  </svg>
-                </div>
-              </div>
-
-              <div
-                class="grid grid-cols-2 gap-3 pt-4 border-t border-white/10">
-                <div
-                  class="px-3.5 py-2.5 rounded-xl bg-white/6 border border-white/10 flex items-center gap-2.5">
-                  <svg
-                    class="w-4.5 h-4.5 text-lime-accent shrink-0"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke-width="2"
-                    stroke="currentColor"
-                    aria-hidden="true">
-                    <path
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
-                  </svg>
-                  <span class="text-xs font-bold text-white"><?= (int) $ov['completed_missions'] ?> Misi Selesai</span>
-                </div>
-
-                <div
-                  class="px-3.5 py-2.5 rounded-xl bg-white/6 border border-white/10 flex items-center gap-2.5">
-                  <svg
-                    class="w-4.5 h-4.5 text-lime-accent shrink-0"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke-width="2"
-                    stroke="currentColor"
-                    aria-hidden="true">
-                    <path
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      d="M9 12.75 11.25 15 15 9.75m-3-7.036A11.959 11.959 0 0 1 3.598 6 11.99 11.99 0 0 0 3 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285Z" />
-                  </svg>
-                  <span class="text-xs font-bold text-white"><?= (int) $ov['unlocked_badges'] ?> Badge Terbuka</span>
-                </div>
-              </div>
-
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-                <a
-                  href="#"
-                  class="py-3 px-4 rounded-xl bg-lime-accent hover:bg-lime-hover text-ink text-xs sm:text-sm font-extrabold text-center shadow-sm transition-all flex items-center justify-center gap-1.5">
-                  <svg
-                    class="w-4 h-4 shrink-0"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke-width="2.2"
-                    stroke="currentColor"
-                    aria-hidden="true">
-                    <path
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      d="M21 11.25v8.25a1.5 1.5 0 0 1-1.5 1.5H5.25a1.5 1.5 0 0 1-1.5-1.5v-8.25M12 4.875A2.625 2.625 0 1 0 9.375 7.5H12m0-2.625V7.5m0-2.625A2.625 2.625 0 1 1 14.625 7.5H12m0 0V21m-8.625-9.75h18c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125h-18c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125Z" />
-                  </svg>
-                  <span>Tukar Reward</span>
-                </a>
-
-                <a
-                  href="#"
-                  class="py-3 px-4 rounded-xl bg-white/10 hover:bg-white/15 text-white border border-white/20 text-xs sm:text-sm font-semibold text-center transition-all flex items-center justify-center gap-1.5">
-                  <span>Cari Misi Baru</span>
-                </a>
-              </div>
+          <div class="lg:w-96 shrink-0 space-y-2.5">
+            <div class="flex items-center justify-between text-xs font-bold">
+              <span class="text-white/80">
+                <?php if ($ov['next_level_name'] !== null): ?>
+                  Menuju Level <?= (int) $ov['next_level_number'] ?> (<?= e((string) $ov['next_level_name']) ?>)
+                <?php else: ?>
+                  Level Maksimum Tercapai
+                <?php endif; ?>
+              </span>
+              <span class="text-lime-accent"><?= (int) $ov['level_progress_pct'] ?>%</span>
             </div>
+
+            <div class="w-full h-2.5 rounded-full bg-white/15 overflow-hidden">
+              <div
+                class="h-full rounded-full bg-lime-accent transition-all duration-500"
+                style="width: <?= (int) $ov['level_progress_pct'] ?>%"
+                role="progressbar"
+                aria-valuenow="<?= (int) $ov['total_earned_points'] ?>"
+                aria-valuemin="0"
+                aria-valuemax="<?= (int) ($ov['next_level_min_points'] ?? max(1, (int) $ov['total_earned_points'])) ?>"></div>
+            </div>
+
+            <p class="text-[11px] text-white/75">
+              <?php if ($ov['next_level_name'] !== null): ?>
+                Butuh <strong class="text-white font-semibold"><?= e(number_format((int) $ov['points_to_next_level'], 0, ',', '.')) ?> Poin Earn</strong> lagi untuk naik level.
+              <?php else: ?>
+                Terus ikuti misi lingkungan untuk menambah saldo poinmu.
+              <?php endif; ?>
+            </p>
           </div>
         </div>
       </div>
     </section>
 
-    <section aria-label="Jalur Tingkatan Level Permanen">
-      <div
-        class="bg-surface rounded-3xl p-6 sm:p-8 border border-black/6 shadow-2xs">
-        <div
-          class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-6 border-b border-gray-100">
-          <div>
-            <h2
-              class="text-lg sm:text-xl font-extrabold text-ink tracking-tight">
-              Jalur Tingkatan Level (Permanen)
-            </h2>
-            <p class="text-xs sm:text-sm text-muted mt-0.5">
-              Level dihitung dari total poin Earn dan tidak akan turun saat
-              poin ditukar reward.
-            </p>
-          </div>
-          <span
-            class="self-start sm:self-auto inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-bento border border-black/6 text-xs font-bold text-forest shrink-0">
-            <span>Akumulasi Saat Ini: <?= e(number_format((int) $ov['total_earned_points'], 0, ',', '.')) ?> Poin Earn</span>
-          </span>
+    <!-- 4 Kartu KPI Ringkas Volunteer -->
+    <section
+      aria-label="Ringkasan Statistik Volunteer"
+      class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+      <div class="bg-surface rounded-2xl p-5 border border-black/6">
+        <span class="text-xs font-bold uppercase tracking-wider text-muted">Saldo Poin</span>
+        <div class="mt-3 text-2xl font-extrabold text-ink tracking-tight">
+          <?= e(number_format((int) $ov['points_balance'], 0, ',', '.')) ?> Poin
         </div>
+        <p class="mt-1 text-xs text-muted">Siap ditukar di Katalog Reward</p>
+      </div>
 
-        <div class="mt-6 overflow-x-auto pb-2 -mx-2 px-2">
-          <?php
-          $levelList   = is_array($ov['levels'] ?? null) ? $ov['levels'] : [];
-          $earnedTotal = (int) $ov['total_earned_points'];
-          $curLvlId    = (int) $ov['current_level_id'];
-          $curLvlIdx   = (int) $ov['current_level_number'] - 1;
-          ?>
-          <?php if (empty($levelList)): ?>
-            <div class="p-6 rounded-2xl bg-canvas border border-black/6 text-center text-xs text-muted">
-              Konfigurasi tingkatan level belum tersedia.
-            </div>
-          <?php else: ?>
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5 relative">
-              <?php foreach ($levelList as $idx => $lvl): ?>
-                <?php
-                $lvlNumber = $idx + 1;
-                $lvlMin    = (int) ($lvl['min_total_points'] ?? 0);
-                $isCurrent = (int) ($lvl['id'] ?? 0) === $curLvlId;
-                $isPassed  = !$isCurrent && $idx < $curLvlIdx;
-                $isNext    = !$isCurrent && $idx === ($curLvlIdx + 1);
-                $lvlPct    = $lvlMin > 0 ? (int) min(100, max(0, round(($earnedTotal / $lvlMin) * 100))) : 100;
-                ?>
-                <?php if ($isCurrent): ?>
-                  <div class="rounded-2xl p-4 bg-forest text-white border-2 border-lime-accent shadow-md flex flex-col justify-between relative">
-                    <div>
-                      <div class="flex items-center justify-between gap-2 mb-3">
-                        <span class="text-[11px] font-extrabold uppercase tracking-wider text-lime-accent">Level <?= $lvlNumber ?></span>
-                        <span class="px-2 py-0.5 rounded-full bg-lime-accent text-ink text-[10px] font-extrabold uppercase">Saat Ini</span>
-                      </div>
-                      <div class="text-sm font-extrabold text-white"><?= e((string) ($lvl['name'] ?? '-')) ?></div>
-                      <div class="text-xs font-medium text-white/75 mt-0.5">Min. <?= e(number_format($lvlMin, 0, ',', '.')) ?> Poin</div>
-                    </div>
-                    <div class="mt-4 pt-2.5 border-t border-white/15 flex items-center justify-between text-[11px] font-bold text-lime-accent">
-                      <span>Level Aktif</span>
-                      <span>Permanen</span>
-                    </div>
-                  </div>
-                <?php elseif ($isPassed): ?>
-                  <div class="rounded-2xl p-4 bg-bento/70 border border-forest/20 flex flex-col justify-between">
-                    <div>
-                      <div class="flex items-center justify-between gap-2 mb-3">
-                        <span class="text-[11px] font-extrabold uppercase tracking-wider text-forest">Level <?= $lvlNumber ?></span>
-                        <span class="w-6 h-6 rounded-full bg-forest text-lime-accent flex items-center justify-center shadow-2xs">
-                          <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke-width="3" stroke="currentColor" aria-hidden="true">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" />
-                          </svg>
-                        </span>
-                      </div>
-                      <div class="text-sm font-extrabold text-ink"><?= e((string) ($lvl['name'] ?? '-')) ?></div>
-                      <div class="text-xs font-semibold text-muted mt-0.5">Min. <?= e(number_format($lvlMin, 0, ',', '.')) ?> Poin</div>
-                    </div>
-                    <div class="mt-4 pt-2.5 border-t border-black/6 flex items-center justify-between text-[11px] font-bold text-forest">
-                      <span>Tercapai</span>
-                      <span>100%</span>
-                    </div>
-                  </div>
-                <?php elseif ($isNext): ?>
-                  <div class="rounded-2xl p-4 bg-canvas border-2 border-dashed border-forest/35 flex flex-col justify-between">
-                    <div>
-                      <div class="flex items-center justify-between gap-2 mb-3">
-                        <span class="text-[11px] font-extrabold uppercase tracking-wider text-forest">Level <?= $lvlNumber ?></span>
-                        <span class="w-6 h-6 rounded-full bg-bento text-forest flex items-center justify-center">
-                          <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor" aria-hidden="true">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 1 0-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 0 0 2.25-2.25v-6.75a2.25 2.25 0 0 0-2.25-2.25H6.75a2.25 2.25 0 0 0-2.25 2.25v6.75a2.25 2.25 0 0 0 2.25 2.25Z" />
-                          </svg>
-                        </span>
-                      </div>
-                      <div class="text-sm font-extrabold text-ink"><?= e((string) ($lvl['name'] ?? '-')) ?></div>
-                      <div class="text-xs font-semibold text-muted mt-0.5">Min. <?= e(number_format($lvlMin, 0, ',', '.')) ?> Poin</div>
-                    </div>
-                    <div class="mt-4">
-                      <div class="flex items-center justify-between text-[10px] font-bold text-forest mb-1">
-                        <span>Target Berikutnya</span>
-                        <span><?= (int) $ov['level_progress_pct'] ?>%</span>
-                      </div>
-                      <div class="w-full h-1.5 rounded-full bg-sage-bar overflow-hidden">
-                        <div class="h-full bg-forest rounded-full" style="width: <?= (int) $ov['level_progress_pct'] ?>%"></div>
-                      </div>
-                    </div>
-                  </div>
-                <?php else: ?>
-                  <div class="rounded-2xl p-4 bg-canvas/70 border border-black/6 opacity-75 flex flex-col justify-between">
-                    <div>
-                      <div class="flex items-center justify-between gap-2 mb-3">
-                        <span class="text-[11px] font-extrabold uppercase tracking-wider text-muted">Level <?= $lvlNumber ?></span>
-                        <span class="w-6 h-6 rounded-full bg-sage-bar/70 text-muted flex items-center justify-center">
-                          <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 1 0-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 0 0 2.25-2.25v-6.75a2.25 2.25 0 0 0-2.25-2.25H6.75a2.25 2.25 0 0 0-2.25 2.25v6.75a2.25 2.25 0 0 0 2.25 2.25Z" />
-                          </svg>
-                        </span>
-                      </div>
-                      <div class="text-sm font-extrabold text-ink"><?= e((string) ($lvl['name'] ?? '-')) ?></div>
-                      <div class="text-xs font-medium text-muted mt-0.5">Min. <?= e(number_format($lvlMin, 0, ',', '.')) ?> Poin</div>
-                    </div>
-                    <div class="mt-4 pt-2.5 border-t border-black/5 flex items-center justify-between text-[11px] font-semibold text-muted">
-                      <span>Terkunci</span>
-                      <span><?= $lvlPct ?>%</span>
-                    </div>
-                  </div>
-                <?php endif; ?>
-              <?php endforeach; ?>
-            </div>
-          <?php endif; ?>
+      <div class="bg-surface rounded-2xl p-5 border border-black/6">
+        <span class="text-xs font-bold uppercase tracking-wider text-muted">Misi Selesai</span>
+        <div class="mt-3 text-2xl font-extrabold text-ink tracking-tight">
+          <?= e(number_format((int) $ov['completed_missions'], 0, ',', '.')) ?> Kegiatan
         </div>
+        <p class="mt-1 text-xs text-muted">Partisipasi terverifikasi</p>
+      </div>
+
+      <div class="bg-surface rounded-2xl p-5 border border-black/6">
+        <span class="text-xs font-bold uppercase tracking-wider text-muted">Badge Diraih</span>
+        <div class="mt-3 text-2xl font-extrabold text-ink tracking-tight">
+          <?= e(number_format((int) $ov['unlocked_badges'], 0, ',', '.')) ?> Badge
+        </div>
+        <p class="mt-1 text-xs text-muted">Koleksi pencapaian aktif</p>
+      </div>
+
+      <div class="bg-surface rounded-2xl p-5 border border-black/6">
+        <span class="text-xs font-bold uppercase tracking-wider text-muted">Voucher Aktif</span>
+        <div class="mt-3 text-2xl font-extrabold text-ink tracking-tight">
+          <?= e(number_format((int) $ov['available_vouchers'], 0, ',', '.')) ?> Kode
+        </div>
+        <p class="mt-1 text-xs text-muted">Berstatus Available</p>
       </div>
     </section>
 
     <section
-      aria-label="Misi Lingkungan Aktif dan Etalase Badge"
+      aria-label="Misi Lingkungan Aktif dan Akses Cepat"
       class="grid grid-cols-1 lg:grid-cols-12 gap-6">
       <div
-        class="lg:col-span-7 bg-surface rounded-3xl p-6 sm:p-8 border border-black/6 shadow-2xs flex flex-col justify-between">
+        class="lg:col-span-8 bg-surface rounded-2xl p-6 border border-black/6 flex flex-col justify-between">
         <div>
           <div
             class="flex items-center justify-between gap-2 pb-5 border-b border-gray-100">
@@ -938,370 +680,48 @@ $accountLabel   = ($ov['account_type'] ?? 'personal') === 'business' ? 'Akun Bis
       </div>
 
       <div
-        class="lg:col-span-5 bg-surface rounded-3xl p-6 sm:p-8 border border-black/6 shadow-2xs flex flex-col justify-between">
+        class="lg:col-span-4 bg-surface rounded-2xl p-6 border border-black/6 flex flex-col justify-between">
         <div>
-          <div
-            class="flex items-center justify-between gap-2 pb-5 border-b border-gray-100">
-            <div>
-              <div
-                class="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-forest mb-1">
-                <svg
-                  class="w-3.5 h-3.5 text-forest"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke-width="2.2"
-                  stroke="currentColor"
-                  aria-hidden="true">
-                  <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    d="M9 12.75 11.25 15 15 9.75m-3-7.036A11.959 11.959 0 0 1 3.598 6 11.99 11.99 0 0 0 3 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285Z" />
-                </svg>
-                <span>Koleksi Pencapaian</span>
-              </div>
-              <h2
-                class="text-lg sm:text-xl font-extrabold text-ink tracking-tight">
-                Etalase Badge (<?= (int) $ov['unlocked_badges'] ?> Terbuka)
-              </h2>
-            </div>
+          <h2 class="text-base sm:text-lg font-extrabold text-ink tracking-tight pb-4 border-b border-gray-100">
+            Pintasan Cepat
+          </h2>
+          <div class="mt-4 space-y-2.5">
             <a
               href="#"
-              class="text-xs sm:text-sm font-bold text-forest hover:text-forest-hover underline underline-offset-4 shrink-0">
-              Semua Badge
+              class="flex items-center justify-between p-3.5 rounded-xl bg-canvas border border-black/6 hover:border-forest/30 transition-colors">
+              <div>
+                <div class="text-xs font-bold text-ink">Jelajahi Kegiatan</div>
+                <div class="text-[11px] text-muted">Temukan aksi lingkungan terbaru</div>
+              </div>
+              <span class="text-xs font-bold text-forest">&rarr;</span>
             </a>
-          </div>
-
-          <?php if (empty($badgesUnlocked)): ?>
-            <div class="mt-5 p-6 rounded-2xl bg-canvas border border-black/5 text-center">
-              <p class="text-xs sm:text-sm font-bold text-ink">Belum ada badge yang terbuka</p>
-              <p class="mt-1 text-xs text-muted">
-                Selesaikan misi lingkungan pertamamu untuk membuka koleksi badge pencapaian.
-              </p>
-            </div>
-          <?php else: ?>
-            <div class="mt-5 grid grid-cols-2 gap-3">
-              <?php foreach ($badgesUnlocked as $badge): ?>
-                <div
-                  class="p-3.5 rounded-2xl bg-bento/75 border border-forest/15 flex flex-col items-center text-center group hover:border-forest transition-colors">
-                  <div
-                    class="w-12 h-12 rounded-2xl bg-forest text-lime-accent flex items-center justify-center shadow-xs mb-2.5 group-hover:scale-105 transition-transform">
-                    <svg
-                      class="w-6 h-6"
-                      fill="none"
-                      viewBox="0 0 24 24"
-                      stroke-width="2"
-                      stroke="currentColor"
-                      aria-hidden="true">
-                      <path
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        d="M9 12.75 11.25 15 15 9.75m-3-7.036A11.959 11.959 0 0 1 3.598 6 11.99 11.99 0 0 0 3 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285Z" />
-                    </svg>
-                  </div>
-                  <div class="text-xs font-extrabold text-ink">
-                    <?= e((string) ($badge['name'] ?? '-')) ?>
-                  </div>
-                  <div class="text-[11px] font-medium text-muted mt-0.5">
-                    <?= e((string) ($badge['category_name'] ?? 'Badge')) ?>
-                  </div>
-                  <span
-                    class="mt-2 px-2 py-0.5 rounded-md bg-surface text-[10px] font-bold text-forest border border-black/5">
-                    <?= e((string) ($badge['awarded_at_formatted'] ?? '-')) ?>
-                  </span>
-                </div>
-              <?php endforeach; ?>
-            </div>
-          <?php endif; ?>
-
-          <div class="mt-6 pt-5 border-t border-gray-100">
-            <div class="flex items-center justify-between mb-3.5">
-              <h3
-                class="text-xs font-extrabold uppercase tracking-wider text-muted">
-                Target Badge Terdekat
-              </h3>
-              <span class="text-[11px] font-semibold text-forest"><?= count($badgesLocked) ?> Terkunci</span>
-            </div>
-
-            <?php if (empty($badgesLocked)): ?>
-              <div class="p-4 rounded-2xl bg-canvas border border-black/6 text-center text-xs text-muted">
-                Belum ada target badge terkunci yang tersedia saat ini.
-              </div>
-            <?php else: ?>
-              <div class="space-y-3">
-                <?php foreach ($badgesLocked as $target): ?>
-                  <div
-                    class="p-3.5 rounded-2xl bg-canvas border border-black/6">
-                    <div class="flex items-center justify-between gap-2 mb-2">
-                      <div class="flex items-center gap-2.5 min-w-0">
-                        <div
-                          class="w-8 h-8 rounded-xl bg-sage-bar/70 text-muted flex items-center justify-center shrink-0">
-                          <svg
-                            class="w-4 h-4"
-                            fill="none"
-                            viewBox="0 0 24 24"
-                            stroke-width="2"
-                            stroke="currentColor"
-                            aria-hidden="true">
-                            <path
-                              stroke-linecap="round"
-                              stroke-linejoin="round"
-                              d="M16.5 10.5V6.75a4.5 4.5 0 1 0-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 0 0 2.25-2.25v-6.75a2.25 2.25 0 0 0-2.25-2.25H6.75a2.25 2.25 0 0 0-2.25 2.25v6.75a2.25 2.25 0 0 0 2.25 2.25Z" />
-                          </svg>
-                        </div>
-                        <div class="min-w-0">
-                          <div class="text-xs font-extrabold text-ink truncate">
-                            <?= e((string) ($target['name'] ?? '-')) ?>
-                          </div>
-                          <div
-                            class="text-[10px] font-mono text-muted truncate">
-                            Kriteria: <?= e((string) ($target['criteria_type'] ?? '-')) ?>
-                          </div>
-                        </div>
-                      </div>
-                      <span class="text-xs font-extrabold text-forest shrink-0">
-                        <?= e(number_format((int) ($target['current'] ?? 0), 0, ',', '.')) ?> / <?= e(number_format((int) ($target['threshold'] ?? 0), 0, ',', '.')) ?> (<?= (int) ($target['progress_pct'] ?? 0) ?>%)
-                      </span>
-                    </div>
-
-                    <div
-                      class="w-full h-2 rounded-full bg-sage-bar overflow-hidden">
-                      <div
-                        class="h-full bg-forest rounded-full"
-                        style="width: <?= (int) ($target['progress_pct'] ?? 0) ?>%"></div>
-                    </div>
-                  </div>
-                <?php endforeach; ?>
-              </div>
-            <?php endif; ?>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section
-      aria-label="Dompet Kode Reward dan Log Aktivitas Poin"
-      class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-      <div
-        class="bg-surface rounded-3xl p-6 sm:p-8 border border-black/6 shadow-2xs flex flex-col justify-between">
-        <div>
-          <div
-            class="flex items-center justify-between gap-2 pb-5 border-b border-gray-100">
-            <div>
-              <h2 class="text-lg font-extrabold text-ink tracking-tight">
-                Dompet Kode Reward Aktif
-              </h2>
-              <p class="text-xs text-muted mt-0.5">
-                Tiket kode penukaran berstatus Available untuk ditunjukkan
-                ke mitra
-              </p>
-            </div>
             <a
               href="#"
-              class="text-xs font-bold text-forest hover:text-forest-hover underline underline-offset-4 shrink-0">
-              Semua Kode
-            </a>
-          </div>
-
-          <div class="mt-5 space-y-4">
-            <?php if (empty($vouchers)): ?>
-              <div class="p-8 rounded-2xl bg-canvas border border-black/5 text-center">
-                <p class="text-sm font-bold text-ink">Belum ada kode reward aktif</p>
-                <p class="mt-1 text-xs text-muted">
-                  Tukarkan poinmu di Katalog Reward untuk mendapatkan kode voucher atau hadiah ramah lingkungan.
-                </p>
+              class="flex items-center justify-between p-3.5 rounded-xl bg-canvas border border-black/6 hover:border-forest/30 transition-colors">
+              <div>
+                <div class="text-xs font-bold text-ink">Katalog Reward</div>
+                <div class="text-[11px] text-muted">Tukarkan <?= e(number_format((int) $ov['points_balance'], 0, ',', '.')) ?> poin milikmu</div>
               </div>
-            <?php else: ?>
-              <?php foreach ($vouchers as $voucher): ?>
-                <?php $vCode = (string) ($voucher['code'] ?? '-'); ?>
-                <div
-                  class="relative rounded-2xl bg-canvas border border-black/8 overflow-hidden">
-                  <div
-                    class="inset-y-0 left-0 w-1.5 bg-forest absolute"
-                    aria-hidden="true"></div>
-
-                  <div class="p-4 pl-5">
-                    <div class="flex items-start justify-between gap-2">
-                      <div class="flex items-center gap-3">
-                        <div
-                          class="w-10 h-10 rounded-xl bg-forest text-lime-accent flex items-center justify-center shrink-0">
-                          <svg
-                            class="w-5 h-5"
-                            fill="none"
-                            viewBox="0 0 24 24"
-                            stroke-width="1.8"
-                            stroke="currentColor"
-                            aria-hidden="true">
-                            <path
-                              stroke-linecap="round"
-                              stroke-linejoin="round"
-                              d="M21 11.25v8.25a1.5 1.5 0 0 1-1.5 1.5H5.25a1.5 1.5 0 0 1-1.5-1.5v-8.25M12 4.875A2.625 2.625 0 1 0 9.375 7.5H12m0-2.625V7.5m0-2.625A2.625 2.625 0 1 1 14.625 7.5H12m0 0V21m-8.625-9.75h18c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125h-18c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125Z" />
-                          </svg>
-                        </div>
-                        <div>
-                          <div class="flex flex-wrap items-center gap-2">
-                            <span class="text-sm font-extrabold text-ink"><?= e((string) ($voucher['reward_name_snapshot'] ?? '-')) ?></span>
-                            <span
-                              class="px-2 py-0.5 rounded-md bg-bento border border-black/6 text-[10px] font-bold text-forest">
-                              <?= e((string) ($voucher['reward_type_snapshot'] ?? '-')) ?>
-                            </span>
-                          </div>
-                          <div class="text-xs text-muted mt-0.5">
-                            <?= e((string) ($voucher['fulfillment_method_snapshot'] ?? '-')) ?>
-                          </div>
-                        </div>
-                      </div>
-
-                      <span
-                        class="px-2.5 py-0.5 rounded-full bg-forest text-white text-[10px] font-bold shrink-0">
-                        <?= e((string) ($voucher['status'] ?? 'Available')) ?>
-                      </span>
-                    </div>
-
-                    <div
-                      class="my-3.5 border-t border-dashed border-black/15"></div>
-
-                    <div
-                      class="flex flex-wrap items-center justify-between gap-2">
-                      <div
-                        class="inline-flex items-center gap-1.5 bg-surface px-3 py-1.5 rounded-xl border border-black/8 shadow-2xs">
-                        <span class="text-[11px] text-muted">Kode:</span>
-                        <span
-                          class="font-mono text-xs font-extrabold text-ink tracking-tight"><?= e($vCode) ?></span>
-                        <button
-                          type="button"
-                          data-copy="<?= e($vCode) ?>"
-                          aria-label="Salin Kode <?= e($vCode) ?>"
-                          class="copy-code-btn ml-1 p-1 rounded-md text-muted hover:text-forest hover:bg-bento transition-colors cursor-pointer">
-                          <svg
-                            class="w-3.5 h-3.5"
-                            fill="none"
-                            viewBox="0 0 24 24"
-                            stroke-width="2"
-                            stroke="currentColor"
-                            aria-hidden="true">
-                            <path
-                              stroke-linecap="round"
-                              stroke-linejoin="round"
-                              d="M15.75 17.25v3.375c0 .621-.504 1.125-1.125 1.125h-9.75a1.125 1.125 0 0 1-1.125-1.125V7.875c0-.621.504-1.125 1.125-1.125H6.75a9.06 9.06 0 0 1 1.5.124m7.5 10.376h3.375c.621 0 1.125-.504 1.125-1.125V11.25c0-4.46-3.243-8.161-7.5-8.876a9.06 9.06 0 0 0-1.5-.124H9.375c-.621 0-1.125.504-1.125 1.125v3.5m7.5 10.375H9.375a1.125 1.125 0 0 1-1.125-1.125v-9.25m12 6.625v-1.875a3.375 3.375 0 0 0-3.375-3.375h-1.5a1.125 1.125 0 0 1-1.125-1.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H9.75" />
-                          </svg>
-                        </button>
-                      </div>
-                      <span class="text-[11px] font-medium text-muted">Berlaku s/d <?= e((string) ($voucher['expires_at_formatted'] ?? '-')) ?></span>
-                    </div>
-                  </div>
-                </div>
-              <?php endforeach; ?>
-            <?php endif; ?>
-          </div>
-        </div>
-      </div>
-
-      <div
-        class="bg-surface rounded-3xl p-6 sm:p-8 border border-black/6 shadow-2xs flex flex-col justify-between">
-        <div>
-          <div
-            class="flex items-center justify-between gap-2 pb-5 border-b border-gray-100">
-            <div>
-              <h2 class="text-lg font-extrabold text-ink tracking-tight">
-                Log Aktivitas Poin Terbaru
-              </h2>
-              <p class="text-xs text-muted mt-0.5">
-                Catatan mutasi perolehan, penukaran, dan pengembalian poin
-              </p>
-            </div>
+              <span class="text-xs font-bold text-forest">&rarr;</span>
+            </a>
             <a
               href="#"
-              class="text-xs font-bold text-forest hover:text-forest-hover underline underline-offset-4 shrink-0">
-              Riwayat Lengkap
-            </a>
-          </div>
-
-          <div class="mt-5 space-y-3.5">
-            <?php if (empty($txList)): ?>
-              <div class="p-8 rounded-2xl bg-canvas border border-black/5 text-center">
-                <p class="text-sm font-bold text-ink">Belum ada aktivitas poin</p>
-                <p class="mt-1 text-xs text-muted">
-                  Mutasi perolehan poin dari misi maupun penukaran reward akan tercatat di sini.
-                </p>
+              class="flex items-center justify-between p-3.5 rounded-xl bg-canvas border border-black/6 hover:border-forest/30 transition-colors">
+              <div>
+                <div class="text-xs font-bold text-ink">Level &amp; Badge</div>
+                <div class="text-[11px] text-muted"><?= (int) $ov['unlocked_badges'] ?> badge terbuka saat ini</div>
               </div>
-            <?php else: ?>
-              <?php foreach ($txList as $tx): ?>
-                <?php
-                $txType   = (string) ($tx['type'] ?? 'Earn');
-                $txAmount = (int) ($tx['amount'] ?? 0);
-                $txMeta   = match ($txType) {
-                    'Redeem' => [
-                        'icon_bg'    => 'bg-amber-100 text-amber-900',
-                        'badge_bg'   => 'bg-amber-100 text-amber-900',
-                        'amount_cls' => 'text-amber-800',
-                        'icon_path'  => 'M19.5 4.5l-15 15m0 0h11.25m-11.25 0V8.25',
-                    ],
-                    'Refund' => [
-                        'icon_bg'    => 'bg-sky-100 text-sky-800',
-                        'badge_bg'   => 'bg-sky-100 text-sky-900',
-                        'amount_cls' => 'text-sky-800',
-                        'icon_path'  => 'M9 15 3 9m0 0 6-6M3 9h12a6 6 0 0 1 0 12h-3',
-                    ],
-                    'Adjustment' => [
-                        'icon_bg'    => 'bg-purple-100 text-purple-800',
-                        'badge_bg'   => 'bg-purple-100 text-purple-900',
-                        'amount_cls' => 'text-purple-800',
-                        'icon_path'  => 'M10.5 6h9.75M10.5 6a1.5 1.5 0 1 1-3 0m3 0a1.5 1.5 0 1 0-3 0M3.75 6H7.5m3 12h9.75m-9.75 0a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m-3.75 0H7.5m9-6h3.75m-3.75 0a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m-9.75 0h9.75',
-                    ],
-                    default => [
-                        'icon_bg'    => 'bg-emerald-100 text-emerald-800',
-                        'badge_bg'   => 'bg-emerald-100/90 text-emerald-900',
-                        'amount_cls' => 'text-forest',
-                        'icon_path'  => 'M4.5 19.5l15-15m0 0H8.25m11.25 0v11.25',
-                    ],
-                };
-                $prefix = $txAmount > 0 ? '+' : '';
-                ?>
-                <div
-                  class="p-4 rounded-2xl bg-canvas border border-black/5 flex items-center justify-between gap-3">
-                  <div class="flex items-start gap-3 min-w-0">
-                    <div
-                      class="w-10 h-10 rounded-xl <?= $txMeta['icon_bg'] ?> flex items-center justify-center shrink-0 mt-0.5">
-                      <svg
-                        class="w-5 h-5"
-                        fill="none"
-                        viewBox="0 0 24 24"
-                        stroke-width="2.2"
-                        stroke="currentColor"
-                        aria-hidden="true">
-                        <path
-                          stroke-linecap="round"
-                          stroke-linejoin="round"
-                          d="<?= $txMeta['icon_path'] ?>" />
-                      </svg>
-                    </div>
-                    <div class="min-w-0">
-                      <div class="flex items-center gap-2">
-                        <span
-                          class="px-2 py-0.5 rounded-md <?= $txMeta['badge_bg'] ?> text-[10px] font-extrabold uppercase">
-                          <?= e($txType) ?>
-                        </span>
-                        <span
-                          class="text-xs sm:text-sm font-bold text-ink truncate">
-                          <?= e((string) ($tx['description'] ?? '-')) ?>
-                        </span>
-                      </div>
-                      <div class="text-xs text-muted mt-1">
-                        Saldo:
-                        <strong class="font-semibold text-ink"><?= e(number_format((int) ($tx['balance_after'] ?? 0), 0, ',', '.')) ?> Poin</strong>
-                        • <?= e((string) ($tx['created_at_formatted'] ?? '-')) ?>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div class="text-right shrink-0">
-                    <span class="text-sm font-extrabold <?= $txMeta['amount_cls'] ?>">
-                      <?= e($prefix . number_format($txAmount, 0, ',', '.')) ?> Poin
-                    </span>
-                  </div>
-                </div>
-              <?php endforeach; ?>
-            <?php endif; ?>
+              <span class="text-xs font-bold text-forest">&rarr;</span>
+            </a>
+            <a
+              href="#"
+              class="flex items-center justify-between p-3.5 rounded-xl bg-canvas border border-black/6 hover:border-forest/30 transition-colors">
+              <div>
+                <div class="text-xs font-bold text-ink">Riwayat Poin</div>
+                <div class="text-[11px] text-muted">Pantau mutasi poin lengkap</div>
+              </div>
+              <span class="text-xs font-bold text-forest">&rarr;</span>
+            </a>
           </div>
         </div>
       </div>

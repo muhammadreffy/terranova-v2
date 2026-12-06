@@ -226,32 +226,11 @@ $partnerStats = [
     'active_rewards_count'      => 0,
     'used_reward_items_count'   => 0,
 ];
-$pendingAttendanceSubmissions = [];
-$recentVerifiedCodes          = [];
-$partnerEvents                = [];
-$partnerRewards               = [];
+$partnerEvents = [];
 
-// Ambil data operasional mitra jika akun sudah disetujui (approved)
+// Ambil data ringkasan operasional mitra jika akun sudah disetujui (approved)
 if ($applicationStatus === 'approved') {
     $partnerStats = $partnerRepo->getPartnerActiveStats($userId);
-
-    $pendingAttendanceSubmissions = array_map(
-        static function (array $row) use ($formatWibDateTime): array {
-            $row['created_at_formatted'] = $formatWibDateTime(isset($row['created_at']) ? (string) $row['created_at'] : null);
-
-            return $row;
-        },
-        $partnerRepo->getPendingAttendanceSubmissions($userId, 5)
-    );
-
-    $recentVerifiedCodes = array_map(
-        static function (array $row) use ($formatWibDateTime): array {
-            $row['updated_at_formatted'] = $formatWibDateTime(isset($row['updated_at']) ? (string) $row['updated_at'] : null);
-
-            return $row;
-        },
-        $partnerRepo->getRecentVerifiedRewardCodes($userId, 5)
-    );
 
     $partnerEvents = array_map(
         static function (array $row) use ($formatWibDateTime): array {
@@ -261,8 +240,6 @@ if ($applicationStatus === 'approved') {
         },
         $partnerRepo->getPartnerEvents($userId, 5)
     );
-
-    $partnerRewards = $partnerRepo->getPartnerRewards($userId, 5);
 }
 
 $appName     = (string) ($appConfig['name'] ?? 'Terranova');

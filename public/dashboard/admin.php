@@ -148,29 +148,8 @@ $dbStatusFilter = $dbStatusMap[$partnerStatusFilter] ?? null;
 $partnerCounts   = $partnerRepo->getApplicationCountsForAdmin();
 $rawApplications = $partnerRepo->getAllApplicationsForAdmin($dbStatusFilter);
 
-$adminProfile        = $adminRepo->getAdminProfile($adminUserId);
-$kpiSummary          = $adminRepo->getKpiSummary();
-$gamificationSummary = $adminRepo->getGamificationSummary();
-
-$pendingEvents = array_map(
-    static function (array $event) use ($formatWibDateTime): array {
-        $event['start_at_formatted'] = $formatWibDateTime(isset($event['start_at']) ? (string) $event['start_at'] : null);
-
-        return $event;
-    },
-    $adminRepo->getPendingEvents(5)
-);
-
-$pendingRewards = $adminRepo->getPendingRewards(5);
-
-$recentTransactions = array_map(
-    static function (array $tx) use ($formatWibDateTime): array {
-        $tx['created_at_formatted'] = $formatWibDateTime(isset($tx['created_at']) ? (string) $tx['created_at'] : null);
-
-        return $tx;
-    },
-    $adminRepo->getRecentPointsTransactions(5)
-);
+$adminProfile = $adminRepo->getAdminProfile($adminUserId);
+$kpiSummary   = $adminRepo->getKpiSummary();
 
 $partnerApplications = array_map(
     static function (array $row) use ($formatWibDateTime): array {
@@ -181,27 +160,6 @@ $partnerApplications = array_map(
     },
     $rawApplications
 );
-
-// Siapkan daftar pengajuan Pending khusus untuk antrean di Pusat Peninjauan
-$pendingPartnerApplications = $partnerStatusFilter === 'pending'
-    ? $partnerApplications
-    : array_values(array_filter(
-        $partnerApplications,
-        static fn (array $app): bool => (string) ($app['status'] ?? '') === 'Pending'
-    ));
-
-if ($partnerStatusFilter !== 'all' && $partnerStatusFilter !== 'pending') {
-    $rawPending = $partnerRepo->getAllApplicationsForAdmin('Pending');
-    $pendingPartnerApplications = array_map(
-        static function (array $row) use ($formatWibDateTime): array {
-            $row['submitted_at_formatted'] = $formatWibDateTime(isset($row['created_at']) ? (string) $row['created_at'] : null);
-            $row['reviewed_at_formatted']  = $formatWibDateTime(isset($row['reviewed_at']) ? (string) $row['reviewed_at'] : null);
-
-            return $row;
-        },
-        $rawPending
-    );
-}
 
 $appName     = (string) ($appConfig['name'] ?? 'Terranova');
 $pageTitle   = 'Dashboard — ' . $appName;

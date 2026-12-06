@@ -645,204 +645,16 @@ $statusMeta = match ($statusCurrent) {
     </section>
 
     <section
-      aria-label="Tindakan Prioritas Mitra"
+      aria-label="Ringkasan Kegiatan dan Pintasan Mitra"
       class="grid grid-cols-1 lg:grid-cols-12 gap-6">
       <div
-        class="lg:col-span-7 bg-surface rounded-3xl p-6 sm:p-8 border border-black/6 shadow-2xs flex flex-col justify-between">
+        class="lg:col-span-8 bg-surface rounded-2xl p-6 border border-black/6 flex flex-col justify-between">
         <div>
           <div
-            class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-5 border-b border-gray-100">
+            class="flex items-center justify-between gap-2 pb-4 border-b border-gray-100">
             <div>
-              <h2
-                class="text-lg sm:text-xl font-extrabold text-ink tracking-tight">
-                Antrean Verifikasi Bukti Peserta
-              </h2>
-              <p class="text-xs text-muted mt-0.5">
-                Periksa dokumentasi keikutsertaan volunteer pada kegiatan
-                yang Anda selenggarakan
-              </p>
-            </div>
-            <a
-              href="#"
-              class="self-start sm:self-auto text-xs font-bold text-forest hover:text-forest-hover underline underline-offset-4 shrink-0">
-              Lihat Semua Bukti
-            </a>
-          </div>
-
-          <div class="mt-5 space-y-3.5">
-            <?php if (empty($pendingSubmissions)): ?>
-              <div class="p-8 rounded-2xl bg-canvas border border-black/5 text-center">
-                <p class="text-sm font-bold text-ink">Belum ada bukti peserta menunggu verifikasi</p>
-                <p class="mt-1 text-xs text-muted">
-                  Dokumentasi kehadiran yang diunggah volunteer pada kegiatan Anda akan tampil di sini.
-                </p>
-              </div>
-            <?php else: ?>
-              <?php foreach ($pendingSubmissions as $sub): ?>
-                <div
-                  class="p-4 rounded-2xl bg-canvas border border-black/5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                  <div class="flex items-start gap-3.5 min-w-0">
-                    <div
-                      class="w-12 h-12 rounded-xl bg-bento border border-black/8 flex items-center justify-center shrink-0 text-forest font-extrabold text-xs">
-                      #<?= (int) ($sub['attempt_number'] ?? 1) ?>
-                    </div>
-
-                    <div class="min-w-0">
-                      <div class="flex flex-wrap items-center gap-2">
-                        <span class="text-xs sm:text-sm font-bold text-ink"><?= e((string) ($sub['participant_name'] ?? '-')) ?></span>
-                        <span
-                          class="px-2 py-0.5 rounded-full bg-amber-100/90 text-amber-900 text-[10px] font-bold">
-                          Percobaan <?= (int) ($sub['attempt_number'] ?? 1) ?>/3 • <?= e((string) ($sub['status'] ?? 'Pending')) ?>
-                        </span>
-                      </div>
-                      <div
-                        class="text-xs font-semibold text-forest mt-0.5 truncate">
-                        <?= e((string) ($sub['event_title'] ?? '-')) ?>
-                      </div>
-                      <div class="text-[11px] text-muted mt-0.5">
-                        Dikirim <?= e((string) ($sub['created_at_formatted'] ?? '-')) ?>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div class="shrink-0 self-end sm:self-center">
-                    <span class="inline-flex items-center px-3 py-1.5 rounded-xl bg-bento text-xs font-semibold text-muted">
-                      Menunggu Review
-                    </span>
-                  </div>
-                </div>
-              <?php endforeach; ?>
-            <?php endif; ?>
-          </div>
-        </div>
-      </div>
-
-      <div
-        class="lg:col-span-5 bg-surface rounded-3xl p-6 sm:p-8 border border-black/6 shadow-2xs flex flex-col justify-between">
-        <div>
-          <div class="pb-5 border-b border-gray-100">
-            <div
-              class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-lime-accent/55 text-forest text-[10px] font-extrabold uppercase tracking-wider mb-2">
-              <svg
-                class="w-3.5 h-3.5"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke-width="2.2"
-                stroke="currentColor"
-                aria-hidden="true">
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  d="M3.75 4.875c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5A1.125 1.125 0 0 1 3.75 9.375v-4.5Z" />
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  d="M6.75 6.75h.75v.75h-.75v-.75ZM16.5 6.75h.75v.75h-.75v-.75ZM13.5 13.5h.75v.75h-.75v-.75ZM19.5 13.5h.75v.75h-.75v-.75Z" />
-              </svg>
-              <span>Lokasi Mitra</span>
-            </div>
-            <h2
-              class="text-lg sm:text-xl font-extrabold text-ink tracking-tight">
-              Verifikasi Kode Reward Mitra
-            </h2>
-            <p class="text-xs text-muted mt-1 leading-relaxed">
-              Masukkan kode unik redemption yang ditunjukkan pengguna di
-              lokasi mitra.
-            </p>
-          </div>
-
-          <div class="mt-5 space-y-3">
-            <div>
-              <label for="reward-code-input" class="sr-only">Kode Unik Reward</label>
-              <div class="relative">
-                <input
-                  id="reward-code-input"
-                  type="text"
-                  placeholder="Contoh: TRN-8492-ECO"
-                  class="w-full px-4 py-3.5 rounded-xl bg-canvas border border-black/15 font-mono text-sm font-extrabold uppercase tracking-wider text-ink placeholder:text-muted/60 placeholder:font-sans placeholder:font-medium placeholder:normal-case placeholder:tracking-normal focus:outline-none focus:bg-surface focus:border-forest focus:ring-3 focus:ring-forest/10 transition-all" />
-              </div>
-            </div>
-
-            <a
-              href="#"
-              class="w-full py-3.5 px-5 rounded-xl bg-forest text-white text-xs sm:text-sm font-semibold shadow-xs hover:bg-forest-hover transition-all flex items-center justify-center gap-2">
-              <svg
-                class="w-4 h-4 text-lime-accent shrink-0"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke-width="2.2"
-                stroke="currentColor"
-                aria-hidden="true">
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
-              </svg>
-              <span>Cek &amp; Verifikasi Kode</span>
-            </a>
-          </div>
-
-          <div class="mt-6 pt-5 border-t border-gray-100">
-            <div class="flex items-center justify-between mb-3">
-              <span
-                class="text-[11px] font-extrabold uppercase tracking-wider text-muted">
-                Riwayat Verifikasi Terbaru
-              </span>
-              <a
-                href="#"
-                class="text-[11px] font-bold text-forest hover:underline">
-                Semua Log
-              </a>
-            </div>
-
-            <div class="space-y-2.5">
-              <?php if (empty($verifiedCodes)): ?>
-                <div class="p-6 rounded-2xl bg-canvas border border-black/5 text-center">
-                  <p class="text-xs font-bold text-ink">Belum ada kode reward terverifikasi</p>
-                  <p class="mt-1 text-[11px] text-muted">
-                    Kode redemption yang sudah digunakan (Used) akan tampil di sini.
-                  </p>
-                </div>
-              <?php else: ?>
-                <?php foreach ($verifiedCodes as $vCode): ?>
-                  <div
-                    class="p-3.5 rounded-2xl bg-canvas border border-black/5">
-                    <div class="flex items-center justify-between gap-2">
-                      <span
-                        class="font-mono text-xs font-extrabold text-ink tracking-tight">
-                        Kode <?= e((string) ($vCode['code'] ?? '-')) ?>
-                      </span>
-                      <span
-                        class="px-2 py-0.5 rounded-full bg-forest/10 text-forest text-[10px] font-bold">
-                        Status: <?= e((string) ($vCode['status'] ?? 'Used')) ?>
-                      </span>
-                    </div>
-                    <div class="text-xs font-semibold text-ink/90 mt-1">
-                      <?= e((string) ($vCode['reward_name_snapshot'] ?? '-')) ?>
-                    </div>
-                    <div class="text-[11px] text-muted mt-0.5">
-                      <?= e((string) ($vCode['updated_at_formatted'] ?? '-')) ?>
-                    </div>
-                  </div>
-                <?php endforeach; ?>
-              <?php endif; ?>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section
-      aria-label="Portofolio Kegiatan dan Katalog Reward Mitra"
-      class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-      <div
-        class="bg-surface rounded-3xl p-6 sm:p-8 border border-black/6 shadow-2xs flex flex-col justify-between">
-        <div>
-          <div
-            class="flex items-center justify-between gap-2 pb-5 border-b border-gray-100">
-            <div>
-              <h2 class="text-lg font-extrabold text-ink tracking-tight">
-                Kegiatan Lingkungan Saya
+              <h2 class="text-base sm:text-lg font-extrabold text-ink tracking-tight">
+                Kegiatan Lingkungan Terbaru
               </h2>
               <p class="text-xs text-muted mt-0.5">
                 Status publikasi dan keterisian kuota peserta
@@ -855,7 +667,7 @@ $statusMeta = match ($statusCurrent) {
             </a>
           </div>
 
-          <div class="mt-5 space-y-3.5">
+          <div class="mt-4 space-y-3">
             <?php if (empty($myEvents)): ?>
               <div class="p-8 rounded-2xl bg-canvas border border-black/5 text-center">
                 <p class="text-sm font-bold text-ink">Belum ada kegiatan lingkungan</p>
@@ -876,15 +688,13 @@ $statusMeta = match ($statusCurrent) {
                 $evQuota = $ev['quota'] !== null ? (int) $ev['quota'] : null;
                 $evCount = (int) ($ev['participants_count'] ?? 0);
                 ?>
-                <div
-                  class="p-4 rounded-2xl bg-canvas border border-black/5">
+                <div class="p-4 rounded-2xl bg-canvas border border-black/5">
                   <div class="flex items-start justify-between gap-3">
                     <div class="min-w-0">
                       <div class="text-xs sm:text-sm font-bold text-ink">
                         <?= e((string) ($ev['title'] ?? '-')) ?>
                       </div>
-                      <div
-                        class="mt-1 flex flex-wrap items-center gap-2 text-xs text-muted">
+                      <div class="mt-1 flex flex-wrap items-center gap-2 text-xs text-muted">
                         <span><?= e((string) ($ev['start_at_formatted'] ?? '-')) ?></span>
                         <span>•</span>
                         <span class="font-semibold text-ink">
@@ -892,14 +702,12 @@ $statusMeta = match ($statusCurrent) {
                         </span>
                       </div>
                     </div>
-                    <span
-                      class="px-2.5 py-0.5 rounded-full text-[10px] font-bold shrink-0 <?= $evBadge ?>">
+                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold shrink-0 <?= $evBadge ?>">
                       <?= e($evStatus === 'Pending' ? 'Pending Tinjauan Admin' : $evStatus) ?>
                     </span>
                   </div>
                   <?php if ($evStatus === 'Rejected' && !empty($ev['rejection_reason'])): ?>
-                    <div
-                      class="mt-2.5 text-xs text-rose-700 bg-rose-50/80 px-3 py-1.5 rounded-xl border border-rose-200/60 leading-snug">
+                    <div class="mt-2.5 text-xs text-rose-700 bg-rose-50/80 px-3 py-1.5 rounded-xl border border-rose-200/60 leading-snug">
                       <strong class="font-bold">Catatan:</strong> <?= e((string) $ev['rejection_reason']) ?>
                     </div>
                   <?php endif; ?>
@@ -911,74 +719,48 @@ $statusMeta = match ($statusCurrent) {
       </div>
 
       <div
-        class="bg-surface rounded-3xl p-6 sm:p-8 border border-black/6 shadow-2xs flex flex-col justify-between">
+        class="lg:col-span-4 bg-surface rounded-2xl p-6 border border-black/6 flex flex-col justify-between">
         <div>
-          <div
-            class="flex items-center justify-between gap-2 pb-5 border-b border-gray-100">
-            <div>
-              <h2 class="text-lg font-extrabold text-ink tracking-tight">
-                Katalog Reward Saya
-              </h2>
-              <p class="text-xs text-muted mt-0.5">
-                Daftar item apresiasi yang disediakan oleh mitra
-              </p>
-            </div>
+          <h2 class="text-base sm:text-lg font-extrabold text-ink tracking-tight pb-4 border-b border-gray-100">
+            Pintasan Operasional
+          </h2>
+          <div class="mt-4 space-y-2.5">
             <a
               href="#"
-              class="text-xs font-bold text-forest hover:text-forest-hover underline underline-offset-4 shrink-0">
-              Kelola Reward
-            </a>
-          </div>
-
-          <div class="mt-5 space-y-3.5">
-            <?php if (empty($myRewards)): ?>
-              <div class="p-8 rounded-2xl bg-canvas border border-black/5 text-center">
-                <p class="text-sm font-bold text-ink">Belum ada reward di katalog</p>
-                <p class="mt-1 text-xs text-muted">
-                  Tambahkan item apresiasi atau voucher agar volunteer dapat menukarkan poinnya.
-                </p>
+              class="flex items-center justify-between p-3.5 rounded-xl bg-canvas border border-black/6 hover:border-forest/30 transition-colors">
+              <div>
+                <div class="text-xs font-bold text-ink">Peserta &amp; Bukti Hadir</div>
+                <div class="text-[11px] text-muted"><?= (int) $pStats['pending_submissions_count'] ?> bukti menunggu verifikasi</div>
               </div>
-            <?php else: ?>
-              <?php foreach ($myRewards as $rw): ?>
-                <?php
-                $rwStatus = (string) ($rw['status'] ?? 'Pending');
-                $rwBadge  = match ($rwStatus) {
-                    'Active'   => 'bg-lime-accent/65 text-forest font-extrabold',
-                    'Rejected' => 'bg-rose-100 text-rose-800 font-bold',
-                    'Inactive' => 'bg-bento text-muted font-bold',
-                    default    => 'bg-amber-100 text-amber-900 font-bold',
-                };
-                $rwStock = $rw['stock_quantity'] !== null
-                    ? e(number_format((int) $rw['stock_quantity'], 0, ',', '.')) . ' Tersisa'
-                    : 'Tanpa Batas';
-                ?>
-                <div
-                  class="p-4 rounded-2xl bg-canvas border border-black/5">
-                  <div class="flex items-start justify-between gap-3">
-                    <div class="min-w-0">
-                      <div class="flex flex-wrap items-center gap-2">
-                        <span class="text-xs sm:text-sm font-bold text-ink"><?= e((string) ($rw['name'] ?? '-')) ?></span>
-                        <span
-                          class="px-2 py-0.5 rounded-md bg-bento border border-black/6 text-[10px] font-bold text-forest">
-                          <?= e((string) ($rw['reward_type'] ?? '-')) ?>
-                        </span>
-                      </div>
-                      <div
-                        class="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-muted">
-                        <span class="font-bold text-forest"><?= e(number_format((int) ($rw['points_price'] ?? 0), 0, ',', '.')) ?> Poin</span>
-                        <span>•</span>
-                        <span>Stok:
-                          <strong class="font-semibold text-ink"><?= $rwStock ?></strong></span>
-                      </div>
-                    </div>
-                    <span
-                      class="px-2.5 py-0.5 rounded-full text-[10px] shrink-0 <?= $rwBadge ?>">
-                      <?= e($rwStatus === 'Pending' ? 'Pending Tinjauan Admin' : $rwStatus) ?>
-                    </span>
-                  </div>
-                </div>
-              <?php endforeach; ?>
-            <?php endif; ?>
+              <span class="text-xs font-bold text-forest">&rarr;</span>
+            </a>
+            <a
+              href="#"
+              class="flex items-center justify-between p-3.5 rounded-xl bg-canvas border border-black/6 hover:border-forest/30 transition-colors">
+              <div>
+                <div class="text-xs font-bold text-ink">Reward Saya</div>
+                <div class="text-[11px] text-muted"><?= (int) $pStats['active_rewards_count'] ?> reward aktif di katalog</div>
+              </div>
+              <span class="text-xs font-bold text-forest">&rarr;</span>
+            </a>
+            <a
+              href="#"
+              class="flex items-center justify-between p-3.5 rounded-xl bg-canvas border border-black/6 hover:border-forest/30 transition-colors">
+              <div>
+                <div class="text-xs font-bold text-ink">Verifikasi Kode Reward</div>
+                <div class="text-[11px] text-muted"><?= (int) $pStats['used_reward_items_count'] ?> unit telah diverifikasi</div>
+              </div>
+              <span class="text-xs font-bold text-forest">&rarr;</span>
+            </a>
+            <a
+              href="#"
+              class="flex items-center justify-between p-3.5 rounded-xl bg-canvas border border-black/6 hover:border-forest/30 transition-colors">
+              <div>
+                <div class="text-xs font-bold text-ink">Profil Bisnis</div>
+                <div class="text-[11px] text-muted">Lihat identitas &amp; lokasi mitra</div>
+              </div>
+              <span class="text-xs font-bold text-forest">&rarr;</span>
+            </a>
           </div>
         </div>
       </div>
