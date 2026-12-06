@@ -17,6 +17,20 @@ $businessNameDisplay = $rawBusinessName !== ''
     ? $rawBusinessName
     : ($isApproved ? 'Mitra TerraNova' : 'Calon Mitra Bisnis');
 
+$pStats = is_array($partnerStats ?? null) ? $partnerStats : [
+    'total_events'              => 0,
+    'published_events'          => 0,
+    'pending_events'            => 0,
+    'completed_events'          => 0,
+    'pending_submissions_count' => 0,
+    'active_rewards_count'      => 0,
+    'used_reward_items_count'   => 0,
+];
+$pendingSubmissions = is_array($pendingAttendanceSubmissions ?? null) ? $pendingAttendanceSubmissions : [];
+$verifiedCodes      = is_array($recentVerifiedCodes ?? null) ? $recentVerifiedCodes : [];
+$myEvents           = is_array($partnerEvents ?? null) ? $partnerEvents : [];
+$myRewards          = is_array($partnerRewards ?? null) ? $partnerRewards : [];
+
 $nameParts = preg_split('/\s+/', $businessNameDisplay) ?: [];
 $businessInitials = '';
 foreach (array_slice($nameParts, 0, 2) as $part) {
@@ -179,7 +193,7 @@ $statusMeta = match ($statusCurrent) {
         </div>
         <span
           class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10px] font-extrabold">
-          14
+          <?= (int) $pStats['pending_submissions_count'] ?>
         </span>
       </a>
 
@@ -524,10 +538,10 @@ $statusMeta = match ($statusCurrent) {
         <div class="mt-4">
           <div
             class="text-2xl sm:text-3xl font-extrabold text-ink tracking-tight">
-            5 Kegiatan
+            <?= e(number_format((int) $pStats['total_events'], 0, ',', '.')) ?> Kegiatan
           </div>
           <p class="mt-1 text-xs text-muted">
-            3 Published, 1 Pending Admin, 1 Completed
+            <?= (int) $pStats['published_events'] ?> Published, <?= (int) $pStats['pending_events'] ?> Pending Admin, <?= (int) $pStats['completed_events'] ?> Completed
           </p>
         </div>
       </div>
@@ -557,7 +571,7 @@ $statusMeta = match ($statusCurrent) {
         <div class="mt-4">
           <div
             class="text-2xl sm:text-3xl font-extrabold text-ink tracking-tight">
-            14 Bukti
+            <?= e(number_format((int) $pStats['pending_submissions_count'], 0, ',', '.')) ?> Bukti
           </div>
           <p class="mt-1 text-xs text-muted">
             Perlu pemeriksaan pada kegiatan mitra
@@ -590,7 +604,7 @@ $statusMeta = match ($statusCurrent) {
         <div class="mt-4">
           <div
             class="text-2xl sm:text-3xl font-extrabold text-ink tracking-tight">
-            4 Reward
+            <?= e(number_format((int) $pStats['active_rewards_count'], 0, ',', '.')) ?> Reward
           </div>
           <p class="mt-1 text-xs text-muted">
             Tersedia di katalog penukaran
@@ -623,7 +637,7 @@ $statusMeta = match ($statusCurrent) {
         <div class="mt-4">
           <div
             class="text-2xl sm:text-3xl font-extrabold text-ink tracking-tight">
-            68 Unit
+            <?= e(number_format((int) $pStats['used_reward_items_count'], 0, ',', '.')) ?> Unit
           </div>
           <p class="mt-1 text-xs text-muted">Status Used di lokasi mitra</p>
         </div>
@@ -656,180 +670,49 @@ $statusMeta = match ($statusCurrent) {
           </div>
 
           <div class="mt-5 space-y-3.5">
-            <div
-              class="p-4 rounded-2xl bg-canvas border border-black/5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div class="flex items-start gap-3.5 min-w-0">
+            <?php if (empty($pendingSubmissions)): ?>
+              <div class="p-8 rounded-2xl bg-canvas border border-black/5 text-center">
+                <p class="text-sm font-bold text-ink">Belum ada bukti peserta menunggu verifikasi</p>
+                <p class="mt-1 text-xs text-muted">
+                  Dokumentasi kehadiran yang diunggah volunteer pada kegiatan Anda akan tampil di sini.
+                </p>
+              </div>
+            <?php else: ?>
+              <?php foreach ($pendingSubmissions as $sub): ?>
                 <div
-                  class="w-14 h-14 rounded-xl bg-bento border border-black/8 overflow-hidden shrink-0 relative group">
-                  <img
-                    src="https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?auto=format&fit=crop&w=160&q=80"
-                    alt="Bukti Hadir Raka Pratama"
-                    class="w-full h-full object-cover" />
-                  <span
-                    class="inset-0 bg-ink/30 flex items-center justify-center text-white opacity-0 group-hover:opacity-100 transition-opacity absolute">
-                    <svg
-                      class="w-4 h-4"
-                      fill="none"
-                      viewBox="0 0 24 24"
-                      stroke-width="2"
-                      stroke="currentColor">
-                      <path
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
-                    </svg>
-                  </span>
-                </div>
+                  class="p-4 rounded-2xl bg-canvas border border-black/5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <div class="flex items-start gap-3.5 min-w-0">
+                    <div
+                      class="w-12 h-12 rounded-xl bg-bento border border-black/8 flex items-center justify-center shrink-0 text-forest font-extrabold text-xs">
+                      #<?= (int) ($sub['attempt_number'] ?? 1) ?>
+                    </div>
 
-                <div class="min-w-0">
-                  <div class="flex flex-wrap items-center gap-2">
-                    <span class="text-xs sm:text-sm font-bold text-ink">Raka Pratama</span>
-                    <span
-                      class="px-2 py-0.5 rounded-full bg-amber-100/90 text-amber-900 text-[10px] font-bold">
-                      Percobaan 1/3 • Pending
+                    <div class="min-w-0">
+                      <div class="flex flex-wrap items-center gap-2">
+                        <span class="text-xs sm:text-sm font-bold text-ink"><?= e((string) ($sub['participant_name'] ?? '-')) ?></span>
+                        <span
+                          class="px-2 py-0.5 rounded-full bg-amber-100/90 text-amber-900 text-[10px] font-bold">
+                          Percobaan <?= (int) ($sub['attempt_number'] ?? 1) ?>/3 • <?= e((string) ($sub['status'] ?? 'Pending')) ?>
+                        </span>
+                      </div>
+                      <div
+                        class="text-xs font-semibold text-forest mt-0.5 truncate">
+                        <?= e((string) ($sub['event_title'] ?? '-')) ?>
+                      </div>
+                      <div class="text-[11px] text-muted mt-0.5">
+                        Dikirim <?= e((string) ($sub['created_at_formatted'] ?? '-')) ?>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="shrink-0 self-end sm:self-center">
+                    <span class="inline-flex items-center px-3 py-1.5 rounded-xl bg-bento text-xs font-semibold text-muted">
+                      Menunggu Review
                     </span>
                   </div>
-                  <div
-                    class="text-xs font-semibold text-forest mt-0.5 truncate">
-                    Penanaman 500 Mangrove Pesisir
-                  </div>
-                  <div class="text-[11px] text-muted mt-0.5">
-                    Dikirim 10 mnt lalu
-                  </div>
                 </div>
-              </div>
-
-              <div
-                class="flex items-center gap-2 shrink-0 self-end sm:self-center">
-                <a
-                  href="#"
-                  class="px-3.5 py-2 rounded-xl bg-forest text-white text-xs font-semibold hover:bg-forest-hover transition-colors shadow-2xs">
-                  Setujui
-                </a>
-                <a
-                  href="#"
-                  class="px-3.5 py-2 rounded-xl bg-surface border border-rose-200 text-rose-700 text-xs font-semibold hover:bg-rose-50 transition-colors">
-                  Tolak
-                </a>
-              </div>
-            </div>
-
-            <div
-              class="p-4 rounded-2xl bg-canvas border border-black/5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div class="flex items-start gap-3.5 min-w-0">
-                <div
-                  class="w-14 h-14 rounded-xl bg-bento border border-black/8 overflow-hidden shrink-0 relative group">
-                  <img
-                    src="https://images.unsplash.com/photo-1593113598332-cd288d649433?auto=format&fit=crop&w=160&q=80"
-                    alt="Bukti Hadir Siti Aminah"
-                    class="w-full h-full object-cover" />
-                  <span
-                    class="inset-0 bg-ink/30 flex items-center justify-center text-white opacity-0 group-hover:opacity-100 transition-opacity absolute">
-                    <svg
-                      class="w-4 h-4"
-                      fill="none"
-                      viewBox="0 0 24 24"
-                      stroke-width="2"
-                      stroke="currentColor">
-                      <path
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
-                    </svg>
-                  </span>
-                </div>
-
-                <div class="min-w-0">
-                  <div class="flex flex-wrap items-center gap-2">
-                    <span class="text-xs sm:text-sm font-bold text-ink">Siti Aminah</span>
-                    <span
-                      class="px-2 py-0.5 rounded-full bg-amber-100/90 text-amber-900 text-[10px] font-bold">
-                      Percobaan 2/3 • Pending
-                    </span>
-                  </div>
-                  <div
-                    class="text-xs font-semibold text-forest mt-0.5 truncate">
-                    Penanaman 500 Mangrove Pesisir
-                  </div>
-                  <div class="text-[11px] text-muted mt-0.5">
-                    Dikirim 35 mnt lalu
-                  </div>
-                </div>
-              </div>
-
-              <div
-                class="flex items-center gap-2 shrink-0 self-end sm:self-center">
-                <a
-                  href="#"
-                  class="px-3.5 py-2 rounded-xl bg-forest text-white text-xs font-semibold hover:bg-forest-hover transition-colors shadow-2xs">
-                  Setujui
-                </a>
-                <a
-                  href="#"
-                  class="px-3.5 py-2 rounded-xl bg-surface border border-rose-200 text-rose-700 text-xs font-semibold hover:bg-rose-50 transition-colors">
-                  Tolak
-                </a>
-              </div>
-            </div>
-
-            <div
-              class="p-4 rounded-2xl bg-canvas border border-black/5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div class="flex items-start gap-3.5 min-w-0">
-                <div
-                  class="w-14 h-14 rounded-xl bg-bento border border-black/8 overflow-hidden shrink-0 relative group">
-                  <img
-                    src="https://images.unsplash.com/photo-1618477461853-cf6ed80faba5?auto=format&fit=crop&w=160&q=80"
-                    alt="Bukti Hadir Dimas Saputra"
-                    class="w-full h-full object-cover" />
-                  <span
-                    class="inset-0 bg-ink/30 flex items-center justify-center text-white opacity-0 group-hover:opacity-100 transition-opacity absolute">
-                    <svg
-                      class="w-4 h-4"
-                      fill="none"
-                      viewBox="0 0 24 24"
-                      stroke-width="2"
-                      stroke="currentColor">
-                      <path
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
-                    </svg>
-                  </span>
-                </div>
-
-                <div class="min-w-0">
-                  <div class="flex flex-wrap items-center gap-2">
-                    <span class="text-xs sm:text-sm font-bold text-ink">Dimas Saputra</span>
-                    <span
-                      class="px-2 py-0.5 rounded-full bg-amber-100/90 text-amber-900 text-[10px] font-bold">
-                      Percobaan 1/3 • Pending
-                    </span>
-                  </div>
-                  <div
-                    class="text-xs font-semibold text-forest mt-0.5 truncate">
-                    Bersih Sungai Deli Medan
-                  </div>
-                  <div class="text-[11px] text-muted mt-0.5">
-                    Dikirim 2 jam lalu
-                  </div>
-                </div>
-              </div>
-
-              <!-- Compact Action Buttons -->
-              <div
-                class="flex items-center gap-2 shrink-0 self-end sm:self-center">
-                <a
-                  href="#"
-                  class="px-3.5 py-2 rounded-xl bg-forest text-white text-xs font-semibold hover:bg-forest-hover transition-colors shadow-2xs">
-                  Setujui
-                </a>
-                <a
-                  href="#"
-                  class="px-3.5 py-2 rounded-xl bg-surface border border-rose-200 text-rose-700 text-xs font-semibold hover:bg-rose-50 transition-colors">
-                  Tolak
-                </a>
-              </div>
-            </div>
+              <?php endforeach; ?>
+            <?php endif; ?>
           </div>
         </div>
       </div>
@@ -913,45 +796,36 @@ $statusMeta = match ($statusCurrent) {
             </div>
 
             <div class="space-y-2.5">
-              <div
-                class="p-3.5 rounded-2xl bg-canvas border border-black/5">
-                <div class="flex items-center justify-between gap-2">
-                  <span
-                    class="font-mono text-xs font-extrabold text-ink tracking-tight">
-                    Kode TRN-3104-KOP
-                  </span>
-                  <span
-                    class="px-2 py-0.5 rounded-full bg-forest/10 text-forest text-[10px] font-bold">
-                    Status: Used
-                  </span>
+              <?php if (empty($verifiedCodes)): ?>
+                <div class="p-6 rounded-2xl bg-canvas border border-black/5 text-center">
+                  <p class="text-xs font-bold text-ink">Belum ada kode reward terverifikasi</p>
+                  <p class="mt-1 text-[11px] text-muted">
+                    Kode redemption yang sudah digunakan (Used) akan tampil di sini.
+                  </p>
                 </div>
-                <div class="text-xs font-semibold text-ink/90 mt-1">
-                  Voucher Kopi Organik Gratis
-                </div>
-                <div class="text-[11px] text-muted mt-0.5">
-                  10 Nov 2026, 14:20 WIB
-                </div>
-              </div>
-
-              <div
-                class="p-3.5 rounded-2xl bg-canvas border border-black/5">
-                <div class="flex items-center justify-between gap-2">
-                  <span
-                    class="font-mono text-xs font-extrabold text-ink tracking-tight">
-                    Kode TRN-7721-TMB
-                  </span>
-                  <span
-                    class="px-2 py-0.5 rounded-full bg-forest/10 text-forest text-[10px] font-bold">
-                    Status: Used
-                  </span>
-                </div>
-                <div class="text-xs font-semibold text-ink/90 mt-1">
-                  Tumbler Bambu Eco
-                </div>
-                <div class="text-[11px] text-muted mt-0.5">
-                  09 Nov 2026, 16:05 WIB
-                </div>
-              </div>
+              <?php else: ?>
+                <?php foreach ($verifiedCodes as $vCode): ?>
+                  <div
+                    class="p-3.5 rounded-2xl bg-canvas border border-black/5">
+                    <div class="flex items-center justify-between gap-2">
+                      <span
+                        class="font-mono text-xs font-extrabold text-ink tracking-tight">
+                        Kode <?= e((string) ($vCode['code'] ?? '-')) ?>
+                      </span>
+                      <span
+                        class="px-2 py-0.5 rounded-full bg-forest/10 text-forest text-[10px] font-bold">
+                        Status: <?= e((string) ($vCode['status'] ?? 'Used')) ?>
+                      </span>
+                    </div>
+                    <div class="text-xs font-semibold text-ink/90 mt-1">
+                      <?= e((string) ($vCode['reward_name_snapshot'] ?? '-')) ?>
+                    </div>
+                    <div class="text-[11px] text-muted mt-0.5">
+                      <?= e((string) ($vCode['updated_at_formatted'] ?? '-')) ?>
+                    </div>
+                  </div>
+                <?php endforeach; ?>
+              <?php endif; ?>
             </div>
           </div>
         </div>
@@ -982,70 +856,56 @@ $statusMeta = match ($statusCurrent) {
           </div>
 
           <div class="mt-5 space-y-3.5">
-            <div
-              class="p-4 rounded-2xl bg-canvas border border-black/5">
-              <div class="flex items-start justify-between gap-3">
-                <div class="min-w-0">
-                  <div class="text-xs sm:text-sm font-bold text-ink">
-                    Penanaman 500 Mangrove Pesisir
+            <?php if (empty($myEvents)): ?>
+              <div class="p-8 rounded-2xl bg-canvas border border-black/5 text-center">
+                <p class="text-sm font-bold text-ink">Belum ada kegiatan lingkungan</p>
+                <p class="mt-1 text-xs text-muted">
+                  Ajukan kegiatan lingkungan pertama Anda agar volunteer dapat mendaftar dan berpartisipasi.
+                </p>
+              </div>
+            <?php else: ?>
+              <?php foreach ($myEvents as $ev): ?>
+                <?php
+                $evStatus = (string) ($ev['status'] ?? 'Pending');
+                $evBadge  = match ($evStatus) {
+                    'Published', 'Completed' => 'bg-forest text-white',
+                    'Rejected', 'Cancelled'  => 'bg-rose-100 text-rose-800',
+                    'Pending'                => 'bg-amber-100 text-amber-900',
+                    default                  => 'bg-bento text-ink',
+                };
+                $evQuota = $ev['quota'] !== null ? (int) $ev['quota'] : null;
+                $evCount = (int) ($ev['participants_count'] ?? 0);
+                ?>
+                <div
+                  class="p-4 rounded-2xl bg-canvas border border-black/5">
+                  <div class="flex items-start justify-between gap-3">
+                    <div class="min-w-0">
+                      <div class="text-xs sm:text-sm font-bold text-ink">
+                        <?= e((string) ($ev['title'] ?? '-')) ?>
+                      </div>
+                      <div
+                        class="mt-1 flex flex-wrap items-center gap-2 text-xs text-muted">
+                        <span><?= e((string) ($ev['start_at_formatted'] ?? '-')) ?></span>
+                        <span>•</span>
+                        <span class="font-semibold text-ink">
+                          <?= $evQuota !== null ? $evCount . '/' . $evQuota . ' Peserta' : $evCount . ' Peserta' ?>
+                        </span>
+                      </div>
+                    </div>
+                    <span
+                      class="px-2.5 py-0.5 rounded-full text-[10px] font-bold shrink-0 <?= $evBadge ?>">
+                      <?= e($evStatus === 'Pending' ? 'Pending Tinjauan Admin' : $evStatus) ?>
+                    </span>
                   </div>
-                  <div
-                    class="mt-1 flex flex-wrap items-center gap-2 text-xs text-muted">
-                    <span>15 Nov 2026, 08:00 WIB</span>
-                    <span>•</span>
-                    <span class="font-semibold text-ink">28/30 Peserta</span>
-                  </div>
+                  <?php if ($evStatus === 'Rejected' && !empty($ev['rejection_reason'])): ?>
+                    <div
+                      class="mt-2.5 text-xs text-rose-700 bg-rose-50/80 px-3 py-1.5 rounded-xl border border-rose-200/60 leading-snug">
+                      <strong class="font-bold">Catatan:</strong> <?= e((string) $ev['rejection_reason']) ?>
+                    </div>
+                  <?php endif; ?>
                 </div>
-                <span
-                  class="px-2.5 py-0.5 rounded-full bg-forest text-white text-[10px] font-bold shrink-0">
-                  Published
-                </span>
-              </div>
-            </div>
-
-            <div
-              class="p-4 rounded-2xl bg-canvas border border-black/5">
-              <div class="flex items-start justify-between gap-3">
-                <div class="min-w-0">
-                  <div class="text-xs sm:text-sm font-bold text-ink">
-                    Edukasi Pilah Sampah Sekolah
-                  </div>
-                  <div
-                    class="mt-1 flex flex-wrap items-center gap-2 text-xs text-muted">
-                    <span>22 Nov 2026, 09:00 WIB</span>
-                    <span>•</span>
-                    <span class="font-semibold text-ink">Kuota 40</span>
-                  </div>
-                </div>
-                <span
-                  class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10px] font-bold shrink-0">
-                  Pending Tinjauan Admin
-                </span>
-              </div>
-            </div>
-
-            <div
-              class="p-4 rounded-2xl bg-canvas border border-black/5">
-              <div class="flex items-start justify-between gap-3">
-                <div class="min-w-0">
-                  <div class="text-xs sm:text-sm font-bold text-ink">
-                    Aksi Bersih Taman Kota
-                  </div>
-                  <div class="mt-1 text-xs text-muted">
-                    05 Nov 2026, 07:00 WIB
-                  </div>
-                </div>
-                <span
-                  class="px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-800 text-[10px] font-bold shrink-0">
-                  Rejected
-                </span>
-              </div>
-              <div
-                class="mt-2.5 text-xs text-rose-700 bg-rose-50/80 px-3 py-1.5 rounded-xl border border-rose-200/60 leading-snug">
-                <strong class="font-bold">Catatan:</strong> Detail lokasi
-                kecamatan belum lengkap
-              </div>
-            </div>
+              <?php endforeach; ?>
+            <?php endif; ?>
           </div>
         </div>
       </div>
@@ -1071,83 +931,54 @@ $statusMeta = match ($statusCurrent) {
           </div>
 
           <div class="mt-5 space-y-3.5">
-            <div
-              class="p-4 rounded-2xl bg-canvas border border-black/5">
-              <div class="flex items-start justify-between gap-3">
-                <div class="min-w-0">
-                  <div class="flex flex-wrap items-center gap-2">
-                    <span class="text-xs sm:text-sm font-bold text-ink">Tumbler Bambu Eco</span>
+            <?php if (empty($myRewards)): ?>
+              <div class="p-8 rounded-2xl bg-canvas border border-black/5 text-center">
+                <p class="text-sm font-bold text-ink">Belum ada reward di katalog</p>
+                <p class="mt-1 text-xs text-muted">
+                  Tambahkan item apresiasi atau voucher agar volunteer dapat menukarkan poinnya.
+                </p>
+              </div>
+            <?php else: ?>
+              <?php foreach ($myRewards as $rw): ?>
+                <?php
+                $rwStatus = (string) ($rw['status'] ?? 'Pending');
+                $rwBadge  = match ($rwStatus) {
+                    'Active'   => 'bg-lime-accent/65 text-forest font-extrabold',
+                    'Rejected' => 'bg-rose-100 text-rose-800 font-bold',
+                    'Inactive' => 'bg-bento text-muted font-bold',
+                    default    => 'bg-amber-100 text-amber-900 font-bold',
+                };
+                $rwStock = $rw['stock_quantity'] !== null
+                    ? e(number_format((int) $rw['stock_quantity'], 0, ',', '.')) . ' Tersisa'
+                    : 'Tanpa Batas';
+                ?>
+                <div
+                  class="p-4 rounded-2xl bg-canvas border border-black/5">
+                  <div class="flex items-start justify-between gap-3">
+                    <div class="min-w-0">
+                      <div class="flex flex-wrap items-center gap-2">
+                        <span class="text-xs sm:text-sm font-bold text-ink"><?= e((string) ($rw['name'] ?? '-')) ?></span>
+                        <span
+                          class="px-2 py-0.5 rounded-md bg-bento border border-black/6 text-[10px] font-bold text-forest">
+                          <?= e((string) ($rw['reward_type'] ?? '-')) ?>
+                        </span>
+                      </div>
+                      <div
+                        class="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-muted">
+                        <span class="font-bold text-forest"><?= e(number_format((int) ($rw['points_price'] ?? 0), 0, ',', '.')) ?> Poin</span>
+                        <span>•</span>
+                        <span>Stok:
+                          <strong class="font-semibold text-ink"><?= $rwStock ?></strong></span>
+                      </div>
+                    </div>
                     <span
-                      class="px-2 py-0.5 rounded-md bg-bento border border-black/6 text-[10px] font-bold text-forest">
-                      Physical
+                      class="px-2.5 py-0.5 rounded-full text-[10px] shrink-0 <?= $rwBadge ?>">
+                      <?= e($rwStatus === 'Pending' ? 'Pending Tinjauan Admin' : $rwStatus) ?>
                     </span>
                   </div>
-                  <div
-                    class="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-muted">
-                    <span class="font-bold text-forest">500 Poin</span>
-                    <span>•</span>
-                    <span>Stok:
-                      <strong class="font-semibold text-ink">18 Tersisa</strong></span>
-                  </div>
                 </div>
-                <span
-                  class="px-2.5 py-0.5 rounded-full bg-lime-accent/65 text-forest text-[10px] font-extrabold shrink-0">
-                  Active
-                </span>
-              </div>
-            </div>
-
-            <div
-              class="p-4 rounded-2xl bg-canvas border border-black/5">
-              <div class="flex items-start justify-between gap-3">
-                <div class="min-w-0">
-                  <div class="flex flex-wrap items-center gap-2">
-                    <span class="text-xs sm:text-sm font-bold text-ink">Diskon 25% Produk Ramah Lingkungan</span>
-                    <span
-                      class="px-2 py-0.5 rounded-md bg-bento border border-black/6 text-[10px] font-bold text-forest">
-                      Discount
-                    </span>
-                  </div>
-                  <div
-                    class="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-muted">
-                    <span class="font-bold text-forest">200 Poin</span>
-                    <span>•</span>
-                    <span>Stok:
-                      <strong class="font-semibold text-ink">Tanpa Batas</strong></span>
-                  </div>
-                </div>
-                <span
-                  class="px-2.5 py-0.5 rounded-full bg-lime-accent/65 text-forest text-[10px] font-extrabold shrink-0">
-                  Active
-                </span>
-              </div>
-            </div>
-
-            <div
-              class="p-4 rounded-2xl bg-canvas border border-black/5">
-              <div class="flex items-start justify-between gap-3">
-                <div class="min-w-0">
-                  <div class="flex flex-wrap items-center gap-2">
-                    <span class="text-xs sm:text-sm font-bold text-ink">Paket Bibit Tanaman Hias</span>
-                    <span
-                      class="px-2 py-0.5 rounded-md bg-bento border border-black/6 text-[10px] font-bold text-forest">
-                      Free_Product_Service
-                    </span>
-                  </div>
-                  <div
-                    class="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-muted">
-                    <span class="font-bold text-forest">350 Poin</span>
-                    <span>•</span>
-                    <span>Stok:
-                      <strong class="font-semibold text-ink">25 Unit</strong></span>
-                  </div>
-                </div>
-                <span
-                  class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10px] font-bold shrink-0">
-                  Pending Tinjauan Admin
-                </span>
-              </div>
-            </div>
+              <?php endforeach; ?>
+            <?php endif; ?>
           </div>
         </div>
       </div>

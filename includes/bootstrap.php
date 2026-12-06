@@ -115,3 +115,4 @@ require_once __DIR__ . '/../src/Auth/OtpRepository.php';
 require_once __DIR__ . '/../src/Mail/MailerService.php';
 require_once __DIR__ . '/../src/Partner/PartnerRepository.php';
 require_once __DIR__ . '/../src/Admin/AdminDashboardRepository.php';
+require_once __DIR__ . '/../src/Volunteer/VolunteerDashboardRepository.php';

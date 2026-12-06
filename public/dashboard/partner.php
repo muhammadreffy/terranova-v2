@@ -217,6 +217,54 @@ $partnerApplication = [
     'rejection_reason' => (string) ($applicationRow['rejection_reason'] ?? ''),
 ];
 
+$partnerStats = [
+    'total_events'              => 0,
+    'published_events'          => 0,
+    'pending_events'            => 0,
+    'completed_events'          => 0,
+    'pending_submissions_count' => 0,
+    'active_rewards_count'      => 0,
+    'used_reward_items_count'   => 0,
+];
+$pendingAttendanceSubmissions = [];
+$recentVerifiedCodes          = [];
+$partnerEvents                = [];
+$partnerRewards               = [];
+
+// Ambil data operasional mitra jika akun sudah disetujui (approved)
+if ($applicationStatus === 'approved') {
+    $partnerStats = $partnerRepo->getPartnerActiveStats($userId);
+
+    $pendingAttendanceSubmissions = array_map(
+        static function (array $row) use ($formatWibDateTime): array {
+            $row['created_at_formatted'] = $formatWibDateTime(isset($row['created_at']) ? (string) $row['created_at'] : null);
+
+            return $row;
+        },
+        $partnerRepo->getPendingAttendanceSubmissions($userId, 5)
+    );
+
+    $recentVerifiedCodes = array_map(
+        static function (array $row) use ($formatWibDateTime): array {
+            $row['updated_at_formatted'] = $formatWibDateTime(isset($row['updated_at']) ? (string) $row['updated_at'] : null);
+
+            return $row;
+        },
+        $partnerRepo->getRecentVerifiedRewardCodes($userId, 5)
+    );
+
+    $partnerEvents = array_map(
+        static function (array $row) use ($formatWibDateTime): array {
+            $row['start_at_formatted'] = $formatWibDateTime(isset($row['start_at']) ? (string) $row['start_at'] : null);
+
+            return $row;
+        },
+        $partnerRepo->getPartnerEvents($userId, 5)
+    );
+
+    $partnerRewards = $partnerRepo->getPartnerRewards($userId, 5);
+}
+
 $appName     = (string) ($appConfig['name'] ?? 'Terranova');
 $pageTitle   = 'Dashboard — ' . $appName;
 $showNavbar  = false;

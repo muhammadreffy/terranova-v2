@@ -441,4 +441,193 @@ class PartnerRepository
             throw $exception;
         }
     }
+
+    /**
+     * Ambil ringkasan metrik KPI untuk dasbor Partner yang sudah berstatus approved.
+     *
+     * @return array{
+     *     total_events: int,
+     *     published_events: int,
+     *     pending_events: int,
+     *     completed_events: int,
+     *     pending_submissions_count: int,
+     *     active_rewards_count: int,
+     *     used_reward_items_count: int
+     * }
+     */
+    public function getPartnerActiveStats(int $userId): array
+    {
+        $stmtEvents = $this->pdo->prepare(
+            "SELECT
+                COUNT(*) AS `total_events`,
+                COALESCE(SUM(CASE WHEN `status` = 'Published' THEN 1 ELSE 0 END), 0) AS `published_events`,
+                COALESCE(SUM(CASE WHEN `status` = 'Pending' THEN 1 ELSE 0 END), 0) AS `pending_events`,
+                COALESCE(SUM(CASE WHEN `status` = 'Completed' THEN 1 ELSE 0 END), 0) AS `completed_events`
+             FROM `events`
+             WHERE `created_by` = :user_id"
+        );
+        $stmtEvents->execute(['user_id' => $userId]);
+        $eventStats = $stmtEvents->fetch() ?: [];
+
+        $stmtSubmissions = $this->pdo->prepare(
+            "SELECT COUNT(*) AS `total`
+             FROM `event_attendance_submissions` AS `eas`
+             INNER JOIN `event_registrations` AS `er` ON `er`.`id` = `eas`.`registration_id`
+             INNER JOIN `events` AS `e` ON `e`.`id` = `er`.`event_id`
+             WHERE `e`.`created_by` = :user_id AND `eas`.`status` = 'Pending'"
+        );
+        $stmtSubmissions->execute(['user_id' => $userId]);
+        $pendingSubmissions = (int) (($stmtSubmissions->fetch()['total'] ?? 0));
+
+        $stmtRewards = $this->pdo->prepare(
+            "SELECT
+                (SELECT COUNT(*) FROM `rewards` WHERE `created_by` = :u1 AND `status` = 'Active') AS `active_rewards`,
+                (SELECT COUNT(*)
+                 FROM `reward_redemption_items` AS `rri`
+                 INNER JOIN `reward_redemptions` AS `rr` ON `rr`.`id` = `rri`.`redemption_id`
+                 INNER JOIN `rewards` AS `r` ON `r`.`id` = `rr`.`reward_id`
+                 WHERE `r`.`created_by` = :u2 AND `rri`.`status` = 'Used') AS `used_items`"
+        );
+        $stmtRewards->execute(['u1' => $userId, 'u2' => $userId]);
+        $rewardStats = $stmtRewards->fetch() ?: [];
+
+        return [
+            'total_events'              => (int) ($eventStats['total_events'] ?? 0),
+            'published_events'          => (int) ($eventStats['published_events'] ?? 0),
+            'pending_events'            => (int) ($eventStats['pending_events'] ?? 0),
+            'completed_events'          => (int) ($eventStats['completed_events'] ?? 0),
+            'pending_submissions_count' => $pendingSubmissions,
+            'active_rewards_count'      => (int) ($rewardStats['active_rewards'] ?? 0),
+            'used_reward_items_count'   => (int) ($rewardStats['used_items'] ?? 0),
+        ];
+    }
+
+    /**
+     * Ambil antrean bukti kehadiran peserta berstatus Pending untuk event milik mitra.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public function getPendingAttendanceSubmissions(int $userId, int $limit = 5): array
+    {
+        $stmt = $this->pdo->prepare(
+            "SELECT
+                `eas`.`id`,
+                `eas`.`attempt_number`,
+                `eas`.`proof_image`,
+                `eas`.`status`,
+                `eas`.`created_at`,
+                `e`.`title` AS `event_title`,
+                COALESCE(NULLIF(TRIM(`up`.`full_name`), ''), `u`.`email`) AS `participant_name`
+             FROM `event_attendance_submissions` AS `eas`
+             INNER JOIN `event_registrations` AS `er` ON `er`.`id` = `eas`.`registration_id`
+             INNER JOIN `events` AS `e` ON `e`.`id` = `er`.`event_id`
+             INNER JOIN `users` AS `u` ON `u`.`id` = `er`.`user_id`
+             LEFT JOIN `user_profiles` AS `up` ON `up`.`user_id` = `u`.`id`
+             WHERE `e`.`created_by` = :user_id
+               AND `eas`.`status` = 'Pending'
+             ORDER BY `eas`.`created_at` ASC, `eas`.`id` ASC
+             LIMIT :limit"
+        );
+        $stmt->bindValue(':user_id', $userId, PDO::PARAM_INT);
+        $stmt->bindValue(':limit', max(1, $limit), PDO::PARAM_INT);
+        $stmt->execute();
+
+        return $stmt->fetchAll();
+    }
+
+    /**
+     * Ambil riwayat kode reward yang sudah diverifikasi (status Used) milik mitra.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public function getRecentVerifiedRewardCodes(int $userId, int $limit = 5): array
+    {
+        $stmt = $this->pdo->prepare(
+            "SELECT
+                `rri`.`id`,
+                `rri`.`code`,
+                `rri`.`status`,
+                `rri`.`updated_at`,
+                `rr`.`reward_name_snapshot`
+             FROM `reward_redemption_items` AS `rri`
+             INNER JOIN `reward_redemptions` AS `rr` ON `rr`.`id` = `rri`.`redemption_id`
+             INNER JOIN `rewards` AS `r` ON `r`.`id` = `rr`.`reward_id`
+             WHERE `r`.`created_by` = :user_id
+               AND `rri`.`status` = 'Used'
+             ORDER BY `rri`.`updated_at` DESC, `rri`.`id` DESC
+             LIMIT :limit"
+        );
+        $stmt->bindValue(':user_id', $userId, PDO::PARAM_INT);
+        $stmt->bindValue(':limit', max(1, $limit), PDO::PARAM_INT);
+        $stmt->execute();
+
+        return $stmt->fetchAll();
+    }
+
+    /**
+     * Ambil daftar event terbaru milik mitra beserta jumlah pendaftar aktif.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public function getPartnerEvents(int $userId, int $limit = 5): array
+    {
+        $stmt = $this->pdo->prepare(
+            "SELECT
+                `e`.`id`,
+                `e`.`title`,
+                `e`.`start_at`,
+                `e`.`timezone`,
+                `e`.`quota`,
+                `e`.`status`,
+                (
+                    SELECT COUNT(*)
+                    FROM `event_registrations` AS `er`
+                    WHERE `er`.`event_id` = `e`.`id`
+                      AND `er`.`status` IN ('Registered', 'Completed')
+                ) AS `participants_count`,
+                (
+                    SELECT `evr`.`rejection_reason`
+                    FROM `event_reviews` AS `evr`
+                    WHERE `evr`.`event_id` = `e`.`id` AND `evr`.`status` = 'Rejected'
+                    ORDER BY `evr`.`id` DESC
+                    LIMIT 1
+                ) AS `rejection_reason`
+             FROM `events` AS `e`
+             WHERE `e`.`created_by` = :user_id
+             ORDER BY `e`.`created_at` DESC, `e`.`id` DESC
+             LIMIT :limit"
+        );
+        $stmt->bindValue(':user_id', $userId, PDO::PARAM_INT);
+        $stmt->bindValue(':limit', max(1, $limit), PDO::PARAM_INT);
+        $stmt->execute();
+
+        return $stmt->fetchAll();
+    }
+
+    /**
+     * Ambil daftar katalog reward terbaru milik mitra.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public function getPartnerRewards(int $userId, int $limit = 5): array
+    {
+        $stmt = $this->pdo->prepare(
+            'SELECT
+                `id`,
+                `name`,
+                `reward_type`,
+                `points_price`,
+                `stock_quantity`,
+                `status`
+             FROM `rewards`
+             WHERE `created_by` = :user_id
+             ORDER BY `created_at` DESC, `id` DESC
+             LIMIT :limit'
+        );
+        $stmt->bindValue(':user_id', $userId, PDO::PARAM_INT);
+        $stmt->bindValue(':limit', max(1, $limit), PDO::PARAM_INT);
+        $stmt->execute();
+
+        return $stmt->fetchAll();
+    }
 }
