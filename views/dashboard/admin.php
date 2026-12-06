@@ -2,8 +2,6 @@
 
 declare(strict_types=1);
 
-require __DIR__ . '/../layouts/header.php';
-
 $counts = is_array($partnerCounts ?? null) ? $partnerCounts : [
     'pending'  => 0,
     'approved' => 0,
@@ -11,19 +9,12 @@ $counts = is_array($partnerCounts ?? null) ? $partnerCounts : [
     'total'    => 0,
 ];
 $applications     = is_array($partnerApplications ?? null) ? $partnerApplications : [];
-$pendingApps      = is_array($pendingPartnerApplications ?? null) ? $pendingPartnerApplications : [];
 $statusFilter     = is_string($partnerStatusFilter ?? null) ? $partnerStatusFilter : 'all';
 $flashErr         = is_string($flashError ?? null) ? $flashError : null;
 $rejectErr        = is_string($rejectError ?? null) ? $rejectError : null;
 $rejectAppId      = is_int($rejectApplicationId ?? null) ? $rejectApplicationId : 0;
 $oldRejectReason  = is_string($oldRejectionReason ?? null) ? $oldRejectionReason : '';
 
-$admin = is_array($adminProfile ?? null) ? $adminProfile : [
-    'display_name' => 'Admin Terranova',
-    'email'        => 'admin@terranova.id',
-    'role_name'    => 'Admin',
-    'initials'     => 'AT',
-];
 $kpi = is_array($kpiSummary ?? null) ? $kpiSummary : [
     'total_users'          => 0,
     'volunteer_count'      => 0,
@@ -35,18 +26,6 @@ $kpi = is_array($kpiSummary ?? null) ? $kpiSummary : [
     'pending_rewards'      => 0,
     'active_rewards'       => 0,
 ];
-$gamification = is_array($gamificationSummary ?? null) ? $gamificationSummary : [
-    'active_levels_count'            => 0,
-    'base_level_label'               => 'Belum ada level aktif',
-    'active_badges_count'            => 0,
-    'active_event_categories_count'  => 0,
-    'event_categories_preview'       => 'Belum ada kategori kegiatan aktif',
-    'active_reward_categories_count' => 0,
-    'reward_categories_preview'      => 'Belum ada kategori reward aktif',
-];
-$pendingEvts = is_array($pendingEvents ?? null) ? $pendingEvents : [];
-$pendingRwds = is_array($pendingRewards ?? null) ? $pendingRewards : [];
-$recentTx    = is_array($recentTransactions ?? null) ? $recentTransactions : [];
 
 $totalPendingQueue = (int) $counts['pending'] + (int) $kpi['pending_events'] + (int) $kpi['pending_rewards'];
 
@@ -59,421 +38,17 @@ if ($rejectAppId > 0) {
         }
     }
 }
+
+$activeMenu       = 'dashboard';
+$topbarTitle      = 'Dasbor Admin';
+$topbarSubtitle   = 'Pengawasan ekosistem, peninjauan pengajuan mitra, dan manajemen gamifikasi Terranova.';
+$topbarActionHtml = '<a href="/dashboard/admin-event-form.php" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-forest text-white text-xs sm:text-sm font-semibold shadow-xs hover:bg-forest-hover transition-all">'
+    . '<span>+ Buat Event Resmi</span></a>'
+    . '<a href="#" class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white text-ink text-xs sm:text-sm font-semibold border border-slate-200 shadow-2xs hover:bg-bento transition-all">'
+    . '<span>+ Buat Reward Resmi</span></a>';
+
+require __DIR__ . '/../partials/dashboard/admin-shell-start.php';
 ?>
-<?php if (!empty($authModal)): ?>
-  <?php require __DIR__ . '/../partials/auth-status-modal.php'; ?>
-<?php endif; ?>
-
-<div
-  class="fixed inset-0 hero-grid-bg pointer-events-none z-0"
-  aria-hidden="true"></div>
-
-<!-- MOBILE SIDEBAR OVERLAY -->
-<div
-  id="sidebar-backdrop"
-  class="fixed inset-0 bg-ink/45 backdrop-blur-xs z-40 hidden lg:hidden transition-opacity"
-  aria-hidden="true">
-</div>
-
-<aside
-  id="sidebar"
-  aria-label="Navigasi Samping Dasbor"
-  class="fixed inset-y-0 left-0 z-50 w-64 bg-surface border-r border-black/6 flex flex-col justify-between transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-in-out">
-  <div class="flex-1 flex flex-col min-h-0">
-    <div
-      class="h-20 px-6 flex items-center justify-between border-b border-black/5 shrink-0">
-      <a
-        href="/index.php"
-        class="inline-flex items-center gap-2.5 group focus:outline-none">
-        <div
-          class="w-9 h-9 rounded-xl bg-forest flex items-center justify-center shadow-xs group-hover:bg-forest-hover transition-colors">
-          <svg
-            class="w-5 h-5 text-lime-accent"
-            viewBox="0 0 24 24"
-            fill="currentColor"
-            aria-hidden="true">
-            <path
-              d="M17.657 4.343a1 1 0 0 1 .282.905c-.445 3.116-1.89 5.792-4.293 7.826a11.95 11.95 0 0 1-4.889 2.464l-1.343 1.343a1 1 0 1 1-1.414-1.414l1.39-1.39C6.122 10.618 7.51 6.72 10.757 4.62c1.995-1.29 4.44-1.577 6.9-.277ZM11.83 6.302c-2.31 1.494-3.368 4.19-2.592 6.817a9.957 9.957 0 0 0 3.12-1.768c1.9-1.608 3.105-3.733 3.553-6.212-1.454-.216-2.856.37-4.08 1.163Z" />
-            <path
-              d="M13.5 18.75a.75.75 0 0 0 0-1.5H9.75a.75.75 0 0 0 0 1.5h3.75Z" />
-          </svg>
-        </div>
-        <span class="text-xl font-extrabold tracking-tight text-ink">Terranova</span>
-      </a>
-
-      <!-- Close Button (Mobile Only) -->
-      <button
-        id="sidebar-close-btn"
-        type="button"
-        aria-label="Tutup Menu Samping"
-        class="lg:hidden p-2 rounded-xl text-muted hover:text-ink hover:bg-bento transition-colors cursor-pointer">
-        <svg
-          class="w-5 h-5"
-          fill="none"
-          viewBox="0 0 24 24"
-          stroke-width="2"
-          stroke="currentColor"
-          aria-hidden="true">
-          <path
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            d="M6 18 18 6M6 6l12 12" />
-        </svg>
-      </button>
-    </div>
-
-    <nav
-      class="flex-1 px-3.5 py-5 space-y-1 overflow-y-auto"
-      aria-label="Menu Administrator">
-      <div
-        class="px-3 pb-2 text-[10px] font-extrabold uppercase tracking-widest text-muted/80">
-        Menu Utama
-      </div>
-
-      <a
-        href="/dashboard/admin.php"
-        aria-current="page"
-        class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl bg-forest text-white text-sm font-semibold shadow-2xs transition-all">
-        <svg
-          class="w-5 h-5 text-lime-accent shrink-0"
-          fill="none"
-          viewBox="0 0 24 24"
-          stroke-width="2"
-          stroke="currentColor"
-          aria-hidden="true">
-          <path
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            d="M3.75 6A2.25 2.25 0 0 1 6 3.75h2.25A2.25 2.25 0 0 1 10.5 6v2.25a2.25 2.25 0 0 1-2.25 2.25H6a2.25 2.25 0 0 1-2.25-2.25V6ZM3.75 15.75A2.25 2.25 0 0 1 6 13.5h2.25a2.25 2.25 0 0 1 2.25 2.25V18a2.25 2.25 0 0 1-2.25 2.25H6A2.25 2.25 0 0 1 3.75 18v-2.25ZM13.5 6a2.25 2.25 0 0 1 2.25-2.25H18A2.25 2.25 0 0 1 20.25 6v2.25A2.25 2.25 0 0 1 18 10.5h-2.25a2.25 2.25 0 0 1-2.25-2.25V6ZM13.5 15.75a2.25 2.25 0 0 1 2.25-2.25H18a2.25 2.25 0 0 1 2.25 2.25V18A2.25 2.25 0 0 1 18 20.25h-2.25A2.25 2.25 0 0 1 13.5 18v-2.25Z" />
-        </svg>
-        <span>Dasbor</span>
-      </a>
-
-      <a
-        href="#"
-        class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-ink/80 hover:text-ink hover:bg-bento text-sm font-medium transition-colors group">
-        <svg
-          class="w-5 h-5 text-muted group-hover:text-forest shrink-0 transition-colors"
-          fill="none"
-          viewBox="0 0 24 24"
-          stroke-width="1.8"
-          stroke="currentColor"
-          aria-hidden="true">
-          <path
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            d="M15 19.128a9.38 9.38 0 0 0 2.625.372 9.337 9.337 0 0 0 4.121-.952 4.125 4.125 0 0 0-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 0 1 8.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0 1 11.964-3.07M12 6.375a3.375 3.375 0 1 1-6.75 0 3.375 3.375 0 0 1 6.75 0Zm8.25 2.25a2.625 2.625 0 1 1-5.25 0 2.625 2.625 0 0 1 5.25 0Z" />
-        </svg>
-        <span>Pengguna &amp; Partner</span>
-      </a>
-
-      <a
-        href="#partner-applications-section"
-        class="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-ink/80 hover:text-ink hover:bg-bento text-sm font-medium transition-colors group">
-        <div class="flex items-center gap-3">
-          <svg
-            class="w-5 h-5 text-muted group-hover:text-forest shrink-0 transition-colors"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke-width="1.8"
-            stroke="currentColor"
-            aria-hidden="true">
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              d="M13.5 21v-7.5a.75.75 0 0 1 .75-.75h3a.75.75 0 0 1 .75.75V21m-4.5 0H2.36m11.14 0H18m0 0h3.64m-1.39 0V9.349M3.75 21V9.349m0 0a3.001 3.001 0 0 0 3.75-.615A2.993 2.993 0 0 0 9.75 9.75c.896 0 1.7-.393 2.25-1.016a2.993 2.993 0 0 0 2.25 1.016c.896 0 1.7-.393 2.25-1.015a3.001 3.001 0 0 0 3.75.614m-16.5 0a3.004 3.004 0 0 1-.621-4.72l1.189-1.19A1.5 1.5 0 0 1 5.378 3h13.243a1.5 1.5 0 0 1 1.06.44l1.19 1.189a3 3 0 0 1-.621 4.72" />
-          </svg>
-          <span>Pengajuan Partner</span>
-        </div>
-        <span
-          class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10px] font-extrabold">
-          <?= (int) $counts['pending'] ?>
-        </span>
-      </a>
-
-      <div
-        class="pt-4 pb-2 px-3 text-[10px] font-extrabold uppercase tracking-widest text-muted/80">
-        Operasional &amp; Moderasi
-      </div>
-
-      <a
-        href="#"
-        class="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-ink/80 hover:text-ink hover:bg-bento text-sm font-medium transition-colors group">
-        <div class="flex items-center gap-3">
-          <svg
-            class="w-5 h-5 text-muted group-hover:text-forest shrink-0 transition-colors"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke-width="1.8"
-            stroke="currentColor"
-            aria-hidden="true">
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5" />
-          </svg>
-          <span>Manajemen Kegiatan</span>
-        </div>
-        <span
-          class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10px] font-extrabold">
-          <?= (int) $kpi['pending_events'] ?>
-        </span>
-      </a>
-
-      <a
-        href="#"
-        class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-ink/80 hover:text-ink hover:bg-bento text-sm font-medium transition-colors group">
-        <svg
-          class="w-5 h-5 text-muted group-hover:text-forest shrink-0 transition-colors"
-          fill="none"
-          viewBox="0 0 24 24"
-          stroke-width="1.8"
-          stroke="currentColor"
-          aria-hidden="true">
-          <path
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            d="M9 12.75 11.25 15 15 9.75M21 12c0 1.268-.63 2.39-1.593 3.068a3.745 3.745 0 0 1-1.043 3.296 3.745 3.745 0 0 1-3.296 1.043A3.745 3.745 0 0 1 12 21c-1.268 0-2.39-.63-3.068-1.593a3.746 3.746 0 0 1-3.296-1.043 3.745 3.745 0 0 1-1.043-3.296A3.745 3.745 0 0 1 3 12c0-1.268.63-2.39 1.593-3.068a3.745 3.745 0 0 1 1.043-3.296 3.746 3.746 0 0 1 3.296-1.043A3.746 3.746 0 0 1 12 3c1.268 0 2.39.63 3.068 1.593a3.746 3.746 0 0 1 3.296 1.043 3.746 3.746 0 0 1 1.043 3.296A3.745 3.745 0 0 1 21 12Z" />
-        </svg>
-        <span>Verifikasi Bukti Resmi</span>
-      </a>
-
-      <a
-        href="#"
-        class="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-ink/80 hover:text-ink hover:bg-bento text-sm font-medium transition-colors group">
-        <div class="flex items-center gap-3">
-          <svg
-            class="w-5 h-5 text-muted group-hover:text-forest shrink-0 transition-colors"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke-width="1.8"
-            stroke="currentColor"
-            aria-hidden="true">
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              d="M21 11.25v8.25a1.5 1.5 0 0 1-1.5 1.5H5.25a1.5 1.5 0 0 1-1.5-1.5v-8.25M12 4.875A2.625 2.625 0 1 0 9.375 7.5H12m0-2.625V7.5m0-2.625A2.625 2.625 0 1 1 14.625 7.5H12m0 0V21m-8.625-9.75h18c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125h-18c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125Z" />
-          </svg>
-          <span>Manajemen Reward</span>
-        </div>
-        <span
-          class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10px] font-extrabold">
-          <?= (int) $kpi['pending_rewards'] ?>
-        </span>
-      </a>
-
-      <a
-        href="#"
-        class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-ink/80 hover:text-ink hover:bg-bento text-sm font-medium transition-colors group">
-        <svg
-          class="w-5 h-5 text-muted group-hover:text-forest shrink-0 transition-colors"
-          fill="none"
-          viewBox="0 0 24 24"
-          stroke-width="1.8"
-          stroke="currentColor"
-          aria-hidden="true">
-          <path
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            d="M3.75 4.875c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5A1.125 1.125 0 0 1 3.75 9.375v-4.5ZM3.75 14.625c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5a1.125 1.125 0 0 1-1.125-1.125v-4.5ZM13.5 4.875c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5A1.125 1.125 0 0 1 13.5 9.375v-4.5Z" />
-          <path
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            d="M6.75 6.75h.75v.75h-.75v-.75ZM6.75 16.5h.75v.75h-.75v-.75ZM16.5 6.75h.75v.75h-.75v-.75ZM13.5 13.5h.75v.75h-.75v-.75ZM13.5 19.5h.75v.75h-.75v-.75ZM19.5 13.5h.75v.75h-.75v-.75ZM19.5 19.5h.75v.75h-.75v-.75ZM16.5 16.5h.75v.75h-.75v-.75Z" />
-        </svg>
-        <span>Verifikasi Kode Resmi</span>
-      </a>
-
-      <div
-        class="pt-4 pb-2 px-3 text-[10px] font-extrabold uppercase tracking-widest text-muted/80">
-        Sistem &amp; Gamifikasi
-      </div>
-
-      <a
-        href="#"
-        class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-ink/80 hover:text-ink hover:bg-bento text-sm font-medium transition-colors group">
-        <svg
-          class="w-5 h-5 text-muted group-hover:text-forest shrink-0 transition-colors"
-          fill="none"
-          viewBox="0 0 24 24"
-          stroke-width="1.8"
-          stroke="currentColor"
-          aria-hidden="true">
-          <path
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            d="M20.25 6.375c0 2.278-3.694 4.125-8.25 4.125S3.75 8.653 3.75 6.375m16.5 0c0-2.278-3.694-4.125-8.25-4.125S3.75 4.097 3.75 6.375m16.5 0v11.25c0 2.278-3.694 4.125-8.25 4.125s-8.25-1.847-8.25-4.125V6.375m16.5 0v3.75m-16.5-3.75v3.75m16.5 0v3.75C20.25 16.153 16.556 18 12 18s-8.25-1.847-8.25-4.125v-3.75m16.5 0c0 2.278-3.694 4.125-8.25 4.125s-8.25-1.847-8.25-4.125" />
-        </svg>
-        <span>Ledger &amp; Adjustment Poin</span>
-      </a>
-
-      <a
-        href="#"
-        class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-ink/80 hover:text-ink hover:bg-bento text-sm font-medium transition-colors group">
-        <svg
-          class="w-5 h-5 text-muted group-hover:text-forest shrink-0 transition-colors"
-          fill="none"
-          viewBox="0 0 24 24"
-          stroke-width="1.8"
-          stroke="currentColor"
-          aria-hidden="true">
-          <path
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            d="M9 12.75 11.25 15 15 9.75m-3-7.036A11.959 11.959 0 0 1 3.598 6 11.99 11.99 0 0 0 3 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285Z" />
-        </svg>
-        <span>Level &amp; Badge</span>
-      </a>
-
-      <a
-        href="#"
-        class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-ink/80 hover:text-ink hover:bg-bento text-sm font-medium transition-colors group">
-        <svg
-          class="w-5 h-5 text-muted group-hover:text-forest shrink-0 transition-colors"
-          fill="none"
-          viewBox="0 0 24 24"
-          stroke-width="1.8"
-          stroke="currentColor"
-          aria-hidden="true">
-          <path
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            d="M9.568 3H5.25A2.25 2.25 0 0 0 3 5.25v4.318c0 .597.237 1.17.659 1.591l9.581 9.581c.699.699 1.78.872 2.607.33a18.095 18.095 0 0 0 5.223-5.223c.542-.827.369-1.908-.33-2.607L11.16 3.66A2.25 2.25 0 0 0 9.568 3Z" />
-          <path
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            d="M6 6h.008v.008H6V6Z" />
-        </svg>
-        <span>Kategori Sistem</span>
-      </a>
-    </nav>
-  </div>
-
-  <div class="p-4 border-t border-black/6 bg-canvas/60">
-    <div
-      class="p-3 rounded-2xl bg-surface border border-black/6 shadow-2xs">
-      <div class="flex items-center gap-3">
-        <div
-          class="w-10 h-10 rounded-full bg-forest text-lime-accent flex items-center justify-center font-extrabold text-sm ring-2 ring-lime-accent shrink-0">
-          <?= e((string) $admin['initials']) ?>
-        </div>
-        <div class="min-w-0 flex-1">
-          <div class="text-xs font-extrabold text-ink truncate">
-            <?= e((string) $admin['display_name']) ?>
-          </div>
-          <div class="text-[11px] font-medium text-muted truncate">
-            <?= e((string) $admin['email']) ?>
-          </div>
-        </div>
-      </div>
-
-      <div
-        class="mt-3 pt-2.5 border-t border-gray-100 flex items-center justify-between">
-        <span
-          class="inline-flex items-center gap-1 text-[10px] font-bold text-forest">
-          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-          OTP Terverifikasi
-        </span>
-        <form action="/logout.php" method="POST" class="inline">
-          <?= csrf_field() ?>
-          <button
-            type="submit"
-            class="inline-flex items-center gap-1 text-xs font-bold text-muted hover:text-rose-600 transition-colors cursor-pointer">
-            <svg
-              class="w-3.5 h-3.5"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke-width="2"
-              stroke="currentColor"
-              aria-hidden="true">
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                d="M15.75 9V5.25A2.25 2.25 0 0 0 13.5 3h-6a2.25 2.25 0 0 0-2.25 2.25v13.5A2.25 2.25 0 0 0 7.5 21h6a2.25 2.25 0 0 0 2.25-2.25V15m3 0 3-3m0 0-3-3m3 3H9" />
-            </svg>
-            <span>Keluar</span>
-          </button>
-        </form>
-      </div>
-    </div>
-  </div>
-</aside>
-
-
-<div class="flex-1 flex flex-col lg:pl-64 min-w-0 relative z-10">
-  <header
-    class="sticky top-0 z-30 bg-surface/85 backdrop-blur-md border-b border-black/6">
-    <div
-      class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
-      <div class="flex items-center gap-3.5 min-w-0">
-        <button
-          id="sidebar-open-btn"
-          type="button"
-          aria-label="Buka Menu Samping"
-          aria-expanded="false"
-          class="lg:hidden inline-flex items-center justify-center p-2.5 rounded-xl bg-canvas border border-black/10 text-ink hover:bg-bento transition-colors shrink-0 cursor-pointer">
-          <svg
-            class="w-5 h-5"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke-width="2"
-            stroke="currentColor"
-            aria-hidden="true">
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
-          </svg>
-        </button>
-
-        <div class="min-w-0">
-          <h1
-            class="text-lg sm:text-xl font-extrabold tracking-tight text-ink truncate">
-            Dasbor Admin
-          </h1>
-          <p class="text-xs text-muted truncate">
-            Pengawasan ekosistem, peninjauan pengajuan mitra, dan manajemen
-            gamifikasi Terranova.
-          </p>
-        </div>
-      </div>
-
-      <div class="flex items-center gap-2.5 shrink-0">
-        <div
-          class="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-bento border border-black/8">
-          <span class="w-2 h-2 rounded-full bg-forest"></span>
-          <span class="text-xs font-bold text-forest tracking-wide">Admin</span>
-        </div>
-
-        <a
-          href="#"
-          class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-forest text-white text-xs sm:text-sm font-semibold shadow-xs hover:bg-forest-hover transition-all">
-          <svg
-            class="w-4 h-4 text-lime-accent shrink-0"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke-width="2.2"
-            stroke="currentColor"
-            aria-hidden="true">
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              d="M12 4.5v15m7.5-7.5h-15" />
-          </svg>
-          <span>+ Buat Event Resmi</span>
-        </a>
-
-        <a
-          href="#"
-          class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-surface text-ink text-xs sm:text-sm font-semibold border border-black/10 shadow-2xs hover:bg-bento transition-all">
-          <span>+ Buat Reward Resmi</span>
-        </a>
-      </div>
-    </div>
-  </header>
-
-  <div
-    class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6 sm:space-y-8">
     <?php if ($flashErr !== null && $rejectAppId === 0): ?>
       <div class="p-4 rounded-2xl bg-rose-50 border border-rose-200 flex items-start gap-3" role="alert">
         <svg class="w-5 h-5 text-rose-600 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
@@ -487,7 +62,7 @@ if ($rejectAppId > 0) {
       class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-5">
       <!-- Card 1: Total Pengguna Aktif -->
       <div
-        class="bg-surface rounded-2xl p-5 sm:p-6 border border-black/6 shadow-2xs flex flex-col justify-between">
+        class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-2xs flex flex-col justify-between">
         <div class="flex items-center justify-between gap-2">
           <span
             class="text-xs font-bold uppercase tracking-wider text-muted">Total Pengguna Aktif</span>
@@ -520,7 +95,7 @@ if ($rejectAppId > 0) {
 
       <!-- Card 2: Antrean Peninjauan -->
       <div
-        class="bg-surface rounded-2xl p-5 sm:p-6 border border-black/6 shadow-2xs flex flex-col justify-between">
+        class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-2xs flex flex-col justify-between">
         <div class="flex items-center justify-between gap-2">
           <span
             class="text-xs font-bold uppercase tracking-wider text-muted">Antrean Peninjauan</span>
@@ -553,7 +128,7 @@ if ($rejectAppId > 0) {
 
       <!-- Card 3: Kegiatan Published -->
       <div
-        class="bg-surface rounded-2xl p-5 sm:p-6 border border-black/6 shadow-2xs flex flex-col justify-between">
+        class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-2xs flex flex-col justify-between">
         <div class="flex items-center justify-between gap-2">
           <span
             class="text-xs font-bold uppercase tracking-wider text-muted">Kegiatan Published</span>
@@ -586,7 +161,7 @@ if ($rejectAppId > 0) {
 
       <!-- Card 4: Sirkulasi Poin Ekosistem -->
       <div
-        class="bg-surface rounded-2xl p-5 sm:p-6 border border-black/6 shadow-2xs flex flex-col justify-between">
+        class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-2xs flex flex-col justify-between">
         <div class="flex items-center justify-between gap-2">
           <span
             class="text-xs font-bold uppercase tracking-wider text-muted">Sirkulasi Poin Ekosistem</span>
@@ -622,7 +197,7 @@ if ($rejectAppId > 0) {
       id="partner-applications-section"
       aria-label="Verifikasi dan Riwayat Pengajuan Mitra">
       <div
-        class="bg-surface rounded-3xl p-6 sm:p-8 border border-black/6 shadow-2xs">
+        class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-2xs">
         <div
           class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-6 border-b border-gray-100">
           <div>
@@ -653,10 +228,10 @@ if ($rejectAppId > 0) {
               ?>
               <a
                 href="<?= e($tabHref) ?>"
-                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs transition-colors <?= $isTabActive ? 'bg-forest text-white font-bold shadow-2xs' : 'bg-bento text-ink/80 border border-black/5 font-semibold hover:bg-lime-accent/30' ?>">
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs transition-colors <?= $isTabActive ? 'bg-forest text-white font-bold shadow-2xs' : 'bg-white text-ink/80 border border-slate-200 font-semibold hover:bg-bento' ?>">
                 <span><?= e($tabMeta['label']) ?></span>
                 <span
-                  class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold <?= $isTabActive ? 'bg-lime-accent text-ink' : 'bg-surface text-forest' ?>">
+                  class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold <?= $isTabActive ? 'bg-lime-accent text-ink' : 'bg-white text-forest' ?>">
                   <?= (int) $tabMeta['count'] ?>
                 </span>
               </a>
@@ -666,7 +241,7 @@ if ($rejectAppId > 0) {
 
         <div class="mt-5 space-y-4">
           <?php if (empty($applications)): ?>
-            <div class="p-8 rounded-2xl bg-canvas border border-black/5 text-center">
+            <div class="p-8 rounded-2xl bg-slate-50 border border-slate-200 text-center">
               <p class="text-sm font-bold text-ink">Belum ada data pengajuan mitra</p>
               <p class="mt-1 text-xs text-muted">
                 Tidak ada pengajuan mitra yang cocok dengan filter status saat ini.
@@ -697,7 +272,7 @@ if ($rejectAppId > 0) {
               ?>
               <article
                 id="partner-app-<?= $appId ?>"
-                class="p-4 sm:p-5 rounded-2xl bg-canvas border border-black/6 space-y-4">
+                class="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-4">
                 <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
                   <div class="min-w-0">
                     <div class="flex flex-wrap items-center gap-2">
@@ -742,7 +317,7 @@ if ($rejectAppId > 0) {
                         type="button"
                         data-application-id="<?= $appId ?>"
                         data-business-name="<?= e($bizName) ?>"
-                        class="js-open-reject-modal px-4 py-2 rounded-xl bg-surface border border-rose-200 text-rose-700 text-xs font-semibold hover:bg-rose-50 transition-colors cursor-pointer">
+                        class="js-open-reject-modal px-4 py-2 rounded-xl bg-white border border-rose-200 text-rose-700 text-xs font-semibold hover:bg-rose-50 transition-colors cursor-pointer">
                         Tolak
                       </button>
                     </div>
@@ -761,13 +336,13 @@ if ($rejectAppId > 0) {
                   </div>
                 <?php endif; ?>
 
-                <details class="group rounded-xl bg-surface border border-black/6 p-3.5">
+                <details class="group rounded-xl bg-white border border-slate-200 p-3.5">
                   <summary class="cursor-pointer list-none flex items-center justify-between text-xs font-bold text-forest select-none">
                     <span>Lihat Detail Profil Usaha &amp; Proposal Kolaborasi</span>
                     <span class="text-muted group-open:rotate-180 transition-transform">▾</span>
                   </summary>
 
-                  <dl class="mt-4 pt-4 border-t border-black/6 grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+                  <dl class="mt-4 pt-4 border-t border-slate-200 grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
                     <div class="md:col-span-2">
                       <dt class="text-[11px] font-bold uppercase tracking-wider text-muted">Deskripsi Bisnis &amp; Ide Program Hijau</dt>
                       <dd class="mt-1 text-ink leading-relaxed whitespace-pre-line"><?= e((string) ($app['description'] ?? '-')) ?></dd>
@@ -824,8 +399,8 @@ if ($rejectAppId > 0) {
       aria-label="Pintasan Modul Operasional"
       class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
       <a
-        href="#"
-        class="p-4 rounded-2xl bg-surface border border-black/6 hover:border-forest/30 transition-colors flex items-center justify-between gap-3">
+        href="/dashboard/admin-events.php"
+        class="p-4 rounded-2xl bg-white border border-slate-200 hover:border-forest/30 transition-colors flex items-center justify-between gap-3">
         <div>
           <div class="text-xs font-bold text-ink">Manajemen Kegiatan</div>
           <div class="text-[11px] text-muted mt-0.5"><?= (int) $kpi['pending_events'] ?> menunggu moderasi</div>
@@ -835,7 +410,7 @@ if ($rejectAppId > 0) {
 
       <a
         href="#"
-        class="p-4 rounded-2xl bg-surface border border-black/6 hover:border-forest/30 transition-colors flex items-center justify-between gap-3">
+        class="p-4 rounded-2xl bg-white border border-slate-200 hover:border-forest/30 transition-colors flex items-center justify-between gap-3">
         <div>
           <div class="text-xs font-bold text-ink">Manajemen Reward</div>
           <div class="text-[11px] text-muted mt-0.5"><?= (int) $kpi['pending_rewards'] ?> menunggu moderasi</div>
@@ -845,7 +420,7 @@ if ($rejectAppId > 0) {
 
       <a
         href="#"
-        class="p-4 rounded-2xl bg-surface border border-black/6 hover:border-forest/30 transition-colors flex items-center justify-between gap-3">
+        class="p-4 rounded-2xl bg-white border border-slate-200 hover:border-forest/30 transition-colors flex items-center justify-between gap-3">
         <div>
           <div class="text-xs font-bold text-ink">Ledger &amp; Adjustment Poin</div>
           <div class="text-[11px] text-muted mt-0.5">Pantau mutasi poin ekosistem</div>
@@ -854,33 +429,26 @@ if ($rejectAppId > 0) {
       </a>
 
       <a
-        href="#"
-        class="p-4 rounded-2xl bg-surface border border-black/6 hover:border-forest/30 transition-colors flex items-center justify-between gap-3">
+        href="/dashboard/admin-event-categories.php"
+        class="p-4 rounded-2xl bg-white border border-slate-200 hover:border-forest/30 transition-colors flex items-center justify-between gap-3">
         <div>
-          <div class="text-xs font-bold text-ink">Level, Badge &amp; Kategori</div>
-          <div class="text-[11px] text-muted mt-0.5">Kelola aturan gamifikasi</div>
+          <div class="text-xs font-bold text-ink">Kategori Kegiatan</div>
+          <div class="text-[11px] text-muted mt-0.5">Kelola master kategori event</div>
         </div>
         <span class="text-xs font-bold text-forest">&rarr;</span>
       </a>
     </section>
-  </div>
 
-  <footer
-    class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 border-t border-black/5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-muted">
-    <span>© 2026 Terranova — Environmental Action Gamification Platform</span>
-    <span>Zona Waktu Sistem ditampilkan sesuai Waktu Lokal Kegiatan</span>
-  </footer>
-</div>
-
+<?php ob_start(); ?>
 <!-- Modal Alasan Penolakan Pengajuan Mitra -->
 <div
   id="reject-partner-modal"
   role="dialog"
   aria-modal="true"
   aria-labelledby="reject-modal-title"
-  class="fixed inset-0 z-60 <?= $rejectAppId > 0 ? 'flex' : 'hidden' ?> items-center justify-center p-4 bg-ink/50 backdrop-blur-md">
+  class="fixed inset-0 z-50 <?= $rejectAppId > 0 ? 'flex' : 'hidden' ?> items-center justify-center p-4 bg-ink/50 backdrop-blur-md">
   <div
-    class="relative w-full max-w-lg rounded-3xl bg-surface border border-black/8 shadow-2xl p-6 sm:p-8">
+    class="relative w-full max-w-lg rounded-3xl bg-white border border-slate-200 shadow-2xl p-6 sm:p-8">
     <button
       id="reject-modal-close-x"
       type="button"
@@ -918,7 +486,7 @@ if ($rejectAppId > 0) {
           minlength="10"
           maxlength="2000"
           placeholder="Contoh: Mohon lengkapi deskripsi program kolaborasi lingkungan dan detail jam operasional lokasi penukaran reward."
-          class="w-full px-4 py-3 rounded-xl bg-canvas border <?= $rejectErr !== null ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-500/15' : 'border-black/10 focus:border-forest focus:ring-forest/10' ?> text-sm font-medium text-ink placeholder:text-muted/60 focus:outline-none focus:bg-surface focus:ring-3 transition-all"><?= e($oldRejectReason) ?></textarea>
+          class="w-full px-4 py-3 rounded-xl bg-slate-50 border <?= $rejectErr !== null ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-500/15' : 'border-slate-200 focus:border-forest focus:ring-forest/10' ?> text-sm font-medium text-ink placeholder:text-muted/60 focus:outline-none focus:bg-white focus:ring-3 transition-all"><?= e($oldRejectReason) ?></textarea>
         <?php if ($rejectErr !== null): ?>
           <p id="reject-reason-error" class="mt-1.5 text-xs font-medium text-rose-600"><?= e($rejectErr) ?></p>
         <?php else: ?>
@@ -930,7 +498,7 @@ if ($rejectAppId > 0) {
         <button
           id="reject-modal-cancel"
           type="button"
-          class="px-4 py-2.5 rounded-xl bg-surface border border-black/10 text-ink text-xs sm:text-sm font-semibold hover:bg-bento transition-colors cursor-pointer">
+          class="px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-ink text-xs sm:text-sm font-semibold hover:bg-bento transition-colors cursor-pointer">
           Batal
         </button>
         <button
@@ -993,4 +561,5 @@ if ($rejectAppId > 0) {
   })();
 </script>
 <?php
-require __DIR__ . '/../layouts/footer.php';
+$pageModalsHtml = (string) ob_get_clean();
+require __DIR__ . '/../partials/dashboard/admin-shell-end.php';

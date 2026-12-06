@@ -17,6 +17,8 @@ require_once __DIR__ . '/helpers/security.php';
 require_once __DIR__ . '/helpers/url.php';
 require_once __DIR__ . '/helpers/session.php';
 require_once __DIR__ . '/helpers/http.php';
+require_once __DIR__ . '/helpers/event.php';
+require_once __DIR__ . '/helpers/dashboard_shell.php';
 
 /**
  * Catat detail error ke storage/logs/app.log dan tampilkan halaman 500 sesuai mode APP_DEBUG.
@@ -116,3 +118,5 @@ require_once __DIR__ . '/../src/Mail/MailerService.php';
 require_once __DIR__ . '/../src/Partner/PartnerRepository.php';
 require_once __DIR__ . '/../src/Admin/AdminDashboardRepository.php';
 require_once __DIR__ . '/../src/Volunteer/VolunteerDashboardRepository.php';
+require_once __DIR__ . '/../src/Event/EventCategoryRepository.php';
+require_once __DIR__ . '/../src/Event/EventRepository.php';

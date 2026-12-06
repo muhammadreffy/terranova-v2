@@ -8,6 +8,11 @@
 /storage/uploads/*
 !/storage/logs/.gitkeep
 !/storage/uploads/.gitkeep
+/public/assets/uploads/*
+!/public/assets/uploads/.gitkeep
+!/public/assets/uploads/events/
+/public/assets/uploads/events/*
+!/public/assets/uploads/events/.gitkeep
 
 # OS and Editor files
 .DS_Store
