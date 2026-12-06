@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+// Template bagian bawah halaman (footer opsional dan pemanggilan file JavaScript).
+
 $shouldShowFooter = isset($showFooter) ? (bool) $showFooter : empty($hideFooter);
 ?>
     </main>

@@ -2,7 +2,8 @@
 
 declare(strict_types=1);
 
-// Kalau user sudah login, langsung arahkan ke dasbor sesuai role dan tipe akunnya
+// Penjaga halaman tamu (login & register): kalau user sudah login, langsung lempar ke dasbornya.
+
 if (!empty($_SESSION['user_id'])) {
     $roleName = isset($_SESSION['role_name']) && is_string($_SESSION['role_name'])
         ? $_SESSION['role_name']

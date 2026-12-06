@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+// Kerangka pembuka dasbor Partner (sidebar kiri, status mitra, dan topbar).
+
 require __DIR__ . '/../../layouts/header.php';
 
 $shellActiveMenu = is_string($activeMenu ?? null) ? $activeMenu : 'dashboard';

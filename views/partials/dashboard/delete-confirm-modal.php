@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 ?>
+<!-- Modal Konfirmasi Hapus (dipakai bareng untuk aksi hapus data di dasbor) -->
 <div
   id="delete-confirm-modal"
   role="dialog"

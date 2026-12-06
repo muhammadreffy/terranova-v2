@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
+// File pengaturan utama aplikasi: baca file .env, set timezone, error log, dan cookie session.
+
 if (!function_exists('env')) {
-    /**
-     * Ambil nilai variabel dari .env atau environment server, dengan nilai default kalau belum diset.
-     */
+    // Ambil nilai setting dari .env atau environment server, pakai default kalau belum diatur
     function env(string $key, mixed $default = null): mixed
     {
         $value = $_ENV[$key] ?? getenv($key);

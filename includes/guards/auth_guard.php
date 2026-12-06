@@ -2,13 +2,15 @@
 
 declare(strict_types=1);
 
-// Pastikan user sudah login; kalau belum, arahkan ke halaman login
+// Penjaga halaman khusus user yang sudah login (plus cek role kalau halaman mewajibkan role tertentu).
+
+// Pastikan user sudah login; kalau belum, balikin ke halaman login
 if (empty($_SESSION['user_id'])) {
     setFlashError('Silakan masuk terlebih dahulu untuk mengakses halaman tersebut.');
     redirect('/login.php');
 }
 
-// Jika halaman mensyaratkan role tertentu, cek kesesuaian role dan tipe akunnya
+// Kalau halaman ini butuh role tertentu, cek dulu role dan tipe akun user-nya
 if (isset($requiredRole) && is_string($requiredRole) && $requiredRole !== '') {
     $roleName = isset($_SESSION['role_name']) && is_string($_SESSION['role_name'])
         ? $_SESSION['role_name']
@@ -28,7 +30,7 @@ if (isset($requiredRole) && is_string($requiredRole) && $requiredRole !== '') {
         }
     }
 
-    // Izinkan akun bertipe business mengakses dasbor Partner (termasuk saat masih berstatus onboarding)
+    // Akun bertipe business boleh masuk ke dasbor Partner (termasuk yang masih tahap daftar/onboarding)
     $hasPartnerAccess = $roleName === 'Partner' || $accountType === 'business';
 
     if ($requiredRole === 'Partner') {

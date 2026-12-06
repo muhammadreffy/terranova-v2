@@ -1,4 +1,4 @@
-// Pilih kartu peran (Volunteer vs Partner) dan sinkronkan ke input hidden role_choice
+// Pilih kartu peran (Volunteer atau Partner) lalu simpan pilihannya ke input hidden role_choice
 const roleCards = document.querySelectorAll(".role-card");
 const roleChoiceInput = document.getElementById("role-choice-input");
 
@@ -45,7 +45,7 @@ roleCards.forEach((card) => {
   });
 });
 
-// UX input OTP 6 digit: hanya angka, auto-pindah kotak, backspace, paste, dan gabung saat submit
+// Atur kotak input OTP 6 digit: cuma boleh angka, auto pindah kotak, hapus mundur, tempel (paste), dan gabung saat kirim
 const otpBoxes = Array.from(document.querySelectorAll(".otp-box"));
 const otpCombinedInput = document.getElementById("otp-combined-input");
 const verifyOtpForm = document.getElementById("form-verify-otp");
@@ -109,7 +109,7 @@ if (verifyOtpForm) {
   });
 }
 
-// Hitung mundur masa berlaku OTP dan kunci tombol "Kirim ulang kode" berdasarkan timestamp UNIX dari server
+// Hitung mundur masa berlaku OTP dan matikan tombol "Kirim ulang kode" selama waktunya masih jalan
 const countdownEl = document.getElementById("otp-countdown");
 const resendBtn = document.getElementById("btn-resend-otp");
 const expiresAttr =

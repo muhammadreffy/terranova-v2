@@ -2,9 +2,11 @@
 
 declare(strict_types=1);
 
+// Proses keluar akun (logout): hapus session lalu tampilkan modal berhasil keluar di halaman login.
+
 require_once __DIR__ . '/../includes/bootstrap.php';
 
-// Logout wajib lewat POST + CSRF token biar aman dari request paksa (CSRF)
+// Logout wajib lewat POST + token CSRF biar orang lain nggak bisa maksa user logout
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     redirect('/login.php');
 }
@@ -14,7 +16,7 @@ if (!verify_csrf_token($_POST['_csrf_token'] ?? null)) {
     redirect(getDashboardPathByRole($_SESSION['role_name'] ?? null));
 }
 
-// Kosongkan data sesi dan putar ulang ID sesi sebelum menampilkan modal keluar
+// Kosongkan session dan ganti ID session baru sebelum nampilin modal keluar
 $_SESSION = [];
 regenerate_session();
 

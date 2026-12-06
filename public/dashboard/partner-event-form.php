@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+// Halaman form buat atau edit kegiatan milik Partner (bisa simpan Draft atau langsung ajukan ke Admin).
+
 require_once __DIR__ . '/../../includes/bootstrap.php';
 
 $requiredRole = 'Partner';
@@ -12,17 +14,20 @@ $eventRepo    = new EventRepository($pdo);
 $categoryRepo = new EventCategoryRepository($pdo);
 $userId       = (int) $_SESSION['user_id'];
 
+// Pastikan mitra sudah disetujui Admin sebelum boleh buat atau edit kegiatan
 $context = $partnerRepo->getOnboardingContext($userId);
 if ($context['role_name'] !== 'Partner' || $context['status'] !== 'approved') {
     setFlashError('Fitur manajemen kegiatan hanya tersedia setelah pengajuan mitra Anda disetujui Admin.');
     redirect('/dashboard/partner.php');
 }
 
+// Proses simpan atau update kegiatan dari form POST
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
     $eventId   = filter_var($_POST['event_id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
     $isEdit    = $eventId !== false;
     $returnUrl = '/dashboard/partner-event-form.php' . ($isEdit ? '?id=' . $eventId : '');
 
+    // Cek token CSRF dulu biar form-nya aman dan bukan kiriman palsu
     if (!verify_csrf_token($_POST['_csrf_token'] ?? null)) {
         setFlashError('Token keamanan tidak valid. Silakan coba lagi.');
         redirect($returnUrl);
@@ -53,6 +58,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
         }
     }
 
+    // Hapus gambar yang baru di-upload kalau ternyata validasi form ada yang error
     if (!empty($fieldErrors)) {
         event_delete_uploaded_image($uploadedImagePath);
         $_SESSION['_flash']['field_errors'] = $fieldErrors;
@@ -85,6 +91,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
     }
 }
 
+// Siapkan data awal form (pakai input lama kalau habis error, atau ambil dari DB pas mode edit)
 $flash       = consumeFlash();
 $flashError  = isset($flash['error']) && is_string($flash['error']) ? $flash['error'] : null;
 $fieldErrors = isset($flash['field_errors']) && is_array($flash['field_errors']) ? $flash['field_errors'] : [];

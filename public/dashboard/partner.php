@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+// Halaman dasbor Partner: ngurus form pendaftaran mitra (onboarding), status review, dan ringkasan kegiatan kalau sudah disetujui.
+
 require_once __DIR__ . '/../../includes/bootstrap.php';
 
 $requiredRole = 'Partner';
@@ -10,9 +12,7 @@ require_once __DIR__ . '/../../includes/guards/auth_guard.php';
 $partnerRepo = new PartnerRepository($pdo);
 $userId      = (int) $_SESSION['user_id'];
 
-/**
- * Format timestamp UTC dari database menjadi waktu Indonesia Barat (WIB).
- */
+// Ubah jam UTC dari database jadi format tanggal WIB yang gampang dibaca
 $formatWibDateTime = static function (?string $utcTimestamp): string {
     if ($utcTimestamp === null || trim($utcTimestamp) === '') {
         return '-';
@@ -45,8 +45,9 @@ $formatWibDateTime = static function (?string $utcTimestamp): string {
     }
 };
 
-// Proses pengiriman formulir pengajuan / pengajuan ulang mitra (PRG)
+// Proses kirim atau kirim ulang formulir pendaftaran mitra pakai pola Post-Redirect-Get (PRG)
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
+    // Cek token CSRF dulu biar form-nya aman dan bukan kiriman palsu
     if (!verify_csrf_token($_POST['_csrf_token'] ?? null)) {
         setFlashError('Token keamanan formulir tidak valid atau telah kedaluwarsa. Silakan coba lagi.');
         redirect('/dashboard/partner.php');
@@ -55,7 +56,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
     $context       = $partnerRepo->getOnboardingContext($userId);
     $currentStatus = $context['status'];
 
-    // Cegah submit ganda jika pengajuan sedang ditinjau atau sudah disetujui
+    // Tolak submit ulang kalau pengajuan masih dicek admin atau akunnya sudah disetujui
     if ($currentStatus === 'pending') {
         setAuthModal(
             'login',
@@ -183,7 +184,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
     redirect('/dashboard/partner.php');
 }
 
-// Ambil dan bersihkan seluruh flash data dari sesi untuk tampilan GET
+// Ambil semua pesan flash dari session lalu bersihkan sebelum halaman ditampilkan
 $flash        = consumeFlash();
 $authModal    = isset($flash['auth_modal']) && is_array($flash['auth_modal']) ? $flash['auth_modal'] : null;
 $flashError   = isset($flash['error']) && is_string($flash['error']) ? $flash['error'] : null;
@@ -193,7 +194,7 @@ $oldInput     = isset($flash['old']) && is_array($flash['old']) ? $flash['old'] 
 
 $context = $partnerRepo->getOnboardingContext($userId);
 
-// Sinkronkan role di sesi dengan database jika admin baru saja menyetujui pengajuan
+// Samakan role di session sama data terbaru di DB (siapa tahu admin baru aja menyetujui pengajuannya)
 $_SESSION['role_name']    = $context['role_name'];
 $_SESSION['account_type'] = $context['account_type'];
 
@@ -228,7 +229,7 @@ $partnerStats = [
 ];
 $partnerEvents = [];
 
-// Ambil data ringkasan operasional mitra jika akun sudah disetujui (approved)
+// Ambil statistik dan daftar event kalau akun mitra ini sudah resmi disetujui
 if ($applicationStatus === 'approved') {
     $partnerStats = $partnerRepo->getPartnerActiveStats($userId);
 

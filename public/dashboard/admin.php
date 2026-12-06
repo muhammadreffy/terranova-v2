@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+// Halaman dasbor utama Admin: tampilkan ringkasan KPI dan proses persetujuan/penolakan pengajuan mitra.
+
 require_once __DIR__ . '/../../includes/bootstrap.php';
 
 $requiredRole = 'Admin';
@@ -11,9 +13,7 @@ $partnerRepo = new PartnerRepository($pdo);
 $adminRepo   = new AdminDashboardRepository($pdo);
 $adminUserId = (int) $_SESSION['user_id'];
 
-/**
- * Format timestamp UTC dari database menjadi waktu Indonesia Barat (WIB).
- */
+// Ubah jam UTC dari database jadi format tanggal WIB yang gampang dibaca
 $formatWibDateTime = static function (?string $utcTimestamp): string {
     if ($utcTimestamp === null || trim($utcTimestamp) === '') {
         return '-';
@@ -46,7 +46,7 @@ $formatWibDateTime = static function (?string $utcTimestamp): string {
     }
 };
 
-// Tangani aksi Approve dan Reject pengajuan mitra dengan pola Post-Redirect-Get (PRG)
+// Proses tombol Setujui atau Tolak pengajuan mitra pakai pola Post-Redirect-Get (PRG)
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
     $redirectTarget = '/dashboard/admin.php';
     $returnFilter   = (string) ($_POST['return_filter'] ?? '');
@@ -54,6 +54,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
         $redirectTarget .= '?partner_status=' . $returnFilter;
     }
 
+    // Cek token CSRF dulu biar form-nya aman dan bukan kiriman palsu
     if (!verify_csrf_token($_POST['_csrf_token'] ?? null)) {
         setFlashError('Token keamanan formulir tidak valid atau telah kedaluwarsa. Silakan coba lagi.');
         redirect($redirectTarget);
@@ -87,7 +88,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
         redirect($redirectTarget);
     }
 
-    // Validasi alasan penolakan di sisi server sebelum memproses reject
+    // Cek alasan penolakan dari form sebelum proses reject dijalankan
     $rejectionReason = trim((string) ($_POST['rejection_reason'] ?? ''));
     $rejectError     = null;
 
@@ -124,7 +125,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
     redirect($redirectTarget);
 }
 
-// Ambil dan bersihkan seluruh flash data dari sesi untuk tampilan GET
+// Ambil semua pesan flash dari session lalu bersihkan sebelum halaman ditampilkan
 $flash                = consumeFlash();
 $authModal            = isset($flash['auth_modal']) && is_array($flash['auth_modal']) ? $flash['auth_modal'] : null;
 $flashError           = isset($flash['error']) && is_string($flash['error']) ? $flash['error'] : null;

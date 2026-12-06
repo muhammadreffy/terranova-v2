@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+// File koneksi database MySQL pakai PDO. Setting-nya diambil dari .env.
+
 $host     = (string) env('DB_HOST', '127.0.0.1');
 $port     = (int) env('DB_PORT', 3306);
 $database = (string) env('DB_DATABASE', 'native_php_mvc');
@@ -25,7 +27,7 @@ $options = [
 
 try {
     $pdo = new PDO($dsn, $username, $password, $options);
-    // Samakan zona waktu koneksi MySQL ke UTC agar perhitungan kedaluwarsa OTP konsisten
+    // Samakan jam koneksi MySQL ke UTC biar hitungan waktu kedaluwarsa OTP nggak meleset
     $pdo->exec("SET time_zone = '+00:00'");
 } catch (PDOException $exception) {
     throw new RuntimeException(

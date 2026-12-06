@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+// Repository buat ngurus semua proses event: buat, ubah, ajukan review, setujui/tolak, arsipkan, batalkan, dan cari event.
+
 class EventRepository
 {
     public const VALID_STATUSES = [
@@ -27,9 +29,7 @@ class EventRepository
         $this->pdo = $pdo;
     }
 
-    /**
-     * Cek apakah event sudah memiliki pendaftar (untuk aturan penguncian edit).
-     */
+    // Cek apakah event ini sudah punya peserta yang daftar (kalau sudah ada, infonya nggak boleh diedit lagi)
     public function hasRegistrations(int $eventId): bool
     {
         $stmt = $this->pdo->prepare(
@@ -40,12 +40,7 @@ class EventRepository
         return $stmt->fetchColumn() !== false;
     }
 
-    /**
-     * Buat event baru beserta relasi kategorinya dalam satu transaksi PDO atomik.
-     *
-     * @param array<string, mixed> $data
-     * @param array<int, int>      $categoryIds
-     */
+    // Simpan event baru beserta kategori-kategorinya dalam satu transaksi database
     public function createEvent(int $userId, string $roleName, array $data, array $categoryIds, string $targetStatus): int
     {
         $allowedTargets = $roleName === 'Admin' ? ['Draft', 'Published'] : ['Draft', 'Pending'];
@@ -115,12 +110,7 @@ class EventRepository
         }
     }
 
-    /**
-     * Perbarui informasi event & kategorinya (terkunci otomatis jika sudah ada registrasi).
-     *
-     * @param array<string, mixed> $data
-     * @param array<int, int>      $categoryIds
-     */
+    // Ubah data event dan kategorinya (otomatis ditolak kalau sudah ada peserta yang daftar)
     public function updateEvent(int $eventId, int $userId, string $roleName, array $data, array $categoryIds, string $targetStatus): void
     {
         $allowedTargets = $roleName === 'Admin' ? ['Draft', 'Published'] : ['Draft', 'Pending'];
@@ -229,9 +219,7 @@ class EventRepository
         }
     }
 
-    /**
-     * Ajukan kegiatan berstatus Draft/Rejected milik Partner ke antrean review Admin (Pending).
-     */
+    // Ajukan event Draft/Rejected milik Partner ke antrean pemeriksaan Admin (Pending)
     public function submitForReview(int $eventId, int $partnerUserId): void
     {
         try {
@@ -269,9 +257,7 @@ class EventRepository
         }
     }
 
-    /**
-     * Setujui atau tolak pengajuan kegiatan Partner secara atomik dan catat ke event_reviews.
-     */
+    // Setujui atau tolak event dari Partner sekalian catat ke tabel riwayat review
     public function reviewEvent(int $eventId, int $adminUserId, string $decision, ?string $rejectionReason = null): void
     {
         if (!in_array($decision, ['Approved', 'Rejected'], true)) {
@@ -334,9 +320,7 @@ class EventRepository
         }
     }
 
-    /**
-     * Arsipkan kegiatan sesuai aturan status di docs/database/03-event-management.md.
-     */
+    // Pindahkan event ke status Archived sesuai hak akses role dan status awalnya
     public function archiveEvent(int $eventId, int $userId, string $roleName): void
     {
         try {
@@ -381,9 +365,7 @@ class EventRepository
         }
     }
 
-    /**
-     * Batalkan event Published oleh Admin beserta seluruh registrasi aktif & submission Pending.
-     */
+    // Batalkan event Published oleh Admin sekalian batalkan pendaftaran peserta dan bukti kehadiran yang masih Pending
     public function cancelEvent(int $eventId, int $adminUserId, string $reason): void
     {
         $cleanReason = trim($reason);
@@ -422,7 +404,7 @@ class EventRepository
                 'id'                  => $eventId,
             ]);
 
-            // Batalkan seluruh registrasi aktif dengan sumber pembatalan System
+            // Batalkan semua pendaftaran peserta yang masih aktif (sumber pembatalan: System)
             $stmtCancelReg = $this->pdo->prepare(
                 "UPDATE `event_registrations`
                  SET `status` = 'Cancelled',
@@ -437,7 +419,7 @@ class EventRepository
                 'event_id' => $eventId,
             ]);
 
-            // Batalkan submission bukti kehadiran yang masih Pending
+            // Batalkan juga bukti kehadiran peserta yang masih menunggu diperiksa
             $stmtCancelSub = $this->pdo->prepare(
                 "UPDATE `event_attendance_submissions` AS `eas`
                  INNER JOIN `event_registrations` AS `er` ON `er`.`id` = `eas`.`registration_id`
@@ -455,11 +437,7 @@ class EventRepository
         }
     }
 
-    /**
-     * Ambil detail lengkap event beserta kategori, jumlah peserta aktif, dan histori review.
-     *
-     * @return array<string, mixed>|null
-     */
+    // Ambil detail lengkap satu event termasuk kategori, jumlah peserta, dan riwayat review-nya
     public function findByIdWithDetails(int $eventId): ?array
     {
         $stmt = $this->pdo->prepare(
@@ -527,11 +505,7 @@ class EventRepository
         return $event;
     }
 
-    /**
-     * Ambil daftar event milik Partner tertentu beserta kategori dan catatan review terbaru.
-     *
-     * @return array<int, array<string, mixed>>
-     */
+    // Ambil daftar event milik Partner tertentu (bisa difilter berdasarkan status)
     public function getEventsForPartner(int $partnerUserId, ?string $statusFilter = null): array
     {
         $sql = "SELECT
@@ -576,11 +550,7 @@ class EventRepository
         return $stmt->fetchAll();
     }
 
-    /**
-     * Ambil seluruh daftar event untuk halaman Admin (Pending tampil paling atas).
-     *
-     * @return array<int, array<string, mixed>>
-     */
+    // Ambil semua event buat halaman Admin (yang statusnya Pending ditaruh paling atas)
     public function getEventsForAdmin(?string $statusFilter = null): array
     {
         $sql = "SELECT
@@ -630,11 +600,7 @@ class EventRepository
         return $stmt->fetchAll();
     }
 
-    /**
-     * Hitung ringkasan jumlah event per status (untuk tab filter Admin/Partner).
-     *
-     * @return array<string, int>
-     */
+    // Hitung jumlah event per status buat angka di tab filter Admin/Partner
     public function getEventCounts(?int $createdByUserId = null): array
     {
         $sql    = 'SELECT `status`, COUNT(*) AS `total` FROM `events`';
@@ -673,11 +639,7 @@ class EventRepository
         return $counts;
     }
 
-    /**
-     * Ambil katalog kegiatan berstatus Published untuk halaman Jelajah Kegiatan Volunteer.
-     *
-     * @return array<int, array<string, mixed>>
-     */
+    // Ambil daftar event yang sudah Published buat halaman Jelajah Kegiatan Volunteer
     public function getPublishedEventsForVolunteer(string $search = '', int $categoryId = 0): array
     {
         $sql = "SELECT
@@ -727,10 +689,7 @@ class EventRepository
         return $stmt->fetchAll();
     }
 
-    /**
-     * @param array<int, mixed> $categoryIds
-     * @return array<int, int>
-     */
+    // Rapikan array ID kategori biar isinya cuma angka unik yang valid
     private function normalizeCategoryIds(array $categoryIds): array
     {
         $ids = [];
@@ -744,11 +703,7 @@ class EventRepository
         return array_values(array_unique($ids));
     }
 
-    /**
-     * Pastikan seluruh kategori yang dipilih tersedia dan berstatus aktif.
-     *
-     * @param array<int, int> $categoryIds
-     */
+    // Pastikan semua kategori yang dipilih memang ada dan masih aktif
     private function assertActiveCategories(array $categoryIds): void
     {
         $placeholders = implode(',', array_fill(0, count($categoryIds), '?'));
@@ -763,9 +718,7 @@ class EventRepository
         }
     }
 
-    /**
-     * @param array<int, int> $categoryIds
-     */
+    // Simpan pasangan event dan kategori ke tabel penghubung event_category
     private function syncEventCategories(int $eventId, array $categoryIds): void
     {
         $stmt = $this->pdo->prepare(

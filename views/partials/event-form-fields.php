@@ -2,18 +2,7 @@
 
 declare(strict_types=1);
 
-/**
- * Partial form isian kegiatan lingkungan (dipakai bersama oleh Admin & Partner).
- * Variabel yang diharapkan:
- * - $formRole: 'Admin' | 'Partner'
- * - $formActionUrl: string
- * - $cancelUrl: string
- * - $isEditMode: bool
- * - $isLocked: bool
- * - $eventData: array<string, mixed>
- * - $activeCategories: array<int, array<string, mixed>>
- * - $fieldErrors: array<string, string>
- */
+// Potongan form isian kegiatan (dipakai bareng sama Admin & Partner) biar nggak nulis ulang HTML yang sama.
 
 $errors      = is_array($fieldErrors ?? null) ? $fieldErrors : [];
 $selectedCats = array_map('intval', is_array($eventData['category_ids'] ?? null) ? $eventData['category_ids'] : []);

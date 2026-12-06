@@ -1,3 +1,4 @@
+// Buka-tutup sidebar dasbor Volunteer di layar HP
 const sidebar = document.getElementById("sidebar");
 const backdrop = document.getElementById("sidebar-backdrop");
 const openBtn = document.getElementById("sidebar-open-btn");
@@ -14,7 +15,7 @@ if (openBtn) openBtn.addEventListener("click", () => toggleSidebar(true));
 if (closeBtn) closeBtn.addEventListener("click", () => toggleSidebar(false));
 if (backdrop) backdrop.addEventListener("click", () => toggleSidebar(false));
 
-// Visual Copy Feedback for Reward Codes
+// Salin kode reward ke clipboard dan kasih efek warna sebentar biar kelihatan berhasil disalin
 document.querySelectorAll(".copy-code-btn").forEach((btn) => {
   btn.addEventListener("click", () => {
     const code = btn.getAttribute("data-copy");

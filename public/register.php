@@ -2,10 +2,12 @@
 
 declare(strict_types=1);
 
+// Halaman daftar akun baru (Volunteer atau Partner) pakai verifikasi kode OTP email.
+
 require_once __DIR__ . '/../includes/bootstrap.php';
 require_once __DIR__ . '/../includes/guards/guest_guard.php';
 
-// Pengaturan OTP registrasi: masa berlaku 5 menit, maksimal 3 kali kirim per 10 menit
+// Aturan OTP pendaftaran: berlaku 5 menit, maksimal kirim ulang 3 kali per 10 menit
 const REGISTER_OTP_EXPIRY_MINUTES = 5;
 const REGISTER_OTP_MAX_ATTEMPTS   = 3;
 const REGISTER_OTP_WINDOW_SECONDS = 600;
@@ -14,8 +16,9 @@ $userRepo = new UserRepository($pdo);
 $otpRepo  = new OtpRepository($pdo);
 $mailer   = new MailerService($mailConfig, (string) ($appConfig['name'] ?? 'Terranova'));
 
-// Proses semua form POST dengan pola Post-Redirect-Get (PRG)
+// Semua form POST diproses pakai pola Post-Redirect-Get (PRG)
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    // Cek token CSRF dulu biar form-nya aman dan bukan kiriman palsu
     if (!verify_csrf_token($_POST['_csrf_token'] ?? null)) {
         setFlashError('Token keamanan tidak valid. Silakan muat ulang halaman dan coba lagi.');
         redirect('/register.php');
@@ -23,13 +26,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     $action = (string) ($_POST['action'] ?? '');
 
-    // Tombol "Ubah email" untuk kembali ke langkah 1
+    // Tombol "Ubah email" buat balik lagi ke langkah 1
     if ($action === 'reset') {
         unset($_SESSION['register']);
         redirect('/register.php');
     }
 
-    // Langkah 1: Validasi role & email baru, cek rate limit, lalu kirim OTP 6-digit
+    // Langkah 1: Cek pilihan role & email baru, cek batas kirim OTP, lalu kirim OTP 6 digit
     if ($action === 'send_otp') {
         $registerState = $_SESSION['register'] ?? [];
         $isResend      = (string) ($_POST['resend'] ?? '') === '1';
@@ -74,7 +77,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             redirect('/register.php');
         }
 
-        // Mapping pilihan peran di UI ke kolom account_type di tabel users
+        // Terjemahkan pilihan peran di form ke kolom account_type di tabel users
         $accountType = $roleChoice === 'partner' ? 'business' : 'personal';
 
         if ($userRepo->findByEmail($email) !== null) {
@@ -85,7 +88,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             redirect('/register.php');
         }
 
-        // Kalau masih ada OTP yang belum kedaluwarsa, arahkan ke langkah 2 tanpa kirim ulang
+        // Kalau masih ada OTP yang aktif, langsung pindah ke langkah 2 tanpa kirim ulang
         $activeOtp = $otpRepo->findValidActiveByEmail($email);
         if ($activeOtp !== null) {
             $expiresTimestamp = (new DateTimeImmutable((string) $activeOtp['expires_at'], new DateTimeZone('UTC')))->getTimestamp();
@@ -113,7 +116,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             redirect('/register.php');
         }
 
-        // Batalkan OTP jika pengiriman email gagal supaya user bisa langsung coba lagi
+        // Matikan OTP yang barusan disimpan kalau pengiriman email gagal biar user bisa langsung coba lagi
         try {
             $mailer->sendOtp($email, $otpCode, REGISTER_OTP_EXPIRY_MINUTES);
         } catch (Throwable $exception) {
@@ -145,7 +148,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         redirect('/register.php');
     }
 
-    // Langkah 2: Verifikasi OTP 6-digit dan buat akun baru secara atomik di database
+    // Langkah 2: Cocokkan kode OTP 6 digit lalu simpan akun baru ke database
     if ($action === 'verify_otp') {
         $registerState = $_SESSION['register'] ?? [];
         $step          = (int) ($registerState['step'] ?? 1);
@@ -202,6 +205,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $_SESSION['role_name']    = $created['role_name'];
         $_SESSION['account_type'] = $created['account_type'];
 
+        // Siapkan modal selamat datang lalu arahkan ke dasbor sesuai role
         setAuthModal(
             'register',
             'Akun Berhasil Dibuat!',
@@ -215,7 +219,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     redirect('/register.php');
 }
 
-// Siapkan state dan flash message untuk dirender di halaman registrasi
+// Ambil state pendaftaran dan pesan flash buat ditampilin di halaman register
 $registerState = $_SESSION['register'] ?? [];
 $flash         = consumeFlash();
 

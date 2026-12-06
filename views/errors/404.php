@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 $titleText = $pageTitle ?? '404 Halaman Tidak Ditemukan — Terranova';
 ?>
+<!-- Halaman error 404 kalau halaman yang dicari nggak ketemu -->
 <!DOCTYPE html>
 <html lang="id">
 
@@ -21,7 +22,6 @@ $titleText = $pageTitle ?? '404 Halaman Tidak Ditemukan — Terranova';
 <body class="bg-canvas text-ink font-sans antialiased selection:bg-lime-accent selection:text-ink min-h-screen flex items-center justify-center p-6">
     <div class="max-w-md w-full text-center bg-surface border border-black/8 rounded-3xl p-8 sm:p-10 shadow-xs">
         <div class="w-14 h-14 mx-auto mb-5 rounded-2xl bg-bento text-forest flex items-center justify-center">
-            <!-- Heroicons: magnifying-glass -->
             <svg class="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" aria-hidden="true">
                 <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
             </svg>

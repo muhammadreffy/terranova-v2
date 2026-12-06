@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+// Kerangka pembuka dasbor Admin (sidebar kiri, topbar, dan pembungkus konten utama).
+
 require __DIR__ . '/../../layouts/header.php';
 
 $shellActiveMenu  = is_string($activeMenu ?? null) ? $activeMenu : 'dashboard';
@@ -27,7 +29,7 @@ $iconClass = static fn (bool $isActive): string => $isActive
 ?>
 <div class="fixed inset-0 hero-grid-bg pointer-events-none z-0" aria-hidden="true"></div>
 
-<!-- MOBILE SIDEBAR OVERLAY -->
+<!-- Latar Belakang Gelap Sidebar versi HP -->
 <div
   id="sidebar-backdrop"
   class="fixed inset-0 bg-ink/45 backdrop-blur-xs z-30 hidden lg:hidden transition-opacity"

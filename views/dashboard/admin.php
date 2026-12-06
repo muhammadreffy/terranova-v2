@@ -60,7 +60,7 @@ require __DIR__ . '/../partials/dashboard/admin-shell-start.php';
     <section
       aria-label="Ringkasan Metrik Ekosistem"
       class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-5">
-      <!-- Card 1: Total Pengguna Aktif -->
+      <!-- Bagian Kartu Ringkasan KPI -->
       <div
         class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-2xs flex flex-col justify-between">
         <div class="flex items-center justify-between gap-2">
@@ -93,7 +93,6 @@ require __DIR__ . '/../partials/dashboard/admin-shell-start.php';
         </div>
       </div>
 
-      <!-- Card 2: Antrean Peninjauan -->
       <div
         class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-2xs flex flex-col justify-between">
         <div class="flex items-center justify-between gap-2">
@@ -126,7 +125,6 @@ require __DIR__ . '/../partials/dashboard/admin-shell-start.php';
         </div>
       </div>
 
-      <!-- Card 3: Kegiatan Published -->
       <div
         class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-2xs flex flex-col justify-between">
         <div class="flex items-center justify-between gap-2">
@@ -159,7 +157,6 @@ require __DIR__ . '/../partials/dashboard/admin-shell-start.php';
         </div>
       </div>
 
-      <!-- Card 4: Sirkulasi Poin Ekosistem -->
       <div
         class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-2xs flex flex-col justify-between">
         <div class="flex items-center justify-between gap-2">
@@ -394,7 +391,7 @@ require __DIR__ . '/../partials/dashboard/admin-shell-start.php';
       </div>
     </section>
 
-    <!-- Pintasan Cepat ke Modul Operasional Admin -->
+    <!-- Bagian Pintasan Cepat Modul Admin -->
     <section
       aria-label="Pintasan Modul Operasional"
       class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
@@ -512,7 +509,7 @@ require __DIR__ . '/../partials/dashboard/admin-shell-start.php';
 </div>
 
 <script>
-  // Buka-tutup modal penolakan pengajuan mitra (submit tetap POST standar + PRG)
+  // Buka dan tutup modal penolakan pengajuan mitra (kirimnya tetap pakai form POST biasa)
   (() => {
     const modal = document.getElementById("reject-partner-modal");
     const appIdInput = document.getElementById("reject-application-id");

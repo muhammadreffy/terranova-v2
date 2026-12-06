@@ -148,7 +148,7 @@ require __DIR__ . '/../layouts/header.php';
             </div>
           <?php endif; ?>
 
-          <!-- TAHAP 1 VIEW: INPUT ALAMAT EMAIL -->
+          <!-- Bagian Langkah 1: Input Alamat Email -->
           <form
             id="panel-step1"
             action="/login.php"
@@ -266,7 +266,7 @@ require __DIR__ . '/../layouts/header.php';
             </div>
           </form>
 
-          <!-- TAHAP 2 VIEW: VERIFIKASI KODE OTP 6-DIGIT -->
+          <!-- Bagian Langkah 2: Verifikasi Kode OTP 6 Digit -->
           <div
             id="panel-step2"
             role="tabpanel"
@@ -436,7 +436,6 @@ require __DIR__ . '/../layouts/header.php';
                 </div>
               </div>
 
-              <!-- Primary CTA Button: Verifikasi & Masuk -->
               <div class="pt-1">
                 <button
                   type="submit"

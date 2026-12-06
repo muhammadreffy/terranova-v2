@@ -6,7 +6,6 @@ require __DIR__ . '/../layouts/header.php';
 ?>
 <div
     class="bg-canvas relative overflow-hidden border-b border-black/4">
-    <!-- Subtle Square Grid Pattern with Radial Fade -->
     <div
         class="absolute inset-0 hero-grid-bg pointer-events-none"
         aria-hidden="true"></div>
@@ -16,7 +15,6 @@ require __DIR__ . '/../layouts/header.php';
         <nav
             class="flex items-center justify-between"
             aria-label="Navigasi Utama">
-            <!-- Left: Logo & Nav Links -->
             <div class="flex items-center gap-10">
                 <a
                     href="#"
@@ -28,7 +26,6 @@ require __DIR__ . '/../layouts/header.php';
                     <span class="text-xl font-extrabold tracking-tight text-ink">Terranova</span>
                 </a>
 
-                <!-- Desktop Links (Updated to Fitur, Cara Kerja, Ekosistem, Reward) -->
                 <div
                     class="hidden md:flex items-center gap-7 text-sm font-medium text-ink/85">
                     <a href="#fitur" class="hover:text-forest transition-colors">Fitur</a>
@@ -38,7 +35,6 @@ require __DIR__ . '/../layouts/header.php';
                 </div>
             </div>
 
-            <!-- Right: Auth Buttons & Mobile Menu Button -->
             <div class="hidden md:flex items-center gap-3">
                 <a
                     href="/login.php"
@@ -52,7 +48,6 @@ require __DIR__ . '/../layouts/header.php';
                 </a>
             </div>
 
-            <!-- Mobile Menu Button -->
             <button
                 id="mobile-menu-btn"
                 type="button"
@@ -86,7 +81,7 @@ require __DIR__ . '/../layouts/header.php';
             </button>
         </nav>
 
-        <!-- Mobile Menu Dropdown -->
+        <!-- Menu Navigasi Mobile -->
         <div
             id="mobile-menu"
             class="hidden md:hidden mt-4 p-4 rounded-2xl bg-surface border border-black/10 shadow-lg space-y-2">
@@ -113,11 +108,10 @@ require __DIR__ . '/../layouts/header.php';
         </div>
     </header>
 
-    <!-- 2. HERO SECTION -->
+    <!-- Bagian Hero Utama -->
     <section
         class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-16 md:pt-16 md:pb-24">
         <div class="relative max-w-4xl mx-auto text-center">
-            <!-- Floating Avatar 1: Top-Left -->
             <div
                 class="hidden lg:block absolute -left-16 top-2 select-none pointer-events-none"
                 aria-hidden="true">
@@ -139,7 +133,6 @@ require __DIR__ . '/../layouts/header.php';
                 </div>
             </div>
 
-            <!-- Floating Avatar 2: Top-Right -->
             <div
                 class="hidden lg:block absolute -right-14 top-0 select-none pointer-events-none"
                 aria-hidden="true">
@@ -161,7 +154,6 @@ require __DIR__ . '/../layouts/header.php';
                 </div>
             </div>
 
-            <!-- Floating Avatar 3: Bottom-Left -->
             <div
                 class="hidden lg:block absolute -left-8 bottom-2 select-none pointer-events-none"
                 aria-hidden="true">
@@ -183,7 +175,6 @@ require __DIR__ . '/../layouts/header.php';
                 </div>
             </div>
 
-            <!-- Floating Avatar 4: Bottom-Right -->
             <div
                 class="hidden lg:block absolute -right-6 -bottom-2 select-none pointer-events-none"
                 aria-hidden="true">
@@ -205,7 +196,6 @@ require __DIR__ . '/../layouts/header.php';
                 </div>
             </div>
 
-            <!-- Pill Badge -->
             <div
                 class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-surface border border-black/10 shadow-2xs mb-7">
                 <svg
@@ -241,7 +231,6 @@ require __DIR__ . '/../layouts/header.php';
                 reward menarik dari mitra.
             </p>
 
-            <!-- CTAs -->
             <div
                 class="mt-9 flex flex-col sm:flex-row items-center justify-center gap-3.5">
                 <a
@@ -257,7 +246,7 @@ require __DIR__ . '/../layouts/header.php';
             </div>
         </div>
 
-        <!-- Partner Strip -->
+        <!-- Daftar Logo Mitra -->
         <div class="mt-20 pt-8 border-t border-black/5 max-w-5xl mx-auto">
             <div
                 class="flex flex-col lg:flex-row items-center justify-between gap-8">
@@ -266,10 +255,8 @@ require __DIR__ . '/../layouts/header.php';
                     Dipercaya oleh 100+ komunitas &amp; mitra hijau
                 </p>
 
-                <!-- Monochrome SVG Partner Logos -->
                 <div
                     class="flex flex-wrap items-center justify-center lg:justify-end gap-8 sm:gap-11 text-ink/60">
-                    <!-- 1. GreenEarth ID -->
                     <div
                         class="flex items-center gap-2 hover:text-ink transition-colors">
                         <svg
@@ -285,7 +272,6 @@ require __DIR__ . '/../layouts/header.php';
                         <span class="font-bold text-base tracking-tight">GreenEarth ID</span>
                     </div>
 
-                    <!-- 2. EcoVanguard -->
                     <div
                         class="flex items-center gap-2 hover:text-ink transition-colors">
                         <svg
@@ -301,7 +287,6 @@ require __DIR__ . '/../layouts/header.php';
                         <span class="font-bold text-base tracking-tight">EcoVanguard</span>
                     </div>
 
-                    <!-- 3. RimbaNusa -->
                     <div
                         class="flex items-center gap-2 hover:text-ink transition-colors">
                         <svg
@@ -315,7 +300,6 @@ require __DIR__ . '/../layouts/header.php';
                         <span class="font-bold text-base tracking-tight">RimbaNusa</span>
                     </div>
 
-                    <!-- 4. SirkularLab -->
                     <div
                         class="flex items-center gap-2 hover:text-ink transition-colors">
                         <svg
@@ -331,7 +315,6 @@ require __DIR__ . '/../layouts/header.php';
                         <span class="font-bold text-base tracking-tight">SirkularLab</span>
                     </div>
 
-                    <!-- 5. BumiLestari -->
                     <div
                         class="flex items-center gap-2 hover:text-ink transition-colors">
                         <svg
@@ -352,11 +335,10 @@ require __DIR__ . '/../layouts/header.php';
     </section>
 </div>
 
-<!-- 3. FEATURES -->
+<!-- Bagian Fitur Utama -->
 <section
     id="fitur"
     class="py-20 md:py-28 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-    <!-- Section Header -->
     <div class="text-center max-w-2xl mx-auto mb-14">
         <div
             class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-bento border border-black/10 mb-4">
@@ -434,7 +416,6 @@ require __DIR__ . '/../layouts/header.php';
                             </svg>
                         </button>
 
-                        <!-- Overlapping Mini-Avatars -->
                         <div class="flex items-center -space-x-2">
                             <img
                                 class="w-7 h-7 rounded-full ring-2 ring-white object-cover"
@@ -455,10 +436,8 @@ require __DIR__ . '/../layouts/header.php';
                         </div>
                     </div>
 
-                    <!-- Bar Chart Area -->
                     <div
                         class="mt-5 relative flex items-end gap-4 sm:gap-6 h-52 pt-4">
-                        <!-- Y-Axis Labels -->
                         <div
                             class="flex flex-col justify-between h-full text-[11px] font-medium text-muted select-none pr-1">
                             <span>10K</span>
@@ -467,10 +446,8 @@ require __DIR__ . '/../layouts/header.php';
                             <span>0</span>
                         </div>
 
-                        <!-- Chart Grid & 9 Bars -->
                         <div
                             class="relative flex-1 h-full flex items-end justify-between gap-2 sm:gap-3.5 pt-2">
-                            <!-- Background Horizontal Reference Lines -->
                             <div
                                 class="absolute inset-0 flex flex-col justify-between pointer-events-none"
                                 aria-hidden="true">
@@ -480,42 +457,33 @@ require __DIR__ . '/../layouts/header.php';
                                 <div class="border-b border-gray-100 w-full"></div>
                             </div>
 
-                            <!-- Bar 1 -->
                             <div
                                 class="relative z-10 flex-1 bg-sage-bar hover:bg-forest/40 transition-colors rounded-xl h-[48%]"
                                 title="Januari: 4.800 EcoPoints"></div>
-                            <!-- Bar 2 -->
                             <div
                                 class="relative z-10 flex-1 bg-sage-bar hover:bg-forest/40 transition-colors rounded-xl h-[68%]"
                                 title="Februari: 6.800 EcoPoints"></div>
-                            <!-- Bar 3 -->
                             <div
                                 class="relative z-10 flex-1 bg-sage-bar hover:bg-forest/40 transition-colors rounded-xl h-[42%]"
                                 title="Maret: 4.200 EcoPoints"></div>
-                            <!-- Bar 4 -->
                             <div
                                 class="relative z-10 flex-1 bg-sage-bar hover:bg-forest/40 transition-colors rounded-xl h-[30%]"
                                 title="April: 3.000 EcoPoints"></div>
-                            <!-- Bar 5  -->
                             <div
                                 class="relative z-10 flex-1 bg-forest rounded-xl h-[92%] shadow-sm group"
                                 title="Mei: 9.450 EcoPoints (Level Guardian)">
                                 <span
                                     class="-top-7 left-1/2 -translate-x-1/2 absolute bg-ink text-white text-[10px] font-bold px-2 py-0.5 rounded-md opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">9.45K Poin</span>
                             </div>
-                            <!-- Bar 6 -->
                             <div
                                 class="relative z-10 flex-1 bg-sage-bar hover:bg-forest/40 transition-colors rounded-xl h-[44%]"
                                 title="Juni: 4.400 EcoPoints"></div>
-                            <!-- Bar 7 -->
                             <div
                                 class="relative z-10 flex-1 bg-sage-bar hover:bg-forest/40 transition-colors rounded-xl h-[66%]"
                                 title="Juli: 6.600 EcoPoints"></div>
-                            <!-- Bar 8 -->
                             <div
                                 class="relative z-10 flex-1 bg-sage-bar hover:bg-forest/40 transition-colors rounded-xl h-[45%]"
                                 title="Agustus: 4.500 EcoPoints"></div>
-                            <!-- Bar 9 -->
                             <div
                                 class="relative z-10 flex-1 bg-sage-bar hover:bg-forest/40 transition-colors rounded-xl h-[35%]"
                                 title="September: 3.500 EcoPoints"></div>
@@ -540,7 +508,7 @@ require __DIR__ . '/../layouts/header.php';
                     </p>
                 </div>
 
-                <!-- White UI Mockup Card: Riwayat Penukaran Reward -->
+                <!-- Kartu Preview Riwayat Penukaran Reward -->
                 <div
                     class="bg-surface rounded-2xl p-5 sm:p-6 shadow-xs border border-black/6">
                     <div
@@ -564,9 +532,7 @@ require __DIR__ . '/../layouts/header.php';
                         </span>
                     </div>
 
-                    <!-- Reward Redemption Items -->
                     <div class="mt-4 space-y-3">
-                        <!-- Item 1: Tumbler Bambu Eco -->
                         <div
                             class="p-3.5 rounded-xl bg-canvas border border-black/4">
                             <div class="flex items-start justify-between gap-2">
@@ -610,7 +576,6 @@ require __DIR__ . '/../layouts/header.php';
                             </div>
                         </div>
 
-                        <!-- Item 2: Voucher Kopi Organik Gratis -->
                         <div
                             class="p-3.5 rounded-xl bg-canvas border border-black/4">
                             <div class="flex items-start justify-between gap-2">
@@ -692,9 +657,7 @@ require __DIR__ . '/../layouts/header.php';
                         </span>
                     </div>
 
-                    <!-- 2 Feed Items -->
                     <div class="mt-4 space-y-3">
-                        <!-- Feed Item 1: Raka Pratama -->
                         <div
                             class="p-3.5 rounded-xl bg-canvas border border-black/4">
                             <div class="flex items-center justify-between gap-2">
@@ -717,7 +680,6 @@ require __DIR__ . '/../layouts/header.php';
                             </p>
                         </div>
 
-                        <!-- Feed Item 2: EcoMart Indonesia -->
                         <div
                             class="p-3.5 rounded-xl bg-canvas border border-black/4">
                             <div class="flex items-center justify-between gap-2">
@@ -765,7 +727,7 @@ require __DIR__ . '/../layouts/header.php';
     </div>
 </section>
 
-<!-- 4. HOW IT WORKS -->
+<!-- Bagian Cara Kerja -->
 <section
     id="cara-kerja"
     class="bg-canvas py-20 md:py-24 border-y border-black/4 relative overflow-hidden">
@@ -805,7 +767,6 @@ require __DIR__ . '/../layouts/header.php';
                 class="hidden lg:block absolute top-1/2 left-8 right-8 h-px bg-black/10 z-0 pointer-events-none"
                 aria-hidden="true"></div>
 
-            <!-- Step 01 -->
             <div
                 class="relative z-10 bg-surface rounded-2xl p-6 shadow-xs border border-black/6 flex flex-col justify-between hover:border-forest/30 transition-colors">
                 <div>
@@ -840,7 +801,6 @@ require __DIR__ . '/../layouts/header.php';
                 </div>
             </div>
 
-            <!-- Step 02 -->
             <div
                 class="relative z-10 bg-surface rounded-2xl p-6 shadow-xs border border-black/6 flex flex-col justify-between hover:border-forest/30 transition-colors">
                 <div>
@@ -875,7 +835,6 @@ require __DIR__ . '/../layouts/header.php';
                 </div>
             </div>
 
-            <!-- Step 03 -->
             <div
                 class="relative z-10 bg-surface rounded-2xl p-6 shadow-xs border border-black/6 flex flex-col justify-between hover:border-forest/30 transition-colors">
                 <div>
@@ -911,7 +870,6 @@ require __DIR__ . '/../layouts/header.php';
                 </div>
             </div>
 
-            <!-- Step 04 -->
             <div
                 class="relative z-10 bg-surface rounded-2xl p-6 shadow-xs border border-black/6 flex flex-col justify-between hover:border-forest/30 transition-colors">
                 <div>
@@ -949,13 +907,12 @@ require __DIR__ . '/../layouts/header.php';
     </div>
 </section>
 
-<!-- 5. REWARDS SHOWCASE SECTION -->
+<!-- Bagian Katalog Aksi & Reward -->
 <section
     id="reward"
     class="pt-20 md:pt-28 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
     <div
         class="relative rounded-3xl bg-showcase text-white py-16 sm:py-20 px-4 sm:px-8 overflow-hidden shadow-xl">
-        <!-- Faint Square Grid Lines -->
         <div
             class="absolute inset-0 dark-grid-bg pointer-events-none"
             aria-hidden="true"></div>
@@ -1008,12 +965,9 @@ require __DIR__ . '/../layouts/header.php';
             </div>
         </div>
 
-        <!-- Grid -->
         <div class="relative z-10 mt-12 space-y-4 sm:space-y-5 overflow-hidden">
-            <!-- Row 1 -->
             <div
                 class="flex items-center justify-center gap-3.5 sm:gap-5 flex-wrap sm:flex-nowrap">
-                <!-- 1. Tanam Pohon -->
                 <div
                     class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-surface shadow-md flex flex-col items-center justify-center shrink-0 group hover:-translate-y-1 transition-transform"
                     title="Kategori: Tanam Pohon">
@@ -1031,7 +985,6 @@ require __DIR__ . '/../layouts/header.php';
                     <span class="text-[9px] font-bold text-muted mt-1">Tanam Pohon</span>
                 </div>
 
-                <!-- 2. Bersih Pantai -->
                 <div
                     class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-surface shadow-md flex flex-col items-center justify-center shrink-0 group hover:-translate-y-1 transition-transform"
                     title="Kategori: Bersih Pantai">
@@ -1049,7 +1002,6 @@ require __DIR__ . '/../layouts/header.php';
                     <span class="text-[9px] font-bold text-muted mt-1">Bersih Pantai</span>
                 </div>
 
-                <!-- 3. Pilah Sampah -->
                 <div
                     class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-surface shadow-md flex flex-col items-center justify-center shrink-0 group hover:-translate-y-1 transition-transform"
                     title="Kategori: Pilah Sampah">
@@ -1067,7 +1019,6 @@ require __DIR__ . '/../layouts/header.php';
                     <span class="text-[9px] font-bold text-muted mt-1">Pilah Sampah</span>
                 </div>
 
-                <!-- 4. Daur Ulang -->
                 <div
                     class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-surface shadow-md flex flex-col items-center justify-center shrink-0 group hover:-translate-y-1 transition-transform"
                     title="Kategori: Daur Ulang">
@@ -1085,7 +1036,6 @@ require __DIR__ . '/../layouts/header.php';
                     <span class="text-[9px] font-bold text-muted mt-1">Daur Ulang</span>
                 </div>
 
-                <!-- 5. Pelestarian Alam -->
                 <div
                     class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-surface shadow-md flex flex-col items-center justify-center shrink-0 group hover:-translate-y-1 transition-transform"
                     title="Kategori: Pelestarian Alam">
@@ -1103,7 +1053,6 @@ require __DIR__ . '/../layouts/header.php';
                     <span class="text-[9px] font-bold text-muted mt-1">Pelestarian Alam</span>
                 </div>
 
-                <!-- 6. Physical Reward -->
                 <div
                     class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-surface shadow-md flex flex-col items-center justify-center shrink-0 group hover:-translate-y-1 transition-transform"
                     title="Tipe Reward: Physical Reward">
@@ -1121,7 +1070,6 @@ require __DIR__ . '/../layouts/header.php';
                     <span class="text-[9px] font-bold text-muted mt-1">Physical Reward</span>
                 </div>
 
-                <!-- 7. Diskon Mitra -->
                 <div
                     class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-surface shadow-md flex flex-col items-center justify-center shrink-0 group hover:-translate-y-1 transition-transform"
                     title="Tipe Reward: Voucher Diskon Mitra">
@@ -1139,7 +1087,6 @@ require __DIR__ . '/../layouts/header.php';
                     <span class="text-[9px] font-bold text-muted mt-1">Diskon Mitra</span>
                 </div>
 
-                <!-- 8. Layanan Gratis -->
                 <div
                     class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-surface shadow-md flex flex-col items-center justify-center shrink-0 group hover:-translate-y-1 transition-transform"
                     title="Tipe Reward: Layanan Gratis">
@@ -1158,10 +1105,8 @@ require __DIR__ . '/../layouts/header.php';
                 </div>
             </div>
 
-            <!-- Row 2 -->
             <div
                 class="flex items-center justify-center gap-3.5 sm:gap-5 flex-wrap sm:flex-nowrap sm:translate-x-8">
-                <!-- 9. Sistem Level -->
                 <div
                     class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-surface shadow-md flex flex-col items-center justify-center shrink-0 group hover:-translate-y-1 transition-transform"
                     title="Gamifikasi: Sistem Level Permanen">
@@ -1179,7 +1124,6 @@ require __DIR__ . '/../layouts/header.php';
                     <span class="text-[9px] font-bold text-muted mt-1">Sistem Level</span>
                 </div>
 
-                <!-- 10. Koleksi Badge -->
                 <div
                     class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-surface shadow-md flex flex-col items-center justify-center shrink-0 group hover:-translate-y-1 transition-transform"
                     title="Gamifikasi: Koleksi Badge">
@@ -1197,7 +1141,6 @@ require __DIR__ . '/../layouts/header.php';
                     <span class="text-[9px] font-bold text-muted mt-1">Koleksi Badge</span>
                 </div>
 
-                <!-- 11. Produk Gratis -->
                 <div
                     class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-surface shadow-md flex flex-col items-center justify-center shrink-0 group hover:-translate-y-1 transition-transform"
                     title="Tipe Reward: Produk Gratis">
@@ -1215,7 +1158,6 @@ require __DIR__ . '/../layouts/header.php';
                     <span class="text-[9px] font-bold text-muted mt-1">Produk Gratis</span>
                 </div>
 
-                <!-- 12. Edukasi Hijau -->
                 <div
                     class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-surface shadow-md flex flex-col items-center justify-center shrink-0 group hover:-translate-y-1 transition-transform"
                     title="Kategori: Edukasi Hijau">
@@ -1233,7 +1175,6 @@ require __DIR__ . '/../layouts/header.php';
                     <span class="text-[9px] font-bold text-muted mt-1">Edukasi Hijau</span>
                 </div>
 
-                <!-- 13. Konservasi Air -->
                 <div
                     class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-surface shadow-md flex flex-col items-center justify-center shrink-0 group hover:-translate-y-1 transition-transform"
                     title="Kategori: Konservasi Air">
@@ -1251,7 +1192,6 @@ require __DIR__ . '/../layouts/header.php';
                     <span class="text-[9px] font-bold text-muted mt-1">Konservasi Air</span>
                 </div>
 
-                <!-- 14. Aksi Komunitas -->
                 <div
                     class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-surface shadow-md flex flex-col items-center justify-center shrink-0 group hover:-translate-y-1 transition-transform"
                     title="Kategori: Aksi Komunitas">
@@ -1269,7 +1209,6 @@ require __DIR__ . '/../layouts/header.php';
                     <span class="text-[9px] font-bold text-muted mt-1">Aksi Komunitas</span>
                 </div>
 
-                <!-- 15. Kode Reward -->
                 <div
                     class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-surface shadow-md flex flex-col items-center justify-center shrink-0 group hover:-translate-y-1 transition-transform"
                     title="Fitur: Kode Reward Unik">
@@ -1291,7 +1230,6 @@ require __DIR__ . '/../layouts/header.php';
                     <span class="text-[9px] font-bold text-muted mt-1">Kode Reward</span>
                 </div>
 
-                <!-- 16. Verifikasi Bukti -->
                 <div
                     class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-surface shadow-md flex flex-col items-center justify-center shrink-0 group hover:-translate-y-1 transition-transform"
                     title="Fitur: Verifikasi Bukti Aksi">
@@ -1313,7 +1251,7 @@ require __DIR__ . '/../layouts/header.php';
     </div>
 </section>
 
-<!-- 6. ROLES -->
+<!-- Bagian Peran Pengguna -->
 <section
     id="ekosistem"
     class="pt-20 md:pt-28 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -1636,7 +1574,7 @@ require __DIR__ . '/../layouts/header.php';
     </div>
 </section>
 
-<!-- 7. TESTIMONIAL -->
+<!-- Bagian Testimoni -->
 <section
     class="py-20 md:py-28 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
     <div class="flex justify-center mb-6" aria-hidden="true">
@@ -1677,13 +1615,12 @@ require __DIR__ . '/../layouts/header.php';
     </div>
 </section>
 
-<!-- 8. METRICS STRIP  -->
+<!-- Bagian Statistik Dampak -->
 <section class="pb-20 md:pb-24 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
     <div
         class="bg-bento rounded-3xl py-12 px-6 sm:px-12 border border-black/4">
         <div
             class="grid grid-cols-1 md:grid-cols-3 gap-10 md:gap-6 text-center divide-y md:divide-y-0 md:divide-x divide-black/6">
-            <!-- Metric 1 -->
             <div class="pt-4 md:pt-0">
                 <div
                     class="text-4xl sm:text-5xl font-extrabold text-ink tracking-tight">
@@ -1694,7 +1631,6 @@ require __DIR__ . '/../layouts/header.php';
                 </div>
             </div>
 
-            <!-- Metric 2 -->
             <div class="pt-8 md:pt-0">
                 <div
                     class="text-4xl sm:text-5xl font-extrabold text-ink tracking-tight">
@@ -1705,7 +1641,6 @@ require __DIR__ . '/../layouts/header.php';
                 </div>
             </div>
 
-            <!-- Metric 3 -->
             <div class="pt-8 md:pt-0">
                 <div
                     class="text-4xl sm:text-5xl font-extrabold text-ink tracking-tight">
@@ -1719,7 +1654,7 @@ require __DIR__ . '/../layouts/header.php';
     </div>
 </section>
 
-<!-- 9. PRE-FOOTER CTA BANNER -->
+<!-- Bagian Ajakan Daftar (Pre-Footer) -->
 <section id="daftar" class="bg-prefooter text-white py-14 sm:py-16">
     <div
         class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col lg:flex-row items-center justify-between gap-8 text-center lg:text-left">

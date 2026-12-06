@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+// Repository buat ngurus master data kategori kegiatan (tampil, tambah, ubah, aktif/nonaktif, dan hapus).
+
 class EventCategoryRepository
 {
     private PDO $pdo;
@@ -11,11 +13,7 @@ class EventCategoryRepository
         $this->pdo = $pdo;
     }
 
-    /**
-     * Ambil daftar kategori kegiatan beserta jumlah event yang memakainya.
-     *
-     * @return array<int, array<string, mixed>>
-     */
+    // Ambil semua kategori kegiatan sekalian hitung berapa event yang pakai kategori itu
     public function getAll(bool $onlyActive = false): array
     {
         $sql = 'SELECT
@@ -42,11 +40,7 @@ class EventCategoryRepository
         return $stmt->fetchAll();
     }
 
-    /**
-     * Cari kategori kegiatan berdasarkan ID.
-     *
-     * @return array<string, mixed>|null
-     */
+    // Cari satu kategori kegiatan berdasarkan ID-nya
     public function findById(int $id): ?array
     {
         $stmt = $this->pdo->prepare(
@@ -61,9 +55,7 @@ class EventCategoryRepository
         return $row !== false ? $row : null;
     }
 
-    /**
-     * Tambah kategori kegiatan baru dengan validasi keunikan nama.
-     */
+    // Tambah kategori baru setelah dipastikan namanya belum ada yang kembar
     public function create(string $name, ?string $description, bool $isActive = true): int
     {
         $stmtDup = $this->pdo->prepare(
@@ -87,9 +79,7 @@ class EventCategoryRepository
         return (int) $this->pdo->lastInsertId();
     }
 
-    /**
-     * Perbarui nama, deskripsi, atau status aktif kategori kegiatan.
-     */
+    // Ubah nama, deskripsi, atau status aktif kategori (tetap cek biar namanya nggak kembar)
     public function update(int $id, string $name, ?string $description, bool $isActive): void
     {
         $existing = $this->findById($id);
@@ -121,9 +111,7 @@ class EventCategoryRepository
         ]);
     }
 
-    /**
-     * Ubah status aktif/nonaktif kategori kegiatan.
-     */
+    // Balik status kategori antara aktif dan nonaktif
     public function toggleActive(int $id): bool
     {
         $existing = $this->findById($id);
@@ -144,9 +132,7 @@ class EventCategoryRepository
         return $newStatus === 1;
     }
 
-    /**
-     * Hapus kategori hanya jika belum pernah dipakai oleh event mana pun.
-     */
+    // Hapus kategori cuma kalau belum pernah dipakai oleh event mana pun
     public function deleteIfUnused(int $id): void
     {
         $existing = $this->findById($id);

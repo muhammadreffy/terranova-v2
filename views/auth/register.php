@@ -145,7 +145,7 @@ require __DIR__ . '/../layouts/header.php';
             </div>
           <?php endif; ?>
 
-          <!-- TAHAP 1 VIEW: PILIHAN PERAN & ALAMAT EMAIL -->
+          <!-- Bagian Langkah 1: Pilih Peran & Input Email -->
           <form
             id="panel-step1"
             action="/register.php"
@@ -169,7 +169,7 @@ require __DIR__ . '/../layouts/header.php';
                 class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"
                 role="radiogroup"
                 aria-label="Pilihan Peran Akun">
-                <!-- Role Card 1: Volunteer -->
+                <!-- Pilihan Role: Volunteer -->
                 <div
                   data-role-card="volunteer"
                   role="radio"
@@ -226,7 +226,7 @@ require __DIR__ . '/../layouts/header.php';
                   </div>
                 </div>
 
-                <!-- Role Card 2: Partner / Mitra Bisnis -->
+                <!-- Pilihan Role: Partner / Mitra Bisnis -->
                 <div
                   data-role-card="partner"
                   role="radio"
@@ -336,7 +336,6 @@ require __DIR__ . '/../layouts/header.php';
               </p>
             </div>
 
-            <!-- Primary CTA Button: Kirim Kode OTP -->
             <div class="pt-1">
               <button
                 id="btn-to-step2"
@@ -359,7 +358,7 @@ require __DIR__ . '/../layouts/header.php';
             </div>
           </form>
 
-          <!-- TAHAP 2 VIEW: VERIFIKASI KODE OTP 6-DIGIT -->
+          <!-- Bagian Langkah 2: Verifikasi Kode OTP 6 Digit -->
           <div
             id="panel-step2"
             role="tabpanel"
@@ -689,7 +688,7 @@ require __DIR__ . '/../layouts/header.php';
             </div>
 
             <div class="space-y-3">
-              <!-- Highlight 1: Tanpa Kata Sandi (Passwordless) -->
+              <!-- Poin Keunggulan Login Tanpa Password -->
               <div
                 class="flex items-start gap-3 p-3 rounded-xl bg-white/6 border border-white/10">
                 <div

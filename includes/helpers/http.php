@@ -2,14 +2,10 @@
 
 declare(strict_types=1);
 
-/**
- * Helper penanganan respons error HTTP (400, 401, 403, 404, 405, 500, dll).
- */
+// Helper buat nampilin halaman error HTTP (400, 403, 404, 500, dll).
 
 if (!function_exists('abortError')) {
-    /**
-     * Hentikan eksekusi dan tampilkan halaman error HTTP sesuai kode status.
-     */
+    // Hentikan proses halaman dan langsung tampilkan halaman error sesuai kode statusnya
     function abortError(int $statusCode, ?string $title = null, ?string $message = null): void
     {
         global $appConfig;

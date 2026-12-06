@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-// Ambil nama file skrip yang sedang aktif untuk menandai menu navigasi yang sesuai
+// Ambil nama file halaman yang lagi dibuka biar menu navbar yang aktif bisa ditandai
 $currentScript = basename((string) ($_SERVER['SCRIPT_NAME'] ?? 'index.php'));
 ?>
 <aside

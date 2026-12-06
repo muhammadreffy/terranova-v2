@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+// Repository buat ngurus kode OTP email: cek batas kirim (rate limit), simpan OTP baru, dan tandai OTP yang sudah dipakai.
+
 class OtpRepository
 {
     private PDO $pdo;
@@ -11,10 +13,7 @@ class OtpRepository
         $this->pdo = $pdo;
     }
 
-    /**
-     * Cek rate limit sliding-window yang disimpan di sesi.
-     * Mengembalikan sisa waktu tunggu (detik) jika melebihi batas, atau null kalau masih aman.
-     */
+    // Cek apakah user sudah kebanyakan minta kirim OTP dalam rentang waktu tertentu (disimpan di session)
     public function checkRateLimit(string $sessionKey, int $maxAttempts = 3, int $windowSeconds = 600): ?int
     {
         $now      = time();
@@ -39,9 +38,7 @@ class OtpRepository
         return null;
     }
 
-    /**
-     * Catat timestamp pengiriman OTP yang berhasil untuk hitungan rate limit sliding-window.
-     */
+    // Catat waktu kirim OTP yang berhasil ke session buat hitungan batas kirim berikutnya
     public function recordRateLimitAttempt(string $sessionKey): void
     {
         if (!isset($_SESSION[$sessionKey]) || !is_array($_SESSION[$sessionKey])) {
@@ -50,9 +47,7 @@ class OtpRepository
         $_SESSION[$sessionKey][] = time();
     }
 
-    /**
-     * Nonaktifkan OTP yang masih aktif untuk email tertentu (pakai UTC NOW()).
-     */
+    // Matikan semua OTP lama yang masih aktif untuk email ini (pakai jam UTC dari MySQL)
     public function invalidateActiveByEmail(string $email): void
     {
         $stmt = $this->pdo->prepare(
@@ -63,14 +58,11 @@ class OtpRepository
         $stmt->execute(['email' => $email]);
     }
 
-    /**
-     * Nonaktifkan OTP lama yang masih aktif lalu simpan hash OTP baru secara atomik.
-     *
-     * @return array{id: int, expires_timestamp: int}
-     */
+    // Matikan OTP lama lalu simpan OTP baru dalam satu transaksi biar nggak ada dua OTP aktif barengan
     public function createOtp(string $email, string $otpHash, int $expiryMinutes = 5): array
     {
         try {
+            // Mulai transaksi database biar kalau ada yang gagal di tengah jalan, semua perubahan dibatalkan
             $this->pdo->beginTransaction();
 
             $this->invalidateActiveByEmail($email);
@@ -107,11 +99,7 @@ class OtpRepository
         }
     }
 
-    /**
-     * Cari OTP yang masih aktif untuk email tertentu beserta status kedaluwarsanya (UTC).
-     *
-     * @return array<string, mixed>|null
-     */
+    // Cari OTP yang masih aktif untuk email ini sekaligus cek apakah sudah kedaluwarsa (jam UTC)
     public function findActiveByEmail(string $email): ?array
     {
         $stmt = $this->pdo->prepare(
@@ -126,11 +114,7 @@ class OtpRepository
         return $row !== false ? $row : null;
     }
 
-    /**
-     * Cari OTP yang masih aktif dan belum kedaluwarsa untuk email tertentu (UTC).
-     *
-     * @return array<string, mixed>|null
-     */
+    // Cari OTP yang masih aktif dan belum kedaluwarsa untuk email ini
     public function findValidActiveByEmail(string $email): ?array
     {
         $stmt = $this->pdo->prepare(
@@ -144,9 +128,7 @@ class OtpRepository
         return $row !== false ? $row : null;
     }
 
-    /**
-     * Tandai record OTP sudah dipakai (UTC NOW()).
-     */
+    // Tandai kode OTP sudah dipakai biar nggak bisa dipakai ulang
     public function markAsUsed(int $id): bool
     {
         $stmt = $this->pdo->prepare(

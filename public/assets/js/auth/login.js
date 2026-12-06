@@ -1,4 +1,4 @@
-// Membuat UX input OTP 6 digit (hanya angka, auto-advance, backspace, paste, menggabungkan saat submit)
+// Atur kotak input OTP 6 digit: cuma boleh angka, auto pindah kotak, hapus mundur, tempel (paste), dan gabung saat kirim
 const otpBoxes = Array.from(document.querySelectorAll(".otp-box"));
 const otpCombinedInput = document.getElementById("otp-combined-input");
 const verifyOtpForm = document.getElementById("form-verify-otp");
@@ -62,7 +62,7 @@ if (verifyOtpForm) {
   });
 }
 
-// Membuat countdown timer untuk OTP dan mengatur tombol "Kirim ulang kode" agar dinonaktifkan saat countdown aktif
+// Hitung mundur masa berlaku OTP dan matikan tombol "Kirim ulang kode" selama waktunya masih jalan
 const countdownEl = document.getElementById("otp-countdown");
 const resendBtn = document.getElementById("btn-resend-otp");
 const expiresAttr =

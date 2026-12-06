@@ -2,10 +2,12 @@
 
 declare(strict_types=1);
 
+// Pintu masuk dasbor utama: arahkan user ke halaman dasbor sesuai role dan tipe akunnya.
+
 require_once __DIR__ . '/../../includes/bootstrap.php';
 require_once __DIR__ . '/../../includes/guards/auth_guard.php';
 
-// Arahkan user ke halaman dasbor yang sesuai dengan role dan tipe akun di sesi (atau cek ke DB jika belum lengkap)
+// Ambil role dan tipe akun dari session (kalau belum lengkap, cek ulang ke database)
 $userRepo = new UserRepository($pdo);
 $roleName = isset($_SESSION['role_name']) && is_string($_SESSION['role_name'])
     ? $_SESSION['role_name']

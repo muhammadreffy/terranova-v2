@@ -2,14 +2,10 @@
 
 declare(strict_types=1);
 
-/**
- * Helper manajemen sesi: regenerasi session ID, flash message, dan modal status autentikasi.
- */
+// Helper buat ngatur session: ganti ID session, simpan pesan flash, dan modal status login/register.
 
 if (!function_exists('regenerate_session')) {
-    /**
-     * Ganti ID sesi dan putar ulang token CSRF (dipakai saat login/logout).
-     */
+    // Ganti ID session baru dan reset token CSRF (dipakai pas login/logout biar aman)
     function regenerate_session(): void
     {
         if (session_status() === PHP_SESSION_ACTIVE && !headers_sent()) {
@@ -21,9 +17,7 @@ if (!function_exists('regenerate_session')) {
 }
 
 if (!function_exists('setAuthModal')) {
-    /**
-     * Simpan data modal status autentikasi sekali tampil ke session flash.
-     */
+    // Simpan pesan modal status login/daftar ke flash session biar muncul sekali setelah redirect
     function setAuthModal(string $type, string $title, string $message, string $buttonText = 'Mengerti'): void
     {
         $_SESSION['_flash']['auth_modal'] = [
@@ -36,11 +30,7 @@ if (!function_exists('setAuthModal')) {
 }
 
 if (!function_exists('getAuthModal')) {
-    /**
-     * Ambil lalu hapus data modal status autentikasi dari session flash.
-     *
-     * @return array<string, string>|null
-     */
+    // Ambil data modal status dari flash session lalu langsung hapus biar nggak muncul lagi
     function getAuthModal(): ?array
     {
         $modal = $_SESSION['_flash']['auth_modal'] ?? null;
@@ -51,11 +41,7 @@ if (!function_exists('getAuthModal')) {
 }
 
 if (!function_exists('setFlashError')) {
-    /**
-     * Simpan pesan error (dan input lama kalau ada) ke session flash.
-     *
-     * @param array<string, mixed> $old
-     */
+    // Simpan pesan error (plus isian form lama kalau ada) ke flash session
     function setFlashError(string $message, array $old = []): void
     {
         $_SESSION['_flash']['error'] = $message;
@@ -66,9 +52,7 @@ if (!function_exists('setFlashError')) {
 }
 
 if (!function_exists('setFlashSuccess')) {
-    /**
-     * Simpan pesan sukses ke session flash.
-     */
+    // Simpan pesan sukses ke flash session
     function setFlashSuccess(string $message): void
     {
         $_SESSION['_flash']['success'] = $message;
@@ -76,11 +60,7 @@ if (!function_exists('setFlashSuccess')) {
 }
 
 if (!function_exists('consumeFlash')) {
-    /**
-     * Ambil semua flash message (error, success, old, auth_modal) lalu bersihkan dari sesi.
-     *
-     * @return array<string, mixed>
-     */
+    // Ambil semua pesan flash (error, success, old, auth_modal) lalu bersihkan dari session
     function consumeFlash(): array
     {
         $flash = $_SESSION['_flash'] ?? [];

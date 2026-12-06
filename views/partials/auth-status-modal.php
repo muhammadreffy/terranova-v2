@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-// Jangan render apa pun kalau tidak ada payload modal dari session flash
+// Jangan tampilkan modal apa-apa kalau nggak ada pesan modal di flash session
 if (empty($authModal) || !is_array($authModal)) {
     return;
 }
@@ -65,7 +65,7 @@ $isLogout   = $modalType === 'logout';
 </div>
 
 <script>
-  // Tutup modal lewat tombol X, tombol utama, klik area luar, atau tombol Escape
+  // Tutup modal kalau user klik tombol X, tombol utama, area gelap di luar, atau pencet Escape
   (() => {
     const overlay = document.getElementById("auth-status-modal");
     const card = document.getElementById("auth-status-modal-card");

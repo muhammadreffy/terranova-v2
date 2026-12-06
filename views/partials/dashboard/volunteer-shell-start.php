@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+// Kerangka pembuka dasbor Volunteer (sidebar kiri, info level, dan topbar).
+
 require __DIR__ . '/../../layouts/header.php';
 
 $shellActiveMenu = is_string($activeMenu ?? null) ? $activeMenu : 'dashboard';

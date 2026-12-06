@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+// Repository buat urusan data user: cari user, cek role/level, verifikasi email, dan daftar akun baru.
+
 class UserRepository
 {
     private PDO $pdo;
@@ -11,11 +13,7 @@ class UserRepository
         $this->pdo = $pdo;
     }
 
-    /**
-     * Cari data user berdasarkan email.
-     *
-     * @return array<string, mixed>|null
-     */
+    // Cari data user berdasarkan alamat email
     public function findByEmail(string $email): ?array
     {
         $stmt = $this->pdo->prepare('SELECT * FROM `users` WHERE `email` = :email LIMIT 1');
@@ -25,11 +23,7 @@ class UserRepository
         return $row !== false ? $row : null;
     }
 
-    /**
-     * Cari data user beserta nama rolenya (JOIN ke tabel roles) berdasarkan email.
-     *
-     * @return array<string, mixed>|null
-     */
+    // Cari data user sekalian ambil nama role-nya dari tabel roles
     public function findByEmailWithRole(string $email): ?array
     {
         $stmt = $this->pdo->prepare(
@@ -45,9 +39,7 @@ class UserRepository
         return $row !== false ? $row : null;
     }
 
-    /**
-     * Ambil ID role berdasarkan nama rolenya.
-     */
+    // Ambil ID role dari nama rolenya (misalnya 'User' atau 'Partner')
     public function getRoleIdByName(string $roleName): int
     {
         $stmt = $this->pdo->prepare('SELECT `id` FROM `roles` WHERE `name` = :name LIMIT 1');
@@ -61,9 +53,7 @@ class UserRepository
         return (int) $row['id'];
     }
 
-    /**
-     * Ambil ID Level 1 awal (min_total_points = 0 dan masih aktif) untuk user baru.
-     */
+    // Ambil ID Level 1 awal buat user yang baru daftar
     public function getInitialLevelId(): int
     {
         $stmt = $this->pdo->prepare(
@@ -79,9 +69,7 @@ class UserRepository
         return (int) $row['id'];
     }
 
-    /**
-     * Ambil nama role milik user berdasarkan user ID.
-     */
+    // Ambil nama role user berdasarkan ID-nya
     public function getRoleNameByUserId(int $userId): ?string
     {
         $info = $this->getAccessInfoByUserId($userId);
@@ -89,11 +77,7 @@ class UserRepository
         return $info !== null ? $info['role_name'] : null;
     }
 
-    /**
-     * Ambil nama role dan tipe akun milik user berdasarkan user ID.
-     *
-     * @return array{role_name: string, account_type: string}|null
-     */
+    // Ambil nama role dan tipe akun user buat keperluan cek hak akses halaman
     public function getAccessInfoByUserId(int $userId): ?array
     {
         $stmt = $this->pdo->prepare(
@@ -119,9 +103,7 @@ class UserRepository
         ];
     }
 
-    /**
-     * Catat waktu verifikasi email user kalau sebelumnya belum terverifikasi.
-     */
+    // Simpan waktu verifikasi email user kalau sebelumnya belum terverifikasi
     public function markEmailVerified(int $userId, string $verifiedAtUtc): bool
     {
         $stmt = $this->pdo->prepare(
@@ -135,17 +117,13 @@ class UserRepository
         return $stmt->rowCount() > 0;
     }
 
-    /**
-     * Daftarkan user baru secara atomik dalam satu transaksi PDO:
-     * insert ke users, user_profiles, user_level_histories, dan tandai OTP sudah dipakai.
-     *
-     * @return array{user_id: int, role_id: int, role_name: string, account_type: string}
-     */
+    // Daftarkan user baru sekaligus bikin profil awal, catatan level 1, dan tandai OTP sudah terpakai
     public function registerUser(string $email, string $accountType, int $otpId): array
     {
         $nowUtc = gmdate('Y-m-d H:i:s');
 
         try {
+            // Mulai transaksi database biar kalau ada yang gagal di tengah jalan, semua data pendaftaran dibatalkan
             $this->pdo->beginTransaction();
 
             $roleId   = $this->getRoleIdByName('User');

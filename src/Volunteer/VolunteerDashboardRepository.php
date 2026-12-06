@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+// Repository buat ngambil data dasbor Volunteer: profil, progres level, misi aktif, badge, voucher, dan mutasi poin.
+
 class VolunteerDashboardRepository
 {
     private PDO $pdo;
@@ -11,11 +13,7 @@ class VolunteerDashboardRepository
         $this->pdo = $pdo;
     }
 
-    /**
-     * Ambil ringkasan profil volunteer, saldo poin, total poin Earn, dan data level aktif.
-     *
-     * @return array<string, mixed>
-     */
+    // Ambil ringkasan data volunteer: profil, saldo poin, total poin masuk, dan progres level saat ini
     public function getVolunteerOverview(int $userId): array
     {
         $stmtUser = $this->pdo->prepare(
@@ -43,7 +41,7 @@ class VolunteerDashboardRepository
             throw new RuntimeException('Data akun volunteer tidak ditemukan.');
         }
 
-        // Hitung total poin Earn seumur hidup untuk progres level
+        // Hitung total poin yang pernah didapat (Earn) buat menentukan progres level
         $stmtEarned = $this->pdo->prepare(
             "SELECT COALESCE(SUM(`amount`), 0) AS `total_earned`
              FROM `points_transactions`
@@ -52,7 +50,7 @@ class VolunteerDashboardRepository
         $stmtEarned->execute(['user_id' => $userId]);
         $totalEarned = (int) (($stmtEarned->fetch()['total_earned'] ?? 0));
 
-        // Ambil seluruh level aktif berurutan untuk jalur progres
+        // Ambil semua level aktif secara urut dari poin terkecil ke terbesar
         $stmtLevels = $this->pdo->prepare(
             'SELECT `id`, `name`, `description`, `min_total_points`
              FROM `levels`
@@ -78,7 +76,7 @@ class VolunteerDashboardRepository
         ];
         $nextLevel = $levels[$currentLevelIndex + 1] ?? null;
 
-        // Hitung persentase progress menuju level berikutnya (aman dari pembagian nol)
+        // Hitung persentase progres ke level berikutnya (jaga biar nggak error pembagian nol)
         if ($nextLevel !== null) {
             $currentMin   = (int) $currentLevel['min_total_points'];
             $nextMin      = (int) $nextLevel['min_total_points'];
@@ -92,7 +90,7 @@ class VolunteerDashboardRepository
             $pointsNeeded = 0;
         }
 
-        // Hitung statistik cepat: misi selesai, badge terbuka, bukti ditolak, voucher aktif
+        // Hitung statistik singkat: misi selesai, badge terbuka, bukti ditolak, dan voucher yang masih aktif
         $stmtStats = $this->pdo->prepare(
             "SELECT
                 (SELECT COUNT(*) FROM `event_registrations` WHERE `user_id` = :u1 AND `status` = 'Completed') AS `completed_missions`,
@@ -155,11 +153,7 @@ class VolunteerDashboardRepository
         ];
     }
 
-    /**
-     * Ambil daftar misi/event yang diikuti volunteer beserta status bukti kehadiran terbaru.
-     *
-     * @return array<int, array<string, mixed>>
-     */
+    // Ambil daftar kegiatan yang diikuti volunteer beserta status bukti kehadirannya yang terbaru
     public function getActiveMissions(int $userId, int $limit = 5): array
     {
         $stmt = $this->pdo->prepare(
@@ -207,11 +201,7 @@ class VolunteerDashboardRepository
         return $stmt->fetchAll();
     }
 
-    /**
-     * Ambil badge yang sudah diraih volunteer dan target badge aktif yang masih terkunci.
-     *
-     * @return array{unlocked: array<int, array<string, mixed>>, locked_targets: array<int, array<string, mixed>>}
-     */
+    // Ambil daftar badge yang sudah didapat dan target badge berikutnya yang masih terkunci
     public function getBadgeShowcase(int $userId, int $completedMissions, int $totalEarnedPoints): array
     {
         $stmtUnlocked = $this->pdo->prepare(
@@ -272,11 +262,7 @@ class VolunteerDashboardRepository
         ];
     }
 
-    /**
-     * Ambil daftar kode voucher reward berstatus Available milik volunteer.
-     *
-     * @return array<int, array<string, mixed>>
-     */
+    // Ambil daftar voucher reward milik volunteer yang masih bisa dipakai (Available)
     public function getAvailableVouchers(int $userId, int $limit = 4): array
     {
         $stmt = $this->pdo->prepare(
@@ -302,11 +288,7 @@ class VolunteerDashboardRepository
         return $stmt->fetchAll();
     }
 
-    /**
-     * Ambil log mutasi poin terbaru milik volunteer dari points_transactions.
-     *
-     * @return array<int, array<string, mixed>>
-     */
+    // Ambil riwayat keluar-masuk poin terbaru milik volunteer
     public function getRecentPointsTransactions(int $userId, int $limit = 5): array
     {
         $stmt = $this->pdo->prepare(

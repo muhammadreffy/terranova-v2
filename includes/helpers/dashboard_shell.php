@@ -2,19 +2,10 @@
 
 declare(strict_types=1);
 
-/**
- * Helper untuk memuat data profil dan badge sidebar/topbar dasbor per role
- * agar seluruh sub-halaman menggunakan kerangka shell yang konsisten.
- */
+// Helper buat ngambil data profil dan angka badge sidebar/topbar dasbor tiap role biar tampilannya seragam.
 
 if (!function_exists('dashboard_admin_shell_data')) {
-    /**
-     * @return array{
-     *     adminProfile: array<string, string>,
-     *     kpiSummary: array<string, int>,
-     *     partnerCounts: array<string, int>
-     * }
-     */
+    // Ambil data profil, ringkasan KPI, dan jumlah pengajuan partner buat tampilan dasbor Admin
     function dashboard_admin_shell_data(PDO $pdo, int $adminUserId): array
     {
         $adminRepo   = new AdminDashboardRepository($pdo);
@@ -29,13 +20,7 @@ if (!function_exists('dashboard_admin_shell_data')) {
 }
 
 if (!function_exists('dashboard_partner_shell_data')) {
-    /**
-     * @return array{
-     *     applicationStatus: string,
-     *     partnerApplication: array<string, mixed>,
-     *     partnerStats: array<string, int>
-     * }
-     */
+    // Ambil status pendaftaran dan statistik kegiatan buat tampilan dasbor Partner
     function dashboard_partner_shell_data(PDO $pdo, int $partnerUserId): array
     {
         $partnerRepo = new PartnerRepository($pdo);
@@ -63,9 +48,7 @@ if (!function_exists('dashboard_partner_shell_data')) {
 }
 
 if (!function_exists('dashboard_volunteer_shell_data')) {
-    /**
-     * @return array{volunteerOverview: array<string, mixed>}
-     */
+    // Ambil ringkasan data volunteer buat tampilan dasbor Volunteer
     function dashboard_volunteer_shell_data(PDO $pdo, int $volunteerUserId): array
     {
         $volunteerRepo = new VolunteerDashboardRepository($pdo);

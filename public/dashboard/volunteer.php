@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+// Halaman dasbor utama Volunteer: tampilkan profil, progres level, saldo poin, dan misi yang lagi diikuti.
+
 require_once __DIR__ . '/../../includes/bootstrap.php';
 
 $requiredRole = 'User';
@@ -10,9 +12,7 @@ require_once __DIR__ . '/../../includes/guards/auth_guard.php';
 $volunteerRepo = new VolunteerDashboardRepository($pdo);
 $userId        = (int) $_SESSION['user_id'];
 
-/**
- * Format timestamp UTC dari database ke waktu lokal Indonesia (WIB/WITA/WIT).
- */
+// Ubah jam UTC dari database jadi jadwal lokal Indonesia (WIB/WITA/WIT)
 $formatLocalDateTime = static function (?string $utcTimestamp, string $timezone = 'Asia/Jakarta'): string {
     if ($utcTimestamp === null || trim($utcTimestamp) === '') {
         return '-';

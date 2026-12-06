@@ -2,7 +2,9 @@
 
 declare(strict_types=1);
 
-// Aktifkan output buffering agar HTML setengah jadi bisa dibersihkan saat terjadi error
+// File inisialisasi awal aplikasi: muat semua helper, tangkap error global, dan siapkan koneksi database + repository.
+
+// Aktifkan output buffering biar HTML yang baru setengah jalan bisa dibersihkan kalau tiba-tiba error
 if (ob_get_level() === 0) {
     ob_start();
 }
@@ -20,9 +22,7 @@ require_once __DIR__ . '/helpers/http.php';
 require_once __DIR__ . '/helpers/event.php';
 require_once __DIR__ . '/helpers/dashboard_shell.php';
 
-/**
- * Catat detail error ke storage/logs/app.log dan tampilkan halaman 500 sesuai mode APP_DEBUG.
- */
+// Catat detail error ke storage/logs/app.log dan tampilkan halaman 500 (atau detail error kalau APP_DEBUG nyala)
 $handleAppError = static function (
     string $type,
     string $message,
@@ -77,7 +77,7 @@ $handleAppError = static function (
     require dirname(__DIR__) . '/views/errors/500.php';
 };
 
-// Tangkap seluruh uncaught Exception/Throwable (termasuk PDOException)
+// Tangkap semua error/exception yang lupa di-try-catch biar nggak muncul layar putih atau bocor ke user
 set_exception_handler(static function (Throwable $exception) use ($handleAppError): void {
     $handleAppError(
         $exception::class,
@@ -89,7 +89,7 @@ set_exception_handler(static function (Throwable $exception) use ($handleAppErro
     exit(1);
 });
 
-// Tangkap fatal error PHP yang tidak melewati exception handler
+// Tangkap fatal error PHP yang nggak sempat ketangkap exception handler
 register_shutdown_function(static function () use ($handleAppError): void {
     $lastError = error_get_last();
     if ($lastError === null) {

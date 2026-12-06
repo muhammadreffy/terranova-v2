@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+// Halaman error 404 kalau URL yang dibuka nggak ditemukan.
+
 require_once __DIR__ . '/../includes/bootstrap.php';
 
 http_response_code(404);

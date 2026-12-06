@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+// Halaman Admin untuk meninjau event dari Partner (setujui/tolak), membatalkan, atau mengarsipkan event.
+
 require_once __DIR__ . '/../../includes/bootstrap.php';
 
 $requiredRole = 'Admin';
@@ -10,11 +12,13 @@ require_once __DIR__ . '/../../includes/guards/auth_guard.php';
 $eventRepo   = new EventRepository($pdo);
 $adminUserId = (int) $_SESSION['user_id'];
 
+// Proses tombol aksi event (approve, reject, cancel, archive) pakai pola PRG
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
     $returnFilter = trim((string) ($_POST['return_filter'] ?? 'all'));
     $redirectUrl  = '/dashboard/admin-events.php'
         . (in_array($returnFilter, EventRepository::VALID_STATUSES, true) ? '?status=' . urlencode($returnFilter) : '');
 
+    // Cek token CSRF dulu biar form-nya aman dan bukan kiriman palsu
     if (!verify_csrf_token($_POST['_csrf_token'] ?? null)) {
         setFlashError('Token keamanan tidak valid. Silakan muat ulang halaman dan coba lagi.');
         redirect($redirectUrl);
@@ -69,6 +73,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
     redirect($redirectUrl);
 }
 
+// Ambil pesan flash dan daftar event untuk ditampilkan sesuai filter status
 $flash           = consumeFlash();
 $flashError      = isset($flash['error']) && is_string($flash['error']) ? $flash['error'] : null;
 $flashSuccess    = isset($flash['success']) && is_string($flash['success']) ? $flash['success'] : null;

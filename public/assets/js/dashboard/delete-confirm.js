@@ -1,4 +1,4 @@
-// Handler reusable Delete Confirmation Modal (Zero AJAX, standard POST + PRG)
+// Pengatur modal konfirmasi hapus: tahan submit form dulu sampai user klik "Ya, Hapus"
 (() => {
   const modal = document.getElementById("delete-confirm-modal");
   const titleEl = document.getElementById("delete-confirm-title");

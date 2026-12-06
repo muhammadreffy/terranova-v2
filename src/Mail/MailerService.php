@@ -2,30 +2,24 @@
 
 declare(strict_types=1);
 
+// Layanan buat kirim email dari aplikasi (sementara dipakai buat kirim kode OTP lewat SMTP PHPMailer).
+
 use PHPMailer\PHPMailer\Exception as PHPMailerException;
 use PHPMailer\PHPMailer\PHPMailer;
 
 class MailerService
 {
-    /** @var array<string, mixed> */
     private array $mailConfig;
 
     private string $appName;
 
-    /**
-     * @param array<string, mixed> $mailConfig
-     */
     public function __construct(array $mailConfig, string $appName = 'Terranova')
     {
         $this->mailConfig = $mailConfig;
         $this->appName    = $appName;
     }
 
-    /**
-     * Kirim email kode verifikasi OTP 6-digit lewat SMTP (PHPMailer).
-     *
-     * @throws RuntimeException Jika konfigurasi SMTP belum lengkap atau pengiriman gagal.
-     */
+    // Kirim email berisi kode OTP 6 digit lewat SMTP pakai PHPMailer
     public function sendOtp(string $toEmail, string $otpCode, int $expiryMinutes = 5): void
     {
         $host        = (string) ($this->mailConfig['host'] ?? '');

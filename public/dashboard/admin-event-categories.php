@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+// Halaman Admin untuk mengelola kategori kegiatan (tambah, ubah, aktif/nonaktif, dan hapus).
+
 require_once __DIR__ . '/../../includes/bootstrap.php';
 
 $requiredRole = 'Admin';
@@ -11,7 +13,9 @@ $categoryRepo = new EventCategoryRepository($pdo);
 $adminRepo    = new AdminDashboardRepository($pdo);
 $adminUserId  = (int) $_SESSION['user_id'];
 
+// Proses form tambah, edit, aktif/nonaktif, atau hapus kategori pakai pola PRG
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
+    // Cek token CSRF dulu biar form-nya aman dan bukan kiriman palsu
     if (!verify_csrf_token($_POST['_csrf_token'] ?? null)) {
         setFlashError('Token keamanan tidak valid. Silakan muat ulang halaman dan coba lagi.');
         redirect('/dashboard/admin-event-categories.php');
@@ -94,6 +98,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
     redirect('/dashboard/admin-event-categories.php');
 }
 
+// Ambil pesan flash dan data kategori yang mau diedit (kalau ada parameter ?edit)
 $flash        = consumeFlash();
 $flashError   = isset($flash['error']) && is_string($flash['error']) ? $flash['error'] : null;
 $flashSuccess = isset($flash['success']) && is_string($flash['success']) ? $flash['success'] : null;

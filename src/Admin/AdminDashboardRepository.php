@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+// Repository buat ngambil data statistik, antrean persetujuan, dan ringkasan gamifikasi di dasbor Admin.
+
 class AdminDashboardRepository
 {
     private PDO $pdo;
@@ -11,11 +13,7 @@ class AdminDashboardRepository
         $this->pdo = $pdo;
     }
 
-    /**
-     * Ambil identitas admin yang sedang login (nama, email, role, dan inisial).
-     *
-     * @return array{display_name: string, email: string, role_name: string, initials: string}
-     */
+    // Ambil profil admin yang lagi login (nama tampilan, email, role, dan inisial)
     public function getAdminProfile(int $adminUserId): array
     {
         $stmt = $this->pdo->prepare(
@@ -42,21 +40,7 @@ class AdminDashboardRepository
         ];
     }
 
-    /**
-     * Ambil ringkasan metrik KPI utama ekosistem untuk kartu statistik Admin.
-     *
-     * @return array{
-     *     total_users: int,
-     *     volunteer_count: int,
-     *     partner_count: int,
-     *     total_points_balance: int,
-     *     pending_events: int,
-     *     published_events: int,
-     *     total_events: int,
-     *     pending_rewards: int,
-     *     active_rewards: int
-     * }
-     */
+    // Ambil angka statistik utama (jumlah user, event, dan reward) buat kartu ringkasan Admin
     public function getKpiSummary(): array
     {
         $stmtUsers = $this->pdo->prepare(
@@ -103,11 +87,7 @@ class AdminDashboardRepository
         ];
     }
 
-    /**
-     * Ambil daftar event berstatus Pending terbaru untuk antrean peninjauan Admin.
-     *
-     * @return array<int, array<string, mixed>>
-     */
+    // Ambil daftar event yang masih Pending untuk ditinjau Admin
     public function getPendingEvents(int $limit = 5): array
     {
         $stmt = $this->pdo->prepare(
@@ -136,11 +116,7 @@ class AdminDashboardRepository
         return $stmt->fetchAll();
     }
 
-    /**
-     * Ambil daftar reward berstatus Pending terbaru untuk antrean peninjauan Admin.
-     *
-     * @return array<int, array<string, mixed>>
-     */
+    // Ambil daftar reward yang masih Pending untuk ditinjau Admin
     public function getPendingRewards(int $limit = 5): array
     {
         $stmt = $this->pdo->prepare(
@@ -168,11 +144,7 @@ class AdminDashboardRepository
         return $stmt->fetchAll();
     }
 
-    /**
-     * Ambil transaksi poin terbaru di ekosistem dari tabel points_transactions.
-     *
-     * @return array<int, array<string, mixed>>
-     */
+    // Ambil catatan transaksi poin terbaru dari seluruh user
     public function getRecentPointsTransactions(int $limit = 5): array
     {
         $stmt = $this->pdo->prepare(
@@ -197,19 +169,7 @@ class AdminDashboardRepository
         return $stmt->fetchAll();
     }
 
-    /**
-     * Ambil ringkasan konfigurasi gamifikasi (level, badge, kategori kegiatan, kategori reward).
-     *
-     * @return array{
-     *     active_levels_count: int,
-     *     base_level_label: string,
-     *     active_badges_count: int,
-     *     active_event_categories_count: int,
-     *     event_categories_preview: string,
-     *     active_reward_categories_count: int,
-     *     reward_categories_preview: string
-     * }
-     */
+    // Ambil ringkasan pengaturan gamifikasi (level, badge, kategori event, dan kategori reward)
     public function getGamificationSummary(): array
     {
         $stmtLevels = $this->pdo->prepare(
@@ -262,9 +222,7 @@ class AdminDashboardRepository
         ];
     }
 
-    /**
-     * Bentuk inisial 1-2 huruf dari nama atau email admin.
-     */
+    // Bikin inisial 1-2 huruf dari nama atau email admin buat avatar
     private function buildInitials(string $label): string
     {
         $clean = trim($label);

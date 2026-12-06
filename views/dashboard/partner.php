@@ -126,7 +126,7 @@ require __DIR__ . '/../partials/dashboard/partner-shell-start.php';
     <section
       aria-label="Ringkasan Metrik Partner"
       class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-5">
-      <!-- Card 1: Kegiatan Saya -->
+      <!-- Bagian Kartu Ringkasan Mitra -->
       <div
         class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-2xs flex flex-col justify-between">
         <div class="flex items-center justify-between gap-2">
@@ -159,7 +159,6 @@ require __DIR__ . '/../partials/dashboard/partner-shell-start.php';
         </div>
       </div>
 
-      <!-- Card 2: Bukti Menunggu Verifikasi -->
       <div
         class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-2xs flex flex-col justify-between">
         <div class="flex items-center justify-between gap-2">
@@ -192,7 +191,6 @@ require __DIR__ . '/../partials/dashboard/partner-shell-start.php';
         </div>
       </div>
 
-      <!-- Card 3: Reward Aktif -->
       <div
         class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-2xs flex flex-col justify-between">
         <div class="flex items-center justify-between gap-2">
@@ -225,7 +223,6 @@ require __DIR__ . '/../partials/dashboard/partner-shell-start.php';
         </div>
       </div>
 
-      <!-- Card 4: Kode Reward Terverifikasi -->
       <div
         class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-2xs flex flex-col justify-between">
         <div class="flex items-center justify-between gap-2">
@@ -379,9 +376,9 @@ require __DIR__ . '/../partials/dashboard/partner-shell-start.php';
       </div>
     </section>
     <?php else: ?>
-    <!-- Mode Onboarding Mitra: State not_submitted, pending, atau rejected -->
+    <!-- Bagian Pendaftaran Mitra (kalau belum daftar, masih pending, atau ditolak) -->
     <?php if ($isPending): ?>
-      <!-- State 2: Pelacak Status Verifikasi (Menunggu Review Admin) -->
+      <!-- Tampilan Status Menunggu Review Admin -->
       <section aria-label="Pelacak Status Verifikasi Mitra" class="space-y-6">
         <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-2xs">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-200">
@@ -404,9 +401,8 @@ require __DIR__ . '/../partials/dashboard/partner-shell-start.php';
             </div>
           </div>
 
-          <!-- Indikator progres visual 4 tahap -->
+          <!-- Indikator progres 4 tahap pendaftaran mitra -->
           <div class="mt-7 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" aria-label="Tahapan Verifikasi Mitra">
-            <!-- Tahap 1: Selesai -->
             <div class="p-4 rounded-2xl bg-bento border border-forest/20">
               <div class="flex items-center justify-between">
                 <span class="w-8 h-8 rounded-full bg-forest text-lime-accent flex items-center justify-center shadow-2xs">
@@ -420,7 +416,6 @@ require __DIR__ . '/../partials/dashboard/partner-shell-start.php';
               <p class="mt-1 text-xs text-muted">Akun Partner aktif dan email sudah terverifikasi OTP.</p>
             </div>
 
-            <!-- Tahap 2: Selesai -->
             <div class="p-4 rounded-2xl bg-bento border border-forest/20">
               <div class="flex items-center justify-between">
                 <span class="w-8 h-8 rounded-full bg-forest text-lime-accent flex items-center justify-center shadow-2xs">
@@ -434,7 +429,6 @@ require __DIR__ . '/../partials/dashboard/partner-shell-start.php';
               <p class="mt-1 text-xs text-muted">Profil bisnis dan ide program hijau berhasil dikirim.</p>
             </div>
 
-            <!-- Tahap 3: Aktif / Menunggu -->
             <div class="p-4 rounded-2xl bg-amber-50/70 border-2 border-amber-300 shadow-2xs">
               <div class="flex items-center justify-between">
                 <span class="w-8 h-8 rounded-full bg-amber-500 text-white flex items-center justify-center shadow-2xs">
@@ -448,7 +442,6 @@ require __DIR__ . '/../partials/dashboard/partner-shell-start.php';
               <p class="mt-1 text-xs text-muted">Tim TerraNova sedang memeriksa kelayakan profil &amp; ide.</p>
             </div>
 
-            <!-- Tahap 4: Menunggu -->
             <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 opacity-75">
               <div class="flex items-center justify-between">
                 <span class="w-8 h-8 rounded-full bg-white border border-black/15 text-muted flex items-center justify-center text-xs font-extrabold">
@@ -512,7 +505,7 @@ require __DIR__ . '/../partials/dashboard/partner-shell-start.php';
       </section>
 
     <?php else: ?>
-      <!-- State 1 (not_submitted) & State 3 (rejected) -->
+      <!-- Tampilan Form Pengajuan Mitra (belum daftar atau daftar ulang setelah ditolak) -->
       <?php if ($isRejected): ?>
         <!-- Banner peringatan alasan penolakan dari Admin -->
         <section aria-label="Catatan Penolakan Admin">
@@ -591,9 +584,9 @@ require __DIR__ . '/../partials/dashboard/partner-shell-start.php';
         </section>
       <?php endif; ?>
 
-      <!-- Kartu Formulir Pengajuan Ide & Profil Mitra (dipakai ulang untuk State 1 & State 3) -->
+      <!-- Bagian Formulir Pengajuan Ide & Profil Mitra -->
       <?php
-      // Nilai awal form: pakai old input jika baru gagal validasi, atau data sebelumnya jika rejected
+      // Isi awal form: pakai input lama kalau habis gagal validasi, atau data lama kalau statusnya ditolak
       $formValues = !empty($oldValues) ? $oldValues : ($isRejected ? $appData : []);
       ?>
       <section aria-label="Formulir Pengajuan Mitra" class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-2xs">

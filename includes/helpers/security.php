@@ -2,14 +2,10 @@
 
 declare(strict_types=1);
 
-/**
- * Helper keamanan: sanitasi output HTML (anti-XSS), token CSRF, dan whitelist role.
- */
+// Helper keamanan: cegah XSS pas cetak HTML, bikin & cek token CSRF, dan cek role yang diizinkan.
 
 if (!function_exists('e')) {
-    /**
-     * Amankan teks sebelum dicetak ke HTML untuk mencegah XSS.
-     */
+    // Amankan teks sebelum dicetak ke HTML biar nggak kena serangan XSS
     function e(mixed $value): string
     {
         if ($value === null) {
@@ -21,9 +17,7 @@ if (!function_exists('e')) {
 }
 
 if (!function_exists('csrf_token')) {
-    /**
-     * Ambil token CSRF dari sesi aktif, atau buat baru kalau belum ada.
-     */
+    // Ambil token CSRF dari session, atau bikin baru kalau belum ada
     function csrf_token(): string
     {
         if (empty($_SESSION['_csrf_token']) || !is_string($_SESSION['_csrf_token'])) {
@@ -35,9 +29,7 @@ if (!function_exists('csrf_token')) {
 }
 
 if (!function_exists('csrf_field')) {
-    /**
-     * Buat input hidden HTML berisi token CSRF untuk disisipkan di dalam <form>.
-     */
+    // Bikin input hidden isi token CSRF buat ditaruh di dalam tag <form>
     function csrf_field(): string
     {
         return '<input type="hidden" name="_csrf_token" value="' . e(csrf_token()) . '">';
@@ -45,9 +37,7 @@ if (!function_exists('csrf_field')) {
 }
 
 if (!function_exists('verify_csrf_token')) {
-    /**
-     * Cocokkan token CSRF dari form dengan token di sesi secara aman (timing-safe).
-     */
+    // Cek token CSRF dari form apakah cocok sama yang ada di session
     function verify_csrf_token(?string $token): bool
     {
         if ($token === null || $token === '' || empty($_SESSION['_csrf_token'])) {
@@ -59,9 +49,7 @@ if (!function_exists('verify_csrf_token')) {
 }
 
 if (!function_exists('isValidRole')) {
-    /**
-     * Cek whitelist peran registrasi (volunteer/partner) atau nama role sistem.
-     */
+    // Pastikan role yang dikirim termasuk daftar role yang sah (volunteer/partner atau User/Partner/Admin)
     function isValidRole(string $role, bool $systemRole = false): bool
     {
         if ($systemRole) {

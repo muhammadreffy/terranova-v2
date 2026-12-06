@@ -2,14 +2,10 @@
 
 declare(strict_types=1);
 
-/**
- * Helper URL & navigasi: redirect halaman, URL dasar, aset publik, dan rute dasbor per role.
- */
+// Helper URL & navigasi: pindah halaman (redirect), bikin URL dasar, link aset, dan rute dasbor tiap role.
 
 if (!function_exists('redirect')) {
-    /**
-     * Arahkan browser ke path atau URL tertentu lalu hentikan eksekusi skrip.
-     */
+    // Arahkan browser ke halaman tujuan lalu hentikan skrip
     function redirect(string $path, int $status = 302): never
     {
         $target = preg_match('#^https?://#i', $path)
@@ -25,9 +21,7 @@ if (!function_exists('redirect')) {
 }
 
 if (!function_exists('getDashboardPathByRole')) {
-    /**
-     * Tentukan URL halaman dasbor berdasarkan role dan tipe akun user.
-     */
+    // Tentukan halaman dasbor yang pas berdasarkan role dan tipe akun user
     function getDashboardPathByRole(?string $roleName, ?string $accountType = null): string
     {
         if ($roleName === 'Admin') {
@@ -44,9 +38,7 @@ if (!function_exists('getDashboardPathByRole')) {
 }
 
 if (!function_exists('base_url')) {
-    /**
-     * Bikin URL dasar otomatis sesuai domain yang lagi aktif (Herd / server asli).
-     */
+    // Bikin URL dasar otomatis sesuai domain yang lagi aktif (Herd / server asli)
     function base_url(string $path = ''): string
     {
         $protocol = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https://' : 'http://';
@@ -57,9 +49,7 @@ if (!function_exists('base_url')) {
 }
 
 if (!function_exists('asset')) {
-    /**
-     * Helper khusus buat manggil file di dalam folder public/assets/.
-     */
+    // Helper khusus buat manggil file di dalam folder public/assets/
     function asset(string $path): string
     {
         return base_url('assets/' . ltrim($path, '/'));

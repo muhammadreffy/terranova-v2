@@ -2,10 +2,7 @@
 
 declare(strict_types=1);
 
-/**
- * Helper Modul Event Management: konversi zona waktu (UTC <-> Lokal Indonesia),
- * validasi & unggah gambar banner event, serta validasi input form event.
- */
+// Helper khusus modul Event: ubah jam lokal ke UTC (dan sebaliknya), upload gambar banner, serta validasi form event.
 
 if (!function_exists('event_timezone_label')) {
     function event_timezone_label(string $timezone): string
@@ -19,9 +16,7 @@ if (!function_exists('event_timezone_label')) {
 }
 
 if (!function_exists('event_local_to_utc')) {
-    /**
-     * Konversi input datetime lokal (Y-m-d\TH:i atau Y-m-d H:i:s) ke string UTC (Y-m-d H:i:s).
-     */
+    // Ubah jam lokal acara (WIB/WITA/WIT) ke UTC dulu sebelum disimpan ke database
     function event_local_to_utc(string $localInput, string $timezone): ?string
     {
         $clean = trim($localInput);
@@ -43,9 +38,7 @@ if (!function_exists('event_local_to_utc')) {
 }
 
 if (!function_exists('event_utc_to_local_input')) {
-    /**
-     * Konversi datetime UTC dari database ke format input datetime-local (Y-m-d\TH:i).
-     */
+    // Balikkan jam UTC dari database ke format input HTML datetime-local sesuai zona waktu acaranya
     function event_utc_to_local_input(?string $utcDatetime, string $timezone): string
     {
         if ($utcDatetime === null || trim($utcDatetime) === '') {
@@ -64,9 +57,7 @@ if (!function_exists('event_utc_to_local_input')) {
 }
 
 if (!function_exists('event_format_local_datetime')) {
-    /**
-     * Format datetime UTC dari database menjadi teks jadwal Indonesia lengkap dengan label WIB/WITA/WIT.
-     */
+    // Ubah jam UTC dari database jadi format tanggal Indonesia yang enak dibaca (lengkap sama WIB/WITA/WIT)
     function event_format_local_datetime(?string $utcDatetime, string $timezone = 'Asia/Jakarta'): string
     {
         if ($utcDatetime === null || trim($utcDatetime) === '') {
@@ -91,12 +82,7 @@ if (!function_exists('event_format_local_datetime')) {
 }
 
 if (!function_exists('event_handle_image_upload')) {
-    /**
-     * Validasi dan simpan file banner event ke public/assets/uploads/events/.
-     * Mengembalikan path relatif terhadap public/assets/ (contoh: uploads/events/abc.jpg).
-     *
-     * @param array<string, mixed> $file
-     */
+    // Cek ukuran/tipe file gambar lalu simpan ke public/assets/uploads/events/ (balikin path relatifnya)
     function event_handle_image_upload(array $file): string
     {
         $error = (int) ($file['error'] ?? UPLOAD_ERR_NO_FILE);
@@ -156,9 +142,7 @@ if (!function_exists('event_handle_image_upload')) {
 }
 
 if (!function_exists('event_delete_uploaded_image')) {
-    /**
-     * Hapus file gambar banner lokal jika transaksi DB gagal atau diganti gambar baru.
-     */
+    // Hapus file gambar banner lama kalau gagal simpan ke DB atau pas diganti gambar baru
     function event_delete_uploaded_image(?string $relativeAssetPath): void
     {
         if ($relativeAssetPath === null || $relativeAssetPath === '') {
@@ -177,12 +161,7 @@ if (!function_exists('event_delete_uploaded_image')) {
 }
 
 if (!function_exists('event_validate_form_input')) {
-    /**
-     * Validasi seluruh input form buat/edit event sesuai constraint skema 010_create_events_table.sql.
-     *
-     * @param array<string, mixed> $post
-     * @return array{errors: array<string, string>, old: array<string, mixed>, clean: array<string, mixed>, category_ids: array<int, int>}
-     */
+    // Cek semua isian form buat/edit event biar sesuai aturan (panjang teks, kuota, poin, dan urutan tanggal)
     function event_validate_form_input(array $post): array
     {
         $old = [

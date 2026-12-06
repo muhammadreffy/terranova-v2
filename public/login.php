@@ -2,10 +2,12 @@
 
 declare(strict_types=1);
 
+// Halaman login pakai kode OTP email (langkah 1: kirim OTP, langkah 2: verifikasi OTP).
+
 require_once __DIR__ . '/../includes/bootstrap.php';
 require_once __DIR__ . '/../includes/guards/guest_guard.php';
 
-// Pengaturan OTP login: masa berlaku 5 menit, maksimal 3 kali kirim per 10 menit
+// Aturan OTP login: berlaku 5 menit, maksimal kirim ulang 3 kali per 10 menit
 const LOGIN_OTP_EXPIRY_MINUTES = 5;
 const LOGIN_OTP_MAX_ATTEMPTS   = 3;
 const LOGIN_OTP_WINDOW_SECONDS = 600;
@@ -14,8 +16,9 @@ $userRepo = new UserRepository($pdo);
 $otpRepo  = new OtpRepository($pdo);
 $mailer   = new MailerService($mailConfig, (string) ($appConfig['name'] ?? 'Terranova'));
 
-// Proses semua form POST dengan pola Post-Redirect-Get (PRG)
+// Semua form POST diproses pakai pola Post-Redirect-Get (PRG) biar nggak ke-submit ulang pas refresh
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    // Cek token CSRF dulu biar form-nya aman dan bukan kiriman palsu
     if (!verify_csrf_token($_POST['_csrf_token'] ?? null)) {
         setFlashError('Token keamanan tidak valid. Silakan muat ulang halaman dan coba lagi.');
         redirect('/login.php');
@@ -23,13 +26,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     $action = (string) ($_POST['action'] ?? '');
 
-    // Tombol "Ubah email" untuk kembali ke langkah 1
+    // Tombol "Ubah email" buat balik lagi ke langkah 1
     if ($action === 'reset') {
         unset($_SESSION['login']);
         redirect('/login.php');
     }
 
-    // Langkah 1: Validasi email, cek rate limit, lalu kirim OTP 6-digit ke email
+    // Langkah 1: Cek email, cek batas kirim OTP, lalu kirim kode OTP 6 digit ke email
     if ($action === 'send_otp') {
         $loginState = $_SESSION['login'] ?? [];
         $isResend   = (string) ($_POST['resend'] ?? '') === '1';
@@ -58,7 +61,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             redirect('/login.php');
         }
 
-        // Kalau masih ada OTP yang belum kedaluwarsa, jangan buat baru dulu
+        // Kalau OTP sebelumnya belum habis waktunya, jangan bikin OTP baru dulu
         $activeOtp = $otpRepo->findValidActiveByEmail($email);
         if ($activeOtp !== null) {
             $expiresTimestamp = (new DateTimeImmutable((string) $activeOtp['expires_at'], new DateTimeZone('UTC')))->getTimestamp();
@@ -81,7 +84,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             redirect('/login.php');
         }
 
-        // Jika SMTP gagal kirim, batalkan OTP yang barusan disimpan agar user tidak terjebak
+        // Kalau email gagal terkirim, matikan OTP yang barusan dibuat biar user nggak nyangkut
         try {
             $mailer->sendOtp($email, $otpCode, LOGIN_OTP_EXPIRY_MINUTES);
         } catch (Throwable $exception) {
@@ -105,7 +108,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         redirect('/login.php');
     }
 
-    // Langkah 2: Verifikasi kode OTP 6-digit dan buat sesi login
+    // Langkah 2: Cocokkan kode OTP 6 digit yang diketik user lalu buat session login
     if ($action === 'verify_otp') {
         $loginState = $_SESSION['login'] ?? [];
         $step       = (int) ($loginState['step'] ?? 1);
@@ -146,7 +149,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             redirect('/login.php');
         }
 
-        // Tandai OTP terpakai dan verifikasi email dalam satu transaksi database
+        // Tandai OTP sudah dipakai dan catat email sudah terverifikasi dalam satu transaksi
         try {
             $pdo->beginTransaction();
             $otpRepo->markAsUsed((int) $otpRow['id']);
@@ -174,6 +177,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $_SESSION['role_name']    = $roleName;
         $_SESSION['account_type'] = $accountType;
 
+        // Siapkan modal selamat datang lalu arahkan ke dasbor sesuai role
         setAuthModal(
             'login',
             'Anda Berhasil Masuk!',
@@ -187,7 +191,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     redirect('/login.php');
 }
 
-// Siapkan state dan flash message untuk dirender di halaman login
+// Ambil state login dan pesan flash buat ditampilin di halaman login
 $loginState = $_SESSION['login'] ?? [];
 $flash      = consumeFlash();
 

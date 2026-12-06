@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+// Halaman detail satu kegiatan buat Volunteer (hanya kegiatan Published yang bisa dibuka).
+
 require_once __DIR__ . '/../../includes/bootstrap.php';
 
 $requiredRole = 'User';
@@ -14,6 +16,7 @@ if ($eventId === false) {
     abortError(404, 'Kegiatan Tidak Ditemukan', 'Tautan kegiatan yang Anda buka tidak valid.');
 }
 
+// Pastikan ID kegiatan valid dan statusnya sudah Published, kalau nggak tampilkan 404
 $event = $eventRepo->findByIdWithDetails((int) $eventId);
 if ($event === null || (string) ($event['status'] ?? '') !== 'Published') {
     abortError(404, 'Kegiatan Tidak Tersedia', 'Kegiatan tidak ditemukan atau belum dipublikasikan.');

@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+// Template bagian atas halaman (head, font, CSS utama, dan navbar opsional).
+
 $titleText = $pageTitle ?? ($appConfig['name'] ?? 'Terranova');
 $shouldShowNavbar = isset($showNavbar) ? (bool) $showNavbar : empty($hideNavbar);
 ?>
