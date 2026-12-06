@@ -406,6 +406,16 @@ require __DIR__ . '/../partials/dashboard/admin-shell-start.php';
       </a>
 
       <a
+        href="/dashboard/admin-attendance.php"
+        class="p-4 rounded-2xl bg-white border border-slate-200 hover:border-forest/30 transition-colors flex items-center justify-between gap-3">
+        <div>
+          <div class="text-xs font-bold text-ink">Verifikasi Bukti Resmi</div>
+          <div class="text-[11px] text-muted mt-0.5"><?= (int) ($kpi['pending_official_submissions'] ?? 0) ?> bukti menunggu tinjauan</div>
+        </div>
+        <span class="text-xs font-bold text-forest">&rarr;</span>
+      </a>
+
+      <a
         href="#"
         class="p-4 rounded-2xl bg-white border border-slate-200 hover:border-forest/30 transition-colors flex items-center justify-between gap-3">
         <div>

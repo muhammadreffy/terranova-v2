@@ -74,16 +74,32 @@ class AdminDashboardRepository
         $stmtRewards->execute();
         $rewardStats = $stmtRewards->fetch() ?: [];
 
+        $stmtSubmissions = $this->pdo->prepare(
+            "SELECT
+                COUNT(*) AS `pending_submissions`,
+                COALESCE(SUM(CASE WHEN `cr`.`name` = 'Admin' THEN 1 ELSE 0 END), 0) AS `pending_official_submissions`
+             FROM `event_attendance_submissions` AS `eas`
+             INNER JOIN `event_registrations` AS `er` ON `er`.`id` = `eas`.`registration_id`
+             INNER JOIN `events` AS `e` ON `e`.`id` = `er`.`event_id`
+             INNER JOIN `users` AS `cu` ON `cu`.`id` = `e`.`created_by`
+             INNER JOIN `roles` AS `cr` ON `cr`.`id` = `cu`.`role_id`
+             WHERE `eas`.`status` = 'Pending'"
+        );
+        $stmtSubmissions->execute();
+        $submissionStats = $stmtSubmissions->fetch() ?: [];
+
         return [
-            'total_users'          => (int) ($userStats['total_users'] ?? 0),
-            'volunteer_count'      => (int) ($userStats['volunteer_count'] ?? 0),
-            'partner_count'        => (int) ($userStats['partner_count'] ?? 0),
-            'total_points_balance' => (int) ($userStats['total_points_balance'] ?? 0),
-            'pending_events'       => (int) ($eventStats['pending_events'] ?? 0),
-            'published_events'     => (int) ($eventStats['published_events'] ?? 0),
-            'total_events'         => (int) ($eventStats['total_events'] ?? 0),
-            'pending_rewards'      => (int) ($rewardStats['pending_rewards'] ?? 0),
-            'active_rewards'       => (int) ($rewardStats['active_rewards'] ?? 0),
+            'total_users'                  => (int) ($userStats['total_users'] ?? 0),
+            'volunteer_count'              => (int) ($userStats['volunteer_count'] ?? 0),
+            'partner_count'                => (int) ($userStats['partner_count'] ?? 0),
+            'total_points_balance'         => (int) ($userStats['total_points_balance'] ?? 0),
+            'pending_events'               => (int) ($eventStats['pending_events'] ?? 0),
+            'published_events'             => (int) ($eventStats['published_events'] ?? 0),
+            'total_events'                 => (int) ($eventStats['total_events'] ?? 0),
+            'pending_rewards'              => (int) ($rewardStats['pending_rewards'] ?? 0),
+            'active_rewards'               => (int) ($rewardStats['active_rewards'] ?? 0),
+            'pending_submissions'          => (int) ($submissionStats['pending_submissions'] ?? 0),
+            'pending_official_submissions' => (int) ($submissionStats['pending_official_submissions'] ?? 0),
         ];
     }
 

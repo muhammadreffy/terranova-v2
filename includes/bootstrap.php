@@ -120,3 +120,5 @@ require_once __DIR__ . '/../src/Admin/AdminDashboardRepository.php';
 require_once __DIR__ . '/../src/Volunteer/VolunteerDashboardRepository.php';
 require_once __DIR__ . '/../src/Event/EventCategoryRepository.php';
 require_once __DIR__ . '/../src/Event/EventRepository.php';
+require_once __DIR__ . '/../src/Gamification/GamificationService.php';
+require_once __DIR__ . '/../src/Event/EventRegistrationRepository.php';

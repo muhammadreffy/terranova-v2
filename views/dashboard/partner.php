@@ -336,7 +336,7 @@ require __DIR__ . '/../partials/dashboard/partner-shell-start.php';
           </h2>
           <div class="mt-4 space-y-2.5">
             <a
-              href="#"
+              href="/dashboard/partner-attendance.php"
               class="flex items-center justify-between p-3.5 rounded-xl bg-slate-50 border border-slate-200 hover:border-forest/30 transition-colors">
               <div>
                 <div class="text-xs font-bold text-ink">Peserta &amp; Bukti Hadir</div>

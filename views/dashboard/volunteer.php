@@ -173,7 +173,7 @@ require __DIR__ . '/../partials/dashboard/volunteer-shell-start.php';
               </h2>
             </div>
             <a
-              href="/dashboard/volunteer-events.php"
+              href="/dashboard/volunteer-my-events.php"
               class="text-xs sm:text-sm font-bold text-forest hover:text-forest-hover underline underline-offset-4 shrink-0">
               Lihat Semua Misi
             </a>

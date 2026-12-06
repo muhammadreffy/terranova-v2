@@ -4,9 +4,16 @@ declare(strict_types=1);
 
 $ev           = is_array($event ?? null) ? $event : [];
 $categories   = is_array($ev['categories'] ?? null) ? $ev['categories'] : [];
-$participants = (int) ($ev['participants_count'] ?? 0);
+$regCtx       = is_array($regContext ?? null) ? $regContext : [];
+$activeReg    = is_array($regCtx['active_registration'] ?? null) ? $regCtx['active_registration'] : null;
+$latestReg    = is_array($regCtx['latest_registration'] ?? null) ? $regCtx['latest_registration'] : null;
+$participants = (int) ($regCtx['active_participants'] ?? ($ev['participants_count'] ?? 0));
 $quota        = $ev['quota'] !== null ? (int) $ev['quota'] : null;
-$isFull       = $quota !== null && $participants >= $quota;
+$isFull       = (bool) ($regCtx['is_full'] ?? ($quota !== null && $participants >= $quota));
+$usedAttempts = (int) ($regCtx['used_quota_attempts'] ?? 0);
+$canRegister  = (bool) ($regCtx['can_register'] ?? false);
+$canCancel    = (bool) ($regCtx['can_cancel'] ?? false);
+$cannotReason = is_string($regCtx['cannot_register_reason'] ?? null) ? $regCtx['cannot_register_reason'] : null;
 
 $activeMenu       = 'explore_events';
 $topbarTitle      = 'Detail Kegiatan Lingkungan';
@@ -23,6 +30,18 @@ require __DIR__ . '/../partials/dashboard/volunteer-shell-start.php';
       <span aria-hidden="true">/</span>
       <span class="font-semibold text-ink truncate max-w-xs"><?= e((string) ($ev['title'] ?? 'Detail Kegiatan')) ?></span>
     </nav>
+
+    <?php if (!empty($flashError)): ?>
+      <div class="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-xs sm:text-sm font-medium text-rose-900" role="alert">
+        <?= e((string) $flashError) ?>
+      </div>
+    <?php endif; ?>
+
+    <?php if (!empty($flashSuccess)): ?>
+      <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs sm:text-sm font-medium text-emerald-900" role="status">
+        <?= e((string) $flashSuccess) ?>
+      </div>
+    <?php endif; ?>
     <article class="bg-white rounded-2xl border border-slate-200 overflow-hidden">
       <?php if (!empty($ev['image'])): ?>
         <img
@@ -98,18 +117,90 @@ require __DIR__ . '/../partials/dashboard/volunteer-shell-start.php';
           </div>
         </div>
 
-        <!-- Placeholder Pendaftaran Kegiatan (akan disambungkan pada Modul 4) -->
-        <div class="pt-4 border-t border-black/6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div class="text-xs text-muted">
-            <strong class="font-bold text-ink">Pendaftaran Kegiatan:</strong>
-            Fitur pendaftaran &amp; unggah bukti partisipasi akan segera aktif di Modul Registrasi Kegiatan.
-          </div>
-          <button
-            type="button"
-            disabled
-            class="px-5 py-2.5 rounded-xl bg-bento text-muted text-xs sm:text-sm font-bold border border-black/8 cursor-not-allowed shrink-0">
-            <?= $isFull ? 'Kuota Penuh' : 'Pendaftaran Segera Hadir' ?>
-          </button>
+        <!-- Panel Pendaftaran & Status Partisipasi Kegiatan -->
+        <div class="pt-5 border-t border-black/6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <?php if ($activeReg !== null): ?>
+            <div class="space-y-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-900 text-[11px] font-extrabold uppercase">
+                  Terdaftar (Registered)
+                </span>
+                <span class="text-xs text-muted">
+                  Jatah pendaftaran terpakai: <strong class="font-bold text-ink"><?= $usedAttempts ?>/2</strong>
+                </span>
+              </div>
+              <p class="text-xs text-muted">
+                Anda sudah terdaftar pada kegiatan ini. Unggah bukti kehadiran melalui halaman <strong>Kegiatan Saya</strong> setelah acara dimulai.
+              </p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+              <a
+                href="/dashboard/volunteer-my-events.php"
+                class="px-4 py-2.5 rounded-xl bg-forest text-white text-xs sm:text-sm font-semibold hover:bg-forest-hover transition-colors">
+                Lihat di Kegiatan Saya
+              </a>
+
+              <?php if ($canCancel): ?>
+                <form
+                  action="/dashboard/volunteer-event-detail.php?id=<?= (int) ($ev['id'] ?? 0) ?>"
+                  method="POST"
+                  data-delete-confirm
+                  data-confirm-title="Batalkan Pendaftaran?"
+                  data-confirm-message="Pembatalan sendiri sebelum kegiatan dimulai tetap memakan 1 dari maksimal 2 jatah pendaftaran Anda untuk kegiatan ini. Yakin ingin membatalkan?">
+                  <?= csrf_field() ?>
+                  <input type="hidden" name="action" value="cancel" />
+                  <input type="hidden" name="registration_id" value="<?= (int) $activeReg['id'] ?>" />
+                  <button
+                    type="submit"
+                    class="px-4 py-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs sm:text-sm font-semibold hover:bg-rose-100 transition-colors cursor-pointer">
+                    Batalkan Pendaftaran
+                  </button>
+                </form>
+              <?php endif; ?>
+            </div>
+          <?php elseif ($canRegister): ?>
+            <div class="space-y-1">
+              <div class="text-xs font-bold text-ink">
+                Pendaftaran Kegiatan Dibuka
+              </div>
+              <p class="text-xs text-muted">
+                Jatah pendaftaran Anda untuk kegiatan ini: <strong class="font-bold text-ink"><?= $usedAttempts ?>/2</strong>.
+                Pastikan jadwal tidak bertabrakan dengan kegiatan aktif lainnya.
+              </p>
+            </div>
+
+            <form action="/dashboard/volunteer-event-detail.php?id=<?= (int) ($ev['id'] ?? 0) ?>" method="POST" class="shrink-0">
+              <?= csrf_field() ?>
+              <input type="hidden" name="action" value="register" />
+              <button
+                type="submit"
+                class="px-5 py-2.5 rounded-xl bg-forest text-white text-xs sm:text-sm font-semibold hover:bg-forest-hover transition-colors cursor-pointer shadow-xs">
+                Daftar Kegiatan
+              </button>
+            </form>
+          <?php else: ?>
+            <div class="space-y-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-xs font-bold text-ink">Status Pendaftaran:</span>
+                <?php if ($latestReg !== null): ?>
+                  <span class="px-2.5 py-0.5 rounded-full bg-bento text-ink text-[11px] font-bold">
+                    Riwayat Terakhir: <?= e((string) $latestReg['status']) ?>
+                  </span>
+                <?php endif; ?>
+              </div>
+              <p class="text-xs text-muted">
+                <?= e($cannotReason ?? 'Pendaftaran tidak tersedia saat ini.') ?>
+              </p>
+            </div>
+
+            <button
+              type="button"
+              disabled
+              class="px-5 py-2.5 rounded-xl bg-bento text-muted text-xs sm:text-sm font-bold border border-slate-200 cursor-not-allowed shrink-0">
+              <?= $isFull ? 'Kuota Penuh' : 'Tidak Dapat Mendaftar' ?>
+            </button>
+          <?php endif; ?>
         </div>
       </div>
     </article>

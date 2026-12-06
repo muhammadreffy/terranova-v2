@@ -13,6 +13,9 @@
 !/public/assets/uploads/events/
 /public/assets/uploads/events/*
 !/public/assets/uploads/events/.gitkeep
+!/public/assets/uploads/attendance/
+/public/assets/uploads/attendance/*
+!/public/assets/uploads/attendance/.gitkeep
 
 # OS and Editor files
 .DS_Store

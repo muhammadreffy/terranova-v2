@@ -160,6 +160,86 @@ if (!function_exists('event_delete_uploaded_image')) {
     }
 }
 
+if (!function_exists('attendance_handle_proof_upload')) {
+    // Cek ukuran, ekstensi, dan MIME file bukti kehadiran lalu simpan ke public/assets/uploads/attendance/
+    function attendance_handle_proof_upload(array $file): string
+    {
+        $error = (int) ($file['error'] ?? UPLOAD_ERR_NO_FILE);
+        if ($error !== UPLOAD_ERR_OK) {
+            $msg = match ($error) {
+                UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE => 'Ukuran file bukti melebihi batas maksimal server (maks. 5 MB).',
+                UPLOAD_ERR_NO_FILE                        => 'File bukti kehadiran wajib diunggah.',
+                default                                   => 'Gagal mengunggah file bukti kehadiran. Silakan coba lagi.',
+            };
+            throw new RuntimeException($msg);
+        }
+
+        $tmpPath = (string) ($file['tmp_name'] ?? '');
+        $size    = (int) ($file['size'] ?? 0);
+
+        if ($tmpPath === '' || !is_uploaded_file($tmpPath)) {
+            throw new RuntimeException('Berkas unggahan bukti kehadiran tidak valid.');
+        }
+
+        if ($size <= 0 || $size > 5 * 1024 * 1024) {
+            throw new RuntimeException('Ukuran file bukti kehadiran maksimal 5 MB.');
+        }
+
+        $origName   = (string) ($file['name'] ?? '');
+        $ext        = strtolower(pathinfo($origName, PATHINFO_EXTENSION));
+        $allowedExt = ['jpg', 'jpeg', 'png', 'webp', 'pdf'];
+        if (!in_array($ext, $allowedExt, true)) {
+            throw new RuntimeException('Format bukti kehadiran harus JPG, JPEG, PNG, WEBP, atau PDF.');
+        }
+
+        $finfo    = new finfo(FILEINFO_MIME_TYPE);
+        $mimeType = $finfo->file($tmpPath);
+        $mimeMap  = [
+            'image/jpeg'      => 'jpg',
+            'image/png'       => 'png',
+            'image/webp'      => 'webp',
+            'application/pdf' => 'pdf',
+        ];
+
+        if (!is_string($mimeType) || !isset($mimeMap[$mimeType])) {
+            throw new RuntimeException('Tipe MIME file bukti kehadiran tidak valid atau rusak.');
+        }
+
+        $uploadDir = dirname(__DIR__, 2) . '/public/assets/uploads/attendance';
+        if (!is_dir($uploadDir) && !@mkdir($uploadDir, 0775, true) && !is_dir($uploadDir)) {
+            throw new RuntimeException('Gagal menyiapkan direktori penyimpanan bukti kehadiran.');
+        }
+
+        $fileName = bin2hex(random_bytes(16)) . '.' . $mimeMap[$mimeType];
+        $destPath = $uploadDir . '/' . $fileName;
+
+        if (!@move_uploaded_file($tmpPath, $destPath)) {
+            throw new RuntimeException('Gagal menyimpan file bukti kehadiran ke server.');
+        }
+
+        return 'uploads/attendance/' . $fileName;
+    }
+}
+
+if (!function_exists('attendance_delete_uploaded_proof')) {
+    // Hapus file bukti kehadiran baru kalau transaksi DB gagal biar nggak nyampah di server
+    function attendance_delete_uploaded_proof(?string $relativeAssetPath): void
+    {
+        if ($relativeAssetPath === null || $relativeAssetPath === '') {
+            return;
+        }
+
+        if (!str_starts_with($relativeAssetPath, 'uploads/attendance/')) {
+            return;
+        }
+
+        $fullPath = dirname(__DIR__, 2) . '/public/assets/' . $relativeAssetPath;
+        if (is_file($fullPath)) {
+            @unlink($fullPath);
+        }
+    }
+}
+
 if (!function_exists('event_validate_form_input')) {
     // Cek semua isian form buat/edit event biar sesuai aturan (panjang teks, kuota, poin, dan urutan tanggal)
     function event_validate_form_input(array $post): array

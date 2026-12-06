@@ -123,6 +123,14 @@ require __DIR__ . '/../partials/dashboard/partner-shell-start.php';
               </div>
 
               <div class="flex flex-wrap items-center gap-2 shrink-0">
+                <?php if (in_array($evStatus, ['Published', 'Completed'], true)): ?>
+                  <a
+                    href="/dashboard/partner-attendance.php?event_id=<?= $evId ?>"
+                    class="px-3.5 py-2 rounded-xl bg-bento text-forest text-xs font-bold hover:bg-lime-accent/40 transition-colors">
+                    Peserta &amp; Bukti
+                  </a>
+                <?php endif; ?>
+
                 <?php if (in_array($evStatus, ['Draft', 'Rejected', 'Pending'], true) && !$isLocked): ?>
                   <a
                     href="/dashboard/partner-event-form.php?id=<?= $evId ?>"
