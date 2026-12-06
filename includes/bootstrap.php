@@ -20,6 +20,7 @@ require_once __DIR__ . '/helpers/url.php';
 require_once __DIR__ . '/helpers/session.php';
 require_once __DIR__ . '/helpers/http.php';
 require_once __DIR__ . '/helpers/event.php';
+require_once __DIR__ . '/helpers/reward.php';
 require_once __DIR__ . '/helpers/profile.php';
 require_once __DIR__ . '/helpers/dashboard_shell.php';
 
@@ -123,3 +124,5 @@ require_once __DIR__ . '/../src/Event/EventCategoryRepository.php';
 require_once __DIR__ . '/../src/Event/EventRepository.php';
 require_once __DIR__ . '/../src/Gamification/GamificationService.php';
 require_once __DIR__ . '/../src/Event/EventRegistrationRepository.php';
+require_once __DIR__ . '/../src/Reward/RewardCategoryRepository.php';
+require_once __DIR__ . '/../src/Reward/RewardRepository.php';

@@ -22,6 +22,9 @@
 !/public/assets/uploads/partners/
 /public/assets/uploads/partners/*
 !/public/assets/uploads/partners/.gitkeep
+!/public/assets/uploads/rewards/
+/public/assets/uploads/rewards/*
+!/public/assets/uploads/rewards/.gitkeep
 
 # OS and Editor files
 .DS_Store

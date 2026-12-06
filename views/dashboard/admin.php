@@ -44,7 +44,7 @@ $topbarTitle      = 'Dasbor Admin';
 $topbarSubtitle   = 'Pengawasan ekosistem, peninjauan pengajuan mitra, dan manajemen gamifikasi Terranova.';
 $topbarActionHtml = '<a href="/dashboard/admin-event-form.php" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-forest text-white text-xs sm:text-sm font-semibold shadow-xs hover:bg-forest-hover transition-all">'
     . '<span>+ Buat Event Resmi</span></a>'
-    . '<a href="#" class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white text-ink text-xs sm:text-sm font-semibold border border-slate-200 shadow-2xs hover:bg-bento transition-all">'
+    . '<a href="/dashboard/admin-reward-form.php" class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white text-ink text-xs sm:text-sm font-semibold border border-slate-200 shadow-2xs hover:bg-bento transition-all">'
     . '<span>+ Buat Reward Resmi</span></a>';
 
 require __DIR__ . '/../partials/dashboard/admin-shell-start.php';
@@ -416,7 +416,7 @@ require __DIR__ . '/../partials/dashboard/admin-shell-start.php';
       </a>
 
       <a
-        href="#"
+        href="/dashboard/admin-rewards.php"
         class="p-4 rounded-2xl bg-white border border-slate-200 hover:border-forest/30 transition-colors flex items-center justify-between gap-3">
         <div>
           <div class="text-xs font-bold text-ink">Manajemen Reward</div>
