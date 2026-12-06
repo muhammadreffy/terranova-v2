@@ -194,12 +194,20 @@ require __DIR__ . '/../partials/dashboard/volunteer-shell-start.php';
               </p>
             </div>
 
-            <button
-              type="button"
-              disabled
-              class="px-5 py-2.5 rounded-xl bg-bento text-muted text-xs sm:text-sm font-bold border border-slate-200 cursor-not-allowed shrink-0">
-              <?= $isFull ? 'Kuota Penuh' : 'Tidak Dapat Mendaftar' ?>
-            </button>
+            <?php if (empty($regCtx['is_profile_complete'])): ?>
+              <a
+                href="/dashboard/volunteer-profile.php"
+                class="px-5 py-2.5 rounded-xl bg-forest text-white text-xs sm:text-sm font-semibold hover:bg-forest-hover transition-colors shrink-0">
+                Lengkapi Profil Sekarang
+              </a>
+            <?php else: ?>
+              <button
+                type="button"
+                disabled
+                class="px-5 py-2.5 rounded-xl bg-bento text-muted text-xs sm:text-sm font-bold border border-slate-200 cursor-not-allowed shrink-0">
+                <?= $isFull ? 'Kuota Penuh' : 'Tidak Dapat Mendaftar' ?>
+              </button>
+            <?php endif; ?>
           <?php endif; ?>
         </div>
       </div>

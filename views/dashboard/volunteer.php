@@ -37,15 +37,32 @@ $topbarActionHtml = '<a href="/dashboard/volunteer-events.php" class="inline-fle
 
 require __DIR__ . '/../partials/dashboard/volunteer-shell-start.php';
 ?>
+    <?php if (empty($ov['is_profile_complete'])): ?>
+      <div class="p-4 sm:p-5 rounded-2xl bg-white border border-amber-300 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="space-y-0.5">
+          <div class="text-xs sm:text-sm font-extrabold text-amber-950">Profil Anda Belum Lengkap</div>
+          <p class="text-xs text-muted">
+            Lengkapi nama lengkap pada profil Anda terlebih dahulu agar dapat mendaftar ke kegiatan lingkungan.
+          </p>
+        </div>
+        <a
+          href="/dashboard/volunteer-profile.php"
+          class="inline-flex items-center justify-center px-4 py-2 rounded-xl bg-forest text-white text-xs font-semibold hover:bg-forest-hover transition-colors shrink-0">
+          Lengkapi Profil Sekarang
+        </a>
+      </div>
+    <?php endif; ?>
+
     <!-- Ringkasan Level & Progress Poin Volunteer -->
     <section aria-label="Ringkasan Level dan Progress Poin">
       <div class="rounded-2xl bg-forest text-white p-6 sm:p-7 border border-slate-200">
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div class="flex items-center gap-4 min-w-0">
             <div class="w-16 h-16 rounded-2xl bg-lime-accent text-ink flex items-center justify-center font-extrabold text-xl shrink-0">
-              <?php if (!empty($ov['profile_photo'])): ?>
+              <?php $heroAvatarUrl = profile_avatar_url(isset($ov['profile_photo']) ? (string) $ov['profile_photo'] : null); ?>
+              <?php if ($heroAvatarUrl !== null): ?>
                 <img
-                  src="<?= e((string) $ov['profile_photo']) ?>"
+                  src="<?= e($heroAvatarUrl) ?>"
                   alt="<?= e((string) $ov['display_name']) ?>"
                   class="w-full h-full rounded-2xl object-cover" />
               <?php else: ?>

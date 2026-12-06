@@ -20,6 +20,7 @@ require_once __DIR__ . '/helpers/url.php';
 require_once __DIR__ . '/helpers/session.php';
 require_once __DIR__ . '/helpers/http.php';
 require_once __DIR__ . '/helpers/event.php';
+require_once __DIR__ . '/helpers/profile.php';
 require_once __DIR__ . '/helpers/dashboard_shell.php';
 
 // Catat detail error ke storage/logs/app.log dan tampilkan halaman 500 (atau detail error kalau APP_DEBUG nyala)

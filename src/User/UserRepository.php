@@ -184,4 +184,235 @@ class UserRepository
             throw $exception;
         }
     }
+
+    // Ambil data profil akun (dipakai bersama oleh Volunteer dan Admin)
+    public function getAccountProfile(int $userId): ?array
+    {
+        $stmt = $this->pdo->prepare(
+            'SELECT
+                `u`.`id`,
+                `u`.`email`,
+                `u`.`phone_number`,
+                `u`.`account_type`,
+                `u`.`email_verified_at`,
+                `u`.`points_balance`,
+                `u`.`created_at`,
+                `r`.`name` AS `role_name`,
+                `l`.`name` AS `level_name`,
+                `up`.`full_name`,
+                `up`.`profile_photo`,
+                `up`.`updated_at` AS `profile_updated_at`
+             FROM `users` AS `u`
+             INNER JOIN `roles` AS `r` ON `r`.`id` = `u`.`role_id`
+             INNER JOIN `levels` AS `l` ON `l`.`id` = `u`.`level_id`
+             LEFT JOIN `user_profiles` AS `up` ON `up`.`user_id` = `u`.`id`
+             WHERE `u`.`id` = :user_id
+             LIMIT 1'
+        );
+        $stmt->execute(['user_id' => $userId]);
+        $row = $stmt->fetch();
+
+        if ($row === false) {
+            return null;
+        }
+
+        // Kriteria profil lengkap harus 100% sama dengan syarat daftar event (full_name terisi)
+        $fullName                   = trim((string) ($row['full_name'] ?? ''));
+        $row['full_name']           = $fullName !== '' ? $fullName : null;
+        $row['is_profile_complete'] = $fullName !== '';
+
+        return $row;
+    }
+
+    public function getVolunteerProfile(int $userId): ?array
+    {
+        return $this->getAccountProfile($userId);
+    }
+
+    // Perbarui data nomor telepon (users) dan nama/foto (user_profiles) secara atomik dalam satu transaksi
+    public function updateAccountProfile(
+        int $userId,
+        string $fullName,
+        ?string $phoneNumber,
+        ?string $newProfilePhoto = null,
+        bool $removePhoto = false
+    ): array {
+        $cleanName  = trim($fullName);
+        $cleanPhone = $phoneNumber !== null && trim($phoneNumber) !== '' ? trim($phoneNumber) : null;
+
+        try {
+            $this->pdo->beginTransaction();
+
+            // Kunci baris user & ambil foto profil lama sebelum diubah
+            $stmtLock = $this->pdo->prepare(
+                'SELECT `u`.`id`, `up`.`profile_photo`
+                 FROM `users` AS `u`
+                 LEFT JOIN `user_profiles` AS `up` ON `up`.`user_id` = `u`.`id`
+                 WHERE `u`.`id` = :user_id
+                 LIMIT 1
+                 FOR UPDATE'
+            );
+            $stmtLock->execute(['user_id' => $userId]);
+            $current = $stmtLock->fetch();
+
+            if ($current === false) {
+                throw new RuntimeException('Data akun pengguna tidak ditemukan.');
+            }
+
+            $oldPhoto = $current['profile_photo'] !== null ? (string) $current['profile_photo'] : null;
+
+            // Pastikan nomor telepon tidak dipakai oleh akun lain kalau diisi
+            if ($cleanPhone !== null) {
+                $stmtCheckPhone = $this->pdo->prepare(
+                    'SELECT `id` FROM `users` WHERE `phone_number` = :phone AND `id` <> :user_id LIMIT 1'
+                );
+                $stmtCheckPhone->execute([
+                    'phone'   => $cleanPhone,
+                    'user_id' => $userId,
+                ]);
+                if ($stmtCheckPhone->fetch() !== false) {
+                    throw new RuntimeException('Nomor telepon tersebut sudah digunakan oleh akun lain.');
+                }
+            }
+
+            $stmtUpdateUser = $this->pdo->prepare(
+                'UPDATE `users` SET `phone_number` = :phone_number WHERE `id` = :user_id'
+            );
+            $stmtUpdateUser->execute([
+                'phone_number' => $cleanPhone,
+                'user_id'      => $userId,
+            ]);
+
+            $finalPhoto = $oldPhoto;
+            if ($newProfilePhoto !== null) {
+                $finalPhoto = $newProfilePhoto;
+            } elseif ($removePhoto) {
+                $finalPhoto = null;
+            }
+
+            $stmtUpsertProfile = $this->pdo->prepare(
+                'INSERT INTO `user_profiles` (`user_id`, `full_name`, `profile_photo`)
+                 VALUES (:user_id, :full_name, :profile_photo)
+                 ON DUPLICATE KEY UPDATE
+                    `full_name`     = VALUES(`full_name`),
+                    `profile_photo` = VALUES(`profile_photo`)'
+            );
+            $stmtUpsertProfile->execute([
+                'user_id'       => $userId,
+                'full_name'     => $cleanName,
+                'profile_photo' => $finalPhoto,
+            ]);
+
+            $this->pdo->commit();
+
+            return [
+                'old_photo'     => $oldPhoto,
+                'current_photo' => $finalPhoto,
+                'full_name'     => $cleanName,
+            ];
+        } catch (Throwable $exception) {
+            if ($this->pdo->inTransaction()) {
+                $this->pdo->rollBack();
+            }
+            throw $exception;
+        }
+    }
+
+    public function updateVolunteerProfile(
+        int $userId,
+        string $fullName,
+        ?string $phoneNumber,
+        ?string $newProfilePhoto = null,
+        bool $removePhoto = false
+    ): array {
+        return $this->updateAccountProfile($userId, $fullName, $phoneNumber, $newProfilePhoto, $removePhoto);
+    }
+
+    // Hitung jumlah akun Volunteer dan Partner untuk tab filter halaman Pengguna & Partner Admin
+    public function getUserCountsByRoleForAdmin(): array
+    {
+        $stmt = $this->pdo->prepare(
+            "SELECT `r`.`name` AS `role_name`, COUNT(*) AS `total`
+             FROM `users` AS `u`
+             INNER JOIN `roles` AS `r` ON `r`.`id` = `u`.`role_id`
+             WHERE `r`.`name` IN ('User', 'Partner')
+             GROUP BY `r`.`name`"
+        );
+        $stmt->execute();
+
+        $counts = [
+            'total'   => 0,
+            'User'    => 0,
+            'Partner' => 0,
+        ];
+
+        foreach ($stmt->fetchAll() as $row) {
+            $role = (string) $row['role_name'];
+            if (isset($counts[$role])) {
+                $counts[$role] = (int) $row['total'];
+                $counts['total'] += (int) $row['total'];
+            }
+        }
+
+        return $counts;
+    }
+
+    // Ambil daftar akun Volunteer & Partner beserta profil pribadi/mitranya untuk halaman Admin
+    public function getUsersForAdmin(?string $roleFilter = null, string $search = ''): array
+    {
+        $sql = "SELECT
+                    `u`.`id`,
+                    `u`.`email`,
+                    `u`.`phone_number`,
+                    `u`.`account_type`,
+                    `u`.`points_balance`,
+                    `u`.`email_verified_at`,
+                    `u`.`created_at`,
+                    `r`.`name` AS `role_name`,
+                    `l`.`name` AS `level_name`,
+                    `up`.`full_name`,
+                    `up`.`profile_photo`,
+                    `pp`.`business_name`,
+                    `pp`.`city` AS `partner_city`,
+                    `pp`.`province` AS `partner_province`,
+                    `pp`.`logo` AS `partner_logo`,
+                    (
+                        SELECT `pa`.`status`
+                        FROM `partner_applications` AS `pa`
+                        WHERE `pa`.`user_id` = `u`.`id`
+                        ORDER BY `pa`.`id` DESC
+                        LIMIT 1
+                    ) AS `partner_application_status`
+                FROM `users` AS `u`
+                INNER JOIN `roles` AS `r` ON `r`.`id` = `u`.`role_id`
+                INNER JOIN `account_role_types` AS `art`
+                    ON `art`.`account_type` = `u`.`account_type`
+                    AND `art`.`role_id` = `u`.`role_id`
+                INNER JOIN `levels` AS `l` ON `l`.`id` = `u`.`level_id`
+                LEFT JOIN `user_profiles` AS `up` ON `up`.`user_id` = `u`.`id`
+                LEFT JOIN `partner_profiles` AS `pp` ON `pp`.`user_id` = `u`.`id`
+                WHERE `r`.`name` IN ('User', 'Partner')";
+
+        $params = [];
+        if ($roleFilter !== null && in_array($roleFilter, ['User', 'Partner'], true)) {
+            $sql .= ' AND `r`.`name` = :role_name';
+            $params['role_name'] = $roleFilter;
+        }
+
+        $cleanSearch = trim($search);
+        if ($cleanSearch !== '') {
+            $sql .= ' AND (`u`.`email` LIKE :q1 OR `up`.`full_name` LIKE :q2 OR `pp`.`business_name` LIKE :q3)';
+            $like = '%' . $cleanSearch . '%';
+            $params['q1'] = $like;
+            $params['q2'] = $like;
+            $params['q3'] = $like;
+        }
+
+        $sql .= ' ORDER BY `u`.`id` DESC';
+
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute($params);
+
+        return $stmt->fetchAll();
+    }
 }

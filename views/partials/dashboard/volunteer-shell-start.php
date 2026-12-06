@@ -168,13 +168,21 @@ $iconClass = static fn (bool $isActive): string => $isActive
         Pengaturan Akun
       </div>
 
-      <a href="#" class="<?= $navClass(false) ?>">
+      <a
+        href="/dashboard/volunteer-profile.php"
+        <?= $shellActiveMenu === 'profile' ? 'aria-current="page"' : '' ?>
+        class="<?= $navClass($shellActiveMenu === 'profile') ?>">
         <div class="flex items-center gap-3">
-          <svg class="<?= $iconClass(false) ?>" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" aria-hidden="true">
+          <svg class="<?= $iconClass($shellActiveMenu === 'profile') ?>" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" />
           </svg>
           <span>Profil Saya</span>
         </div>
+        <?php if (empty($shellOv['is_profile_complete'])): ?>
+          <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10px] font-extrabold">
+            Lengkapi
+          </span>
+        <?php endif; ?>
       </a>
     </nav>
   </div>
@@ -182,9 +190,10 @@ $iconClass = static fn (bool $isActive): string => $isActive
   <div class="p-4 border-t border-slate-200 bg-slate-50">
     <div class="p-3 rounded-2xl bg-white border border-slate-200 shadow-2xs">
       <div class="flex items-center gap-3">
-        <?php if (!empty($shellOv['profile_photo'])): ?>
+        <?php $shellAvatarUrl = profile_avatar_url(isset($shellOv['profile_photo']) ? (string) $shellOv['profile_photo'] : null); ?>
+        <?php if ($shellAvatarUrl !== null): ?>
           <img
-            src="<?= e((string) $shellOv['profile_photo']) ?>"
+            src="<?= e($shellAvatarUrl) ?>"
             alt="<?= e((string) ($shellOv['display_name'] ?? 'Volunteer')) ?>"
             class="w-10 h-10 rounded-full object-cover ring-2 ring-lime-accent shrink-0" />
         <?php else: ?>

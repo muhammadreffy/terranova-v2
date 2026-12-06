@@ -13,11 +13,11 @@ class AdminDashboardRepository
         $this->pdo = $pdo;
     }
 
-    // Ambil profil admin yang lagi login (nama tampilan, email, role, dan inisial)
+    // Ambil profil admin yang lagi login (nama tampilan, email, role, foto, dan inisial)
     public function getAdminProfile(int $adminUserId): array
     {
         $stmt = $this->pdo->prepare(
-            'SELECT `u`.`email`, `r`.`name` AS `role_name`, `up`.`full_name`
+            'SELECT `u`.`email`, `r`.`name` AS `role_name`, `up`.`full_name`, `up`.`profile_photo`
              FROM `users` AS `u`
              INNER JOIN `roles` AS `r` ON `r`.`id` = `u`.`role_id`
              LEFT JOIN `user_profiles` AS `up` ON `up`.`user_id` = `u`.`id`
@@ -33,10 +33,11 @@ class AdminDashboardRepository
         $displayName = $fullName !== '' ? $fullName : ($email !== '' ? $email : 'Admin Terranova');
 
         return [
-            'display_name' => $displayName,
-            'email'        => $email !== '' ? $email : 'admin@terranova.id',
-            'role_name'    => $roleName,
-            'initials'     => $this->buildInitials($displayName),
+            'display_name'  => $displayName,
+            'email'         => $email !== '' ? $email : 'admin@terranova.id',
+            'role_name'     => $roleName,
+            'profile_photo' => $row !== false ? $row['profile_photo'] : null,
+            'initials'      => $this->buildInitials($displayName),
         ];
     }
 

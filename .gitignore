@@ -16,6 +16,12 @@
 !/public/assets/uploads/attendance/
 /public/assets/uploads/attendance/*
 !/public/assets/uploads/attendance/.gitkeep
+!/public/assets/uploads/avatars/
+/public/assets/uploads/avatars/*
+!/public/assets/uploads/avatars/.gitkeep
+!/public/assets/uploads/partners/
+/public/assets/uploads/partners/*
+!/public/assets/uploads/partners/.gitkeep
 
 # OS and Editor files
 .DS_Store

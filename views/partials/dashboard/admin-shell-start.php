@@ -81,10 +81,11 @@ $iconClass = static fn (bool $isActive): string => $isActive
       </a>
 
       <a
-        href="#"
-        class="<?= $navClass(false) ?>">
+        href="/dashboard/admin-users.php"
+        <?= $shellActiveMenu === 'users' ? 'aria-current="page"' : '' ?>
+        class="<?= $navClass($shellActiveMenu === 'users') ?>">
         <div class="flex items-center gap-3">
-          <svg class="<?= $iconClass(false) ?>" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" aria-hidden="true">
+          <svg class="<?= $iconClass($shellActiveMenu === 'users') ?>" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 0 0 2.625.372 9.337 9.337 0 0 0 4.121-.952 4.125 4.125 0 0 0-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 0 1 8.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0 1 11.964-3.07M12 6.375a3.375 3.375 0 1 1-6.75 0 3.375 3.375 0 0 1 6.75 0Zm8.25 2.25a2.625 2.625 0 1 1-5.25 0 2.625 2.625 0 0 1 5.25 0Z" />
           </svg>
           <span>Pengguna &amp; Partner</span>
@@ -185,15 +186,39 @@ $iconClass = static fn (bool $isActive): string => $isActive
           <span>Kategori Sistem</span>
         </div>
       </a>
+
+      <div class="pt-4 pb-2 px-3 text-[10px] font-extrabold uppercase tracking-widest text-muted/80">
+        Pengaturan Akun
+      </div>
+
+      <a
+        href="/dashboard/admin-profile.php"
+        <?= $shellActiveMenu === 'profile' ? 'aria-current="page"' : '' ?>
+        class="<?= $navClass($shellActiveMenu === 'profile') ?>">
+        <div class="flex items-center gap-3">
+          <svg class="<?= $iconClass($shellActiveMenu === 'profile') ?>" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" />
+          </svg>
+          <span>Profil Saya</span>
+        </div>
+      </a>
     </nav>
   </div>
 
   <div class="p-4 border-t border-slate-200 bg-slate-50">
     <div class="p-3 rounded-2xl bg-white border border-slate-200 shadow-2xs">
       <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-full bg-forest text-lime-accent flex items-center justify-center font-extrabold text-sm ring-2 ring-lime-accent shrink-0">
-          <?= e((string) ($shellAdmin['initials'] ?? 'AT')) ?>
-        </div>
+        <?php $adminAvatarUrl = profile_avatar_url(isset($shellAdmin['profile_photo']) ? (string) $shellAdmin['profile_photo'] : null); ?>
+        <?php if ($adminAvatarUrl !== null): ?>
+          <img
+            src="<?= e($adminAvatarUrl) ?>"
+            alt="<?= e((string) ($shellAdmin['display_name'] ?? 'Admin Terranova')) ?>"
+            class="w-10 h-10 rounded-full object-cover ring-2 ring-lime-accent shrink-0" />
+        <?php else: ?>
+          <div class="w-10 h-10 rounded-full bg-forest text-lime-accent flex items-center justify-center font-extrabold text-sm ring-2 ring-lime-accent shrink-0">
+            <?= e((string) ($shellAdmin['initials'] ?? 'AT')) ?>
+          </div>
+        <?php endif; ?>
         <div class="min-w-0 flex-1">
           <div class="text-xs font-extrabold text-ink truncate">
             <?= e((string) ($shellAdmin['display_name'] ?? 'Admin Terranova')) ?>

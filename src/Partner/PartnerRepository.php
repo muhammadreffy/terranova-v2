@@ -561,4 +561,112 @@ class PartnerRepository
 
         return $stmt->fetchAll();
     }
+
+    // Ambil data lengkap profil usaha mitra buat halaman Edit Profil Mitra oleh Admin
+    public function findPartnerProfileForAdmin(int $userId): ?array
+    {
+        $stmt = $this->pdo->prepare(
+            'SELECT
+                `u`.`id` AS `user_id`,
+                `u`.`email`,
+                `u`.`phone_number`,
+                `u`.`account_type`,
+                `r`.`name` AS `role_name`,
+                `up`.`full_name` AS `owner_name`,
+                `pp`.`business_name`,
+                `pp`.`description`,
+                `pp`.`logo`,
+                `pp`.`address`,
+                `pp`.`village`,
+                `pp`.`district`,
+                `pp`.`city`,
+                `pp`.`province`,
+                `pp`.`postal_code`,
+                `pp`.`website_url`,
+                `pp`.`social_media_url`,
+                `pp`.`updated_at`
+             FROM `partner_profiles` AS `pp`
+             INNER JOIN `users` AS `u` ON `u`.`id` = `pp`.`user_id`
+             INNER JOIN `roles` AS `r` ON `r`.`id` = `u`.`role_id`
+             LEFT JOIN `user_profiles` AS `up` ON `up`.`user_id` = `u`.`id`
+             WHERE `pp`.`user_id` = :user_id
+             LIMIT 1'
+        );
+        $stmt->execute(['user_id' => $userId]);
+        $row = $stmt->fetch();
+
+        return $row !== false ? $row : null;
+    }
+
+    // Perbarui data profil bisnis mitra oleh Admin (karena mitra yang sudah Approved nggak boleh edit sendiri)
+    public function updatePartnerProfileByAdmin(
+        int $userId,
+        array $data,
+        ?string $newLogo = null,
+        bool $removeLogo = false
+    ): array {
+        try {
+            $this->pdo->beginTransaction();
+
+            $stmtLock = $this->pdo->prepare(
+                'SELECT `user_id`, `logo` FROM `partner_profiles` WHERE `user_id` = :user_id LIMIT 1 FOR UPDATE'
+            );
+            $stmtLock->execute(['user_id' => $userId]);
+            $current = $stmtLock->fetch();
+
+            if ($current === false) {
+                throw new RuntimeException('Data profil mitra tidak ditemukan.');
+            }
+
+            $oldLogo   = $current['logo'] !== null ? (string) $current['logo'] : null;
+            $finalLogo = $oldLogo;
+            if ($newLogo !== null) {
+                $finalLogo = $newLogo;
+            } elseif ($removeLogo) {
+                $finalLogo = null;
+            }
+
+            $stmtUpdate = $this->pdo->prepare(
+                'UPDATE `partner_profiles`
+                 SET `business_name`    = :business_name,
+                     `description`      = :description,
+                     `logo`             = :logo,
+                     `address`          = :address,
+                     `village`          = :village,
+                     `district`         = :district,
+                     `city`             = :city,
+                     `province`         = :province,
+                     `postal_code`      = :postal_code,
+                     `website_url`      = :website_url,
+                     `social_media_url` = :social_media_url
+                 WHERE `user_id` = :user_id'
+            );
+            $stmtUpdate->execute([
+                'business_name'    => $data['business_name'],
+                'description'      => $data['description'],
+                'logo'             => $finalLogo,
+                'address'          => $data['address'],
+                'village'          => $data['village'],
+                'district'         => $data['district'],
+                'city'             => $data['city'],
+                'province'         => $data['province'],
+                'postal_code'      => $data['postal_code'],
+                'website_url'      => $data['website_url'],
+                'social_media_url' => $data['social_media_url'],
+                'user_id'          => $userId,
+            ]);
+
+            $this->pdo->commit();
+
+            return [
+                'old_logo'     => $oldLogo,
+                'current_logo' => $finalLogo,
+            ];
+        } catch (Throwable $exception) {
+            if ($this->pdo->inTransaction()) {
+                $this->pdo->rollBack();
+            }
+            throw $exception;
+        }
+    }
 }
