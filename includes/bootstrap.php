@@ -123,6 +123,7 @@ require_once __DIR__ . '/../src/Volunteer/VolunteerDashboardRepository.php';
 require_once __DIR__ . '/../src/Event/EventCategoryRepository.php';
 require_once __DIR__ . '/../src/Event/EventRepository.php';
 require_once __DIR__ . '/../src/Gamification/GamificationService.php';
+require_once __DIR__ . '/../src/Gamification/GamificationRepository.php';
 require_once __DIR__ . '/../src/Event/EventRegistrationRepository.php';
 require_once __DIR__ . '/../src/Reward/RewardCategoryRepository.php';
 require_once __DIR__ . '/../src/Reward/RewardRepository.php';

@@ -124,6 +124,45 @@ class GamificationService
         ];
     }
 
+    /**
+     * Evaluasi ulang level dan badge user (dipakai saat Earn atau setelah Adjustment positif oleh Admin).
+     */
+    public function evaluateUserProgression(int $userId, ?int $sourceTransactionId = null): array
+    {
+        $stmtUser = $this->pdo->prepare(
+            'SELECT `u`.`level_id`, `l`.`min_total_points` AS `current_level_min`
+             FROM `users` AS `u`
+             INNER JOIN `levels` AS `l` ON `l`.`id` = `u`.`level_id`
+             WHERE `u`.`id` = :user_id
+             LIMIT 1'
+        );
+        $stmtUser->execute(['user_id' => $userId]);
+        $userRow = $stmtUser->fetch();
+
+        if ($userRow === false) {
+            return ['leveled_up_to' => null, 'awarded_badges' => []];
+        }
+
+        $stmtLifetime = $this->pdo->prepare(
+            "SELECT COALESCE(SUM(`amount`), 0) AS `total_earned`
+             FROM `points_transactions`
+             WHERE `user_id` = :user_id AND `type` = 'Earn'"
+        );
+        $stmtLifetime->execute(['user_id' => $userId]);
+        $lifetimeEarned = (int) (($stmtLifetime->fetch()['total_earned'] ?? 0));
+
+        // Kalau sourceTransactionId NULL (Adjustment), hanya evaluasi badge; level butuh source Earn sesuai 08-level-management
+        $newLevelName = $sourceTransactionId !== null
+            ? $this->evaluateLevels($userId, (int) $userRow['level_id'], (int) $userRow['current_level_min'], $lifetimeEarned, $sourceTransactionId)
+            : null;
+        $awardedBadges = $this->evaluateBadges($userId, $lifetimeEarned);
+
+        return [
+            'leveled_up_to'  => $newLevelName,
+            'awarded_badges' => $awardedBadges,
+        ];
+    }
+
     // Evaluasi kenaikan level berdasarkan total Earn dan catat seluruh level aktif yang dilewati ke histori
     private function evaluateLevels(
         int $userId,

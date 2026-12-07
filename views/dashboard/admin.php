@@ -426,7 +426,7 @@ require __DIR__ . '/../partials/dashboard/admin-shell-start.php';
       </a>
 
       <a
-        href="#"
+        href="/dashboard/admin-points.php"
         class="p-4 rounded-2xl bg-white border border-slate-200 hover:border-forest/30 transition-colors flex items-center justify-between gap-3">
         <div>
           <div class="text-xs font-bold text-ink">Ledger &amp; Adjustment Poin</div>

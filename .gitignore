@@ -25,6 +25,12 @@
 !/public/assets/uploads/rewards/
 /public/assets/uploads/rewards/*
 !/public/assets/uploads/rewards/.gitkeep
+!/public/assets/uploads/levels/
+/public/assets/uploads/levels/*
+!/public/assets/uploads/levels/.gitkeep
+!/public/assets/uploads/badges/
+/public/assets/uploads/badges/*
+!/public/assets/uploads/badges/.gitkeep
 
 # OS and Editor files
 .DS_Store

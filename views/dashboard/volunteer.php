@@ -332,7 +332,7 @@ require __DIR__ . '/../partials/dashboard/volunteer-shell-start.php';
               <span class="text-xs font-bold text-forest">&rarr;</span>
             </a>
             <a
-              href="#"
+              href="/dashboard/volunteer-gamification.php"
               class="flex items-center justify-between p-3.5 rounded-xl bg-slate-50 border border-slate-200 hover:border-forest/30 transition-colors">
               <div>
                 <div class="text-xs font-bold text-ink">Level &amp; Badge</div>
@@ -341,7 +341,7 @@ require __DIR__ . '/../partials/dashboard/volunteer-shell-start.php';
               <span class="text-xs font-bold text-forest">&rarr;</span>
             </a>
             <a
-              href="#"
+              href="/dashboard/volunteer-points.php"
               class="flex items-center justify-between p-3.5 rounded-xl bg-slate-50 border border-slate-200 hover:border-forest/30 transition-colors">
               <div>
                 <div class="text-xs font-bold text-ink">Riwayat Poin</div>
