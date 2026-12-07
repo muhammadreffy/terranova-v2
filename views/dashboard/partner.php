@@ -354,7 +354,7 @@ require __DIR__ . '/../partials/dashboard/partner-shell-start.php';
               <span class="text-xs font-bold text-forest">&rarr;</span>
             </a>
             <a
-              href="#"
+              href="/dashboard/partner-redemptions.php"
               class="flex items-center justify-between p-3.5 rounded-xl bg-slate-50 border border-slate-200 hover:border-forest/30 transition-colors">
               <div>
                 <div class="text-xs font-bold text-ink">Verifikasi Kode Reward</div>

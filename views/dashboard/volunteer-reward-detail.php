@@ -25,6 +25,18 @@ require __DIR__ . '/../partials/dashboard/volunteer-shell-start.php';
       <span class="font-semibold text-ink truncate max-w-xs"><?= e((string) ($rw['name'] ?? 'Detail Reward')) ?></span>
     </nav>
 
+    <?php if (!empty($flashError)): ?>
+      <div class="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-xs sm:text-sm font-medium text-rose-900" role="alert">
+        <?= e((string) $flashError) ?>
+      </div>
+    <?php endif; ?>
+
+    <?php if (!empty($flashSuccess)): ?>
+      <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs sm:text-sm font-medium text-emerald-900" role="status">
+        <?= e((string) $flashSuccess) ?>
+      </div>
+    <?php endif; ?>
+
     <article class="bg-white rounded-2xl border border-slate-200 overflow-hidden">
       <?php if (!empty($rw['image'])): ?>
         <img
@@ -129,22 +141,56 @@ require __DIR__ . '/../partials/dashboard/volunteer-shell-start.php';
           </div>
         <?php endif; ?>
 
-        <!-- Kesiapan Penukaran Reward (akan disambungkan ke proses Redemption pada Modul 6) -->
-        <div class="pt-5 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div class="text-xs text-muted">
-            Saldo Anda: <strong class="text-ink"><?= e(number_format($myPoints, 0, ',', '.')) ?> Poin</strong> •
-            <?= $myPoints >= $price
-                ? '<span class="text-emerald-700 font-bold">Saldo poin mencukupi untuk menukarkan hadiah ini.</span>'
-                : '<span class="text-rose-700 font-bold">Butuh ' . number_format($price - $myPoints, 0, ',', '.') . ' poin lagi.</span>' ?>
-            <div class="mt-0.5">Fitur penukaran kode voucher akan aktif pada Modul Reward Redemption.</div>
+        <!-- Form Penukaran Reward (Redeem) -->
+        <?php
+        $maxUnit = 100;
+        if ($stockQty !== null) {
+            $maxUnit = min($maxUnit, $stockQty);
+        }
+        if ($rw['max_quantity_per_redemption'] !== null) {
+            $maxUnit = min($maxUnit, (int) $rw['max_quantity_per_redemption']);
+        }
+        $canRedeem = !$isOut && $myPoints >= $price && $maxUnit >= 1;
+        ?>
+        <div class="pt-5 border-t border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div class="text-xs text-muted space-y-0.5">
+            <div>
+              Saldo Anda: <strong class="text-ink"><?= e(number_format($myPoints, 0, ',', '.')) ?> Poin</strong> •
+              <?= $myPoints >= $price
+                  ? '<span class="text-emerald-700 font-bold">Saldo poin mencukupi untuk menukarkan hadiah ini.</span>'
+                  : '<span class="text-rose-700 font-bold">Butuh ' . number_format($price - $myPoints, 0, ',', '.') . ' poin lagi.</span>' ?>
+            </div>
+            <div>Kode voucher berlaku <strong><?= (int) ($rw['voucher_validity_days'] ?? 30) ?> hari</strong> setelah penukaran berhasil.</div>
           </div>
 
-          <button
-            type="button"
-            disabled
-            class="px-5 py-2.5 rounded-xl bg-bento text-muted text-xs sm:text-sm font-bold border border-slate-200 cursor-not-allowed shrink-0">
-            <?= $isOut ? 'Stok Habis' : 'Penukaran Segera Hadir' ?>
-          </button>
+          <?php if ($canRedeem): ?>
+            <form action="/dashboard/volunteer-reward-detail.php?id=<?= (int) ($rw['id'] ?? 0) ?>" method="POST" class="flex flex-wrap items-center gap-2.5 shrink-0">
+              <?= csrf_field() ?>
+              <input type="hidden" name="action" value="redeem" />
+              <label for="redeem-qty" class="text-xs font-bold text-ink">Jumlah Unit:</label>
+              <input
+                id="redeem-qty"
+                type="number"
+                name="quantity"
+                value="1"
+                min="1"
+                max="<?= $maxUnit ?>"
+                required
+                class="w-20 px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs sm:text-sm font-bold text-ink text-center focus:outline-none focus:ring-2 focus:ring-forest/30" />
+              <button
+                type="submit"
+                class="px-5 py-2.5 rounded-xl bg-forest text-white text-xs sm:text-sm font-semibold hover:bg-forest-hover transition-colors cursor-pointer shadow-xs">
+                Tukarkan Poin
+              </button>
+            </form>
+          <?php else: ?>
+            <button
+              type="button"
+              disabled
+              class="px-5 py-2.5 rounded-xl bg-bento text-muted text-xs sm:text-sm font-bold border border-slate-200 cursor-not-allowed shrink-0">
+              <?= $isOut ? 'Stok Habis' : 'Saldo Poin Belum Cukup' ?>
+            </button>
+          <?php endif; ?>
         </div>
       </div>
     </article>

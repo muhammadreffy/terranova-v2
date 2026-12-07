@@ -126,3 +126,4 @@ require_once __DIR__ . '/../src/Gamification/GamificationService.php';
 require_once __DIR__ . '/../src/Event/EventRegistrationRepository.php';
 require_once __DIR__ . '/../src/Reward/RewardCategoryRepository.php';
 require_once __DIR__ . '/../src/Reward/RewardRepository.php';
+require_once __DIR__ . '/../src/Reward/RewardRedemptionRepository.php';
