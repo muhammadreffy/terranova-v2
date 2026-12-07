@@ -16,7 +16,7 @@ $filterTabs = [
 $activeMenu       = 'users';
 $topbarTitle      = 'Manajemen Pengguna & Partner';
 $topbarSubtitle   = 'Pantau seluruh akun terdaftar dan kelola pembaruan profil bisnis Partner terverifikasi.';
-$topbarActionHtml = '<a href="/dashboard/admin.php#partner-applications-section" class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-ink text-xs font-semibold hover:bg-bento transition-colors">Antrean Pengajuan Mitra</a>';
+$topbarActionHtml = '<a href="/dashboard/admin-partner-applications.php" class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-ink text-xs font-semibold hover:bg-bento transition-colors">Antrean Pengajuan Mitra</a>';
 
 require __DIR__ . '/../partials/dashboard/admin-shell-start.php';
 ?>
