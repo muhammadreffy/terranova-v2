@@ -436,7 +436,13 @@ require __DIR__ . '/../partials/dashboard/admin-shell-start.php';
               <?php foreach ($editBdg['criteria'] as $c): ?>
                 <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2 text-xs">
                   <span class="font-semibold text-ink"><?= e($criteriaLabel($c)) ?></span>
-                  <form action="/dashboard/admin-gamification.php" method="POST" class="inline">
+                  <form
+                    action="/dashboard/admin-gamification.php"
+                    method="POST"
+                    class="inline"
+                    data-delete-confirm
+                    data-confirm-title="Hapus Kriteria Badge?"
+                    data-confirm-message="Kriteria '<?= e($criteriaLabel($c)) ?>' akan dihapus dari badge ini. Lanjutkan?">
                     <?= csrf_field() ?>
                     <input type="hidden" name="return_tab" value="badges" />
                     <input type="hidden" name="action" value="delete_criterion" />
@@ -454,14 +460,14 @@ require __DIR__ . '/../partials/dashboard/admin-shell-start.php';
                 <input type="hidden" name="badge_id" value="<?= (int) $editBdg['id'] ?>" />
                 <div class="text-[11px] font-bold text-ink">+ Tambah Kriteria Baru</div>
                 <select name="criteria_type" class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs text-ink">
-                  <option value="completed_events">completed_events</option>
-                  <option value="total_earned_points">total_earned_points</option>
-                  <option value="completed_events_in_category">completed_events_in_category</option>
+                  <option value="completed_events">Jumlah Kegiatan Selesai</option>
+                  <option value="total_earned_points">Total Poin Diperoleh</option>
+                  <option value="completed_events_in_category">Kegiatan Selesai di Kategori Tertentu</option>
                 </select>
                 <div class="grid grid-cols-2 gap-2">
                   <input type="number" name="threshold" min="1" required placeholder="Target (>0)" class="px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs text-ink" />
                   <select name="event_category_id" class="px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs text-ink">
-                    <option value="">-- Kategori Event --</option>
+                    <option value="">-- Kategori Kegiatan (khusus kriteria kategori) --</option>
                     <?php foreach ($evCats as $ec): ?>
                       <option value="<?= (int) $ec['id'] ?>"><?= e((string) $ec['name']) ?></option>
                     <?php endforeach; ?>

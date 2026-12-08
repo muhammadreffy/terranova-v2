@@ -12,44 +12,11 @@ require_once __DIR__ . '/../../includes/guards/auth_guard.php';
 $partnerRepo = new PartnerRepository($pdo);
 $userId      = (int) $_SESSION['user_id'];
 
-// Ubah jam UTC dari database jadi format tanggal WIB yang gampang dibaca
-$formatWibDateTime = static function (?string $utcTimestamp): string {
-    if ($utcTimestamp === null || trim($utcTimestamp) === '') {
-        return '-';
-    }
-
-    try {
-        $dt = new DateTimeImmutable($utcTimestamp, new DateTimeZone('UTC'));
-        $dt = $dt->setTimezone(new DateTimeZone('Asia/Jakarta'));
-
-        $months = [
-            1  => 'Januari',
-            2  => 'Februari',
-            3  => 'Maret',
-            4  => 'April',
-            5  => 'Mei',
-            6  => 'Juni',
-            7  => 'Juli',
-            8  => 'Agustus',
-            9  => 'September',
-            10 => 'Oktober',
-            11 => 'November',
-            12 => 'Desember',
-        ];
-
-        $monthName = $months[(int) $dt->format('n')] ?? $dt->format('F');
-
-        return sprintf('%s %s %s, %s WIB', $dt->format('d'), $monthName, $dt->format('Y'), $dt->format('H:i'));
-    } catch (Throwable) {
-        return '-';
-    }
-};
-
 // Proses kirim atau kirim ulang formulir pendaftaran mitra pakai pola Post-Redirect-Get (PRG)
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
     // Cek token CSRF dulu biar form-nya aman dan bukan kiriman palsu
     if (!verify_csrf_token($_POST['_csrf_token'] ?? null)) {
-        setFlashError('Token keamanan formulir tidak valid atau telah kedaluwarsa. Silakan coba lagi.');
+        setFlashError('Token keamanan tidak valid. Silakan coba lagi.');
         redirect('/dashboard/partner.php');
     }
 
@@ -71,7 +38,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
         setAuthModal(
             'login',
             'Akun Sudah Terverifikasi',
-            'Akun bisnis Anda sudah disetujui sebagai Partner TerraNova dan tidak memerlukan pengajuan ulang.',
+            'Akun bisnis Anda sudah disetujui sebagai Mitra Terranova dan tidak memerlukan pengajuan ulang.',
             'Mengerti'
         );
         redirect('/dashboard/partner.php');
@@ -213,8 +180,8 @@ $partnerApplication = [
     'postal_code'      => (string) ($profileRow['postal_code'] ?? ''),
     'website_url'      => (string) ($profileRow['website_url'] ?? ''),
     'social_media_url' => (string) ($profileRow['social_media_url'] ?? ''),
-    'submitted_at'     => $formatWibDateTime(isset($applicationRow['created_at']) ? (string) $applicationRow['created_at'] : null),
-    'reviewed_at'      => $formatWibDateTime(isset($applicationRow['reviewed_at']) ? (string) $applicationRow['reviewed_at'] : null),
+    'submitted_at'     => reward_format_wib(isset($applicationRow['created_at']) ? (string) $applicationRow['created_at'] : null),
+    'reviewed_at'      => reward_format_wib(isset($applicationRow['reviewed_at']) ? (string) $applicationRow['reviewed_at'] : null),
     'rejection_reason' => (string) ($applicationRow['rejection_reason'] ?? ''),
 ];
 
@@ -229,13 +196,18 @@ $partnerStats = [
 ];
 $partnerEvents = [];
 
-// Ambil statistik dan daftar event kalau akun mitra ini sudah resmi disetujui
+// Ambil statistik dan daftar kegiatan kalau akun mitra ini sudah resmi disetujui
 if ($applicationStatus === 'approved') {
     $partnerStats = $partnerRepo->getPartnerActiveStats($userId);
 
+    // Format jadwal kegiatan sesuai zona waktu masing-masing lokasi (WIB/WITA/WIT)
     $partnerEvents = array_map(
-        static function (array $row) use ($formatWibDateTime): array {
-            $row['start_at_formatted'] = $formatWibDateTime(isset($row['start_at']) ? (string) $row['start_at'] : null);
+        static function (array $row): array {
+            $tz = (string) ($row['timezone'] ?? 'Asia/Jakarta');
+            $row['start_at_formatted'] = event_format_local_datetime(
+                isset($row['start_at']) ? (string) $row['start_at'] : null,
+                $tz
+            );
 
             return $row;
         },
@@ -244,7 +216,7 @@ if ($applicationStatus === 'approved') {
 }
 
 $appName     = (string) ($appConfig['name'] ?? 'Terranova');
-$pageTitle   = 'Dashboard — ' . $appName;
+$pageTitle   = 'Dasbor Mitra — ' . $appName;
 $showNavbar  = false;
 $showFooter  = false;
 $pageScripts = ['/assets/js/dashboard/index.js'];

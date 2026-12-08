@@ -12,6 +12,7 @@ require_once __DIR__ . '/../../includes/guards/auth_guard.php';
 $regRepo = new EventRegistrationRepository($pdo);
 $userId  = (int) $_SESSION['user_id'];
 
+// Proses tombol batal daftar atau unggah bukti kehadiran pakai pola PRG
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
     $returnFilter = trim((string) ($_POST['return_filter'] ?? 'all'));
     $redirectUrl  = '/dashboard/volunteer-my-events.php'
@@ -49,13 +50,13 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
         try {
             $uploadedPath = attendance_handle_proof_upload($_FILES['proof_file'] ?? []);
             $regRepo->submitAttendanceProof((int) $regId, $userId, $uploadedPath);
-            setFlashSuccess('Bukti partisipasi berhasil diunggah dan sedang menunggu verifikasi penyelenggara.');
+            setFlashSuccess('Bukti kehadiran berhasil diunggah dan sedang menunggu verifikasi penyelenggara.');
         } catch (RuntimeException $exception) {
             attendance_delete_uploaded_proof($uploadedPath);
             setFlashError($exception->getMessage());
         } catch (Throwable) {
             attendance_delete_uploaded_proof($uploadedPath);
-            setFlashError('Terjadi kesalahan sistem saat mengunggah bukti partisipasi.');
+            setFlashError('Terjadi kesalahan sistem saat mengunggah bukti kehadiran.');
         }
         redirect($redirectUrl);
     }
@@ -68,6 +69,7 @@ $flash        = consumeFlash();
 $flashError   = isset($flash['error']) && is_string($flash['error']) ? $flash['error'] : null;
 $flashSuccess = isset($flash['success']) && is_string($flash['success']) ? $flash['success'] : null;
 
+// Filter tab status pendaftaran dari query string (?status=...)
 $requestedStatus = trim((string) ($_GET['status'] ?? 'all'));
 $statusFilter    = in_array($requestedStatus, EventRegistrationRepository::VALID_REGISTRATION_STATUSES, true)
     ? $requestedStatus
@@ -79,9 +81,7 @@ $registrations = array_map(
     static function (array $row): array {
         $tz = (string) ($row['timezone'] ?? 'Asia/Jakarta');
         $row['start_at_formatted']       = event_format_local_datetime((string) ($row['start_at'] ?? ''), $tz);
-        $row['end_at_formatted']         = event_format_local_datetime((string) ($row['end_at'] ?? ''), $tz);
         $row['proof_deadline_formatted'] = event_format_local_datetime((string) ($row['proof_submission_deadline'] ?? ''), $tz);
-        $row['timezone_label']           = event_timezone_label($tz);
 
         return $row;
     },
@@ -91,7 +91,7 @@ $registrations = array_map(
 extract(dashboard_volunteer_shell_data($pdo, $userId), EXTR_SKIP);
 
 $appName     = (string) ($appConfig['name'] ?? 'Terranova');
-$pageTitle   = 'Kegiatan Saya & Bukti Partisipasi — ' . $appName;
+$pageTitle   = 'Kegiatan Saya & Bukti Kehadiran — ' . $appName;
 $showNavbar  = false;
 $showFooter  = false;
 $pageScripts = ['/assets/js/dashboard/volunteer/index.js'];

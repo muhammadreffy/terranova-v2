@@ -113,8 +113,9 @@ class GamificationRepository
         try {
             $this->pdo->beginTransaction();
 
+            // Kunci baris akun user dengan FOR UPDATE biar saldo nggak bentrok kalau ada 2 transaksi barengan
             $stmtUser = $this->pdo->prepare(
-                'SELECT `u`.`id`, `u`.`email`, `u`.`points_balance`, `r`.`name` AS `role_name`
+                'SELECT `u`.`id`, `u`.`points_balance`, `r`.`name` AS `role_name`
                  FROM `users` AS `u`
                  INNER JOIN `roles` AS `r` ON `r`.`id` = `u`.`role_id`
                  WHERE `u`.`id` = :user_id
@@ -128,17 +129,19 @@ class GamificationRepository
                 throw new RuntimeException('Akun pengguna penerima penyesuaian tidak ditemukan.');
             }
             if ((string) $user['role_name'] !== 'User') {
-                throw new RuntimeException('Penyesuaian poin hanya dapat dilakukan untuk akun Volunteer (User).');
+                throw new RuntimeException('Penyesuaian poin hanya dapat dilakukan untuk akun Volunteer.');
             }
 
             $balanceBefore = (int) $user['points_balance'];
-            $balanceAfter  = $balanceBefore + $amount;
+            // Cek batas maksimal sebelum dijumlahkan biar aman dari integer overflow
+            if ($amount > 0 && $balanceBefore > (self::MAX_POINTS_LIMIT - $amount)) {
+                throw new RuntimeException('Saldo poin akhir melebihi batas operasional sistem.');
+            }
+
+            $balanceAfter = $balanceBefore + $amount;
 
             if ($balanceAfter < 0) {
                 throw new RuntimeException('Penyesuaian ditolak: saldo poin akhir tidak boleh bernilai negatif (saldo saat ini: ' . number_format($balanceBefore, 0, ',', '.') . ').');
-            }
-            if ($balanceAfter > self::MAX_POINTS_LIMIT) {
-                throw new RuntimeException('Saldo poin akhir melebihi batas operasional sistem.');
             }
 
             $stmtInsert = $this->pdo->prepare(
@@ -233,9 +236,7 @@ class GamificationRepository
         return $stmt->fetchAll();
     }
 
-    // =========================================================================
-    // MODUL 8: MASTER LEVEL & HISTORI LEVEL
-    // =========================================================================
+    // --- Bagian Master Level & Riwayat Kenaikan Level ---
 
     public function getAllLevelsWithUserCount(): array
     {
@@ -289,7 +290,7 @@ class GamificationRepository
             throw new RuntimeException('Data level tidak ditemukan.');
         }
 
-        // Level 1 (threshold 0) wajib aktif dan tetap bernilai 0 sesuai aturan 08-level-management.md
+        // Level 1 (batas 0 poin) wajib selalu aktif dan nilainya nggak boleh diubah dari 0
         if ((int) $existing['min_total_points'] === 0) {
             if ($minPoints !== 0) {
                 throw new RuntimeException('Minimum poin untuk Level 1 wajib tetap 0.');

@@ -47,7 +47,7 @@ $currentTz   = (string) ($eventData['timezone'] ?? 'Asia/Jakarta');
           required
           placeholder="Contoh: Penanaman 500 Mangrove Pesisir"
           value="<?= e((string) ($eventData['title'] ?? '')) ?>"
-          class="w-full px-4 py-3 rounded-xl bg-slate-50 border <?= !empty($errors['title']) ? 'border-rose-400' : 'border-slate-300' ?> text-sm text-ink focus:outline-none focus:bg-white focus:border-forest" />
+          class="w-full px-4 py-3 rounded-xl bg-white border <?= !empty($errors['title']) ? 'border-rose-400' : 'border-slate-200' ?> text-sm text-ink focus:outline-none focus:ring-2 focus:ring-forest/30" />
         <?php if (!empty($errors['title'])): ?>
           <p class="mt-1 text-xs font-medium text-rose-600"><?= e((string) $errors['title']) ?></p>
         <?php endif; ?>
@@ -61,9 +61,11 @@ $currentTz   = (string) ($eventData['timezone'] ?? 'Asia/Jakarta');
           id="ev-desc"
           name="description"
           rows="4"
+          minlength="20"
           required
           placeholder="Jelaskan tujuan, rangkaian acara, perlengkapan yang perlu dibawa volunteer, dan dampak lingkungannya..."
-          class="w-full px-4 py-3 rounded-xl bg-slate-50 border <?= !empty($errors['description']) ? 'border-rose-400' : 'border-slate-300' ?> text-sm text-ink focus:outline-none focus:bg-white focus:border-forest"><?= e((string) ($eventData['description'] ?? '')) ?></textarea>
+          class="w-full px-4 py-3 rounded-xl bg-white border <?= !empty($errors['description']) ? 'border-rose-400' : 'border-slate-200' ?> text-sm text-ink focus:outline-none focus:ring-2 focus:ring-forest/30"><?= e((string) ($eventData['description'] ?? '')) ?></textarea>
+        <p class="mt-1 text-[11px] text-muted">Minimal 20 karakter agar calon peserta memahami detail kegiatan.</p>
         <?php if (!empty($errors['description'])): ?>
           <p class="mt-1 text-xs font-medium text-rose-600"><?= e((string) $errors['description']) ?></p>
         <?php endif; ?>
@@ -74,11 +76,11 @@ $currentTz   = (string) ($eventData['timezone'] ?? 'Asia/Jakarta');
           Gambar Utama Kegiatan <?= empty($isEditMode) ? '<span class="text-rose-600">*</span>' : '<span class="text-xs font-normal text-muted">(Opsional saat edit)</span>' ?>
         </label>
         <?php if (!empty($eventData['image'])): ?>
-          <div class="mb-3 flex items-center gap-3 p-3 rounded-xl bg-slate-50 border border-black/8">
+          <div class="mb-3 flex items-center gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200">
             <img
               src="<?= e(asset((string) $eventData['image'])) ?>"
               alt="Banner kegiatan saat ini"
-              class="w-24 h-16 rounded-lg object-cover border border-black/10 shrink-0" />
+              class="w-24 h-16 rounded-lg object-cover border border-slate-200 shrink-0" />
             <div class="text-xs text-muted">
               <div class="font-bold text-ink">Gambar saat ini tersimpan</div>
               <div>Unggah file baru jika ingin menggantinya (JPG/PNG/WEBP, maks. 2 MB).</div>
@@ -91,7 +93,8 @@ $currentTz   = (string) ($eventData['timezone'] ?? 'Asia/Jakarta');
           type="file"
           accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
           <?= empty($isEditMode) ? 'required' : '' ?>
-          class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border <?= !empty($errors['image']) ? 'border-rose-400' : 'border-black/10' ?> text-xs sm:text-sm text-ink file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-bento file:text-forest hover:file:bg-lime-accent/40 cursor-pointer" />
+          class="w-full px-4 py-2.5 rounded-xl bg-white border <?= !empty($errors['image']) ? 'border-rose-400' : 'border-slate-200' ?> text-xs sm:text-sm text-ink file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-bento file:text-forest hover:file:bg-lime-accent/40 cursor-pointer" />
+        <p class="mt-1 text-[11px] text-muted">Format JPG, JPEG, PNG, atau WEBP (maks. 2 MB).</p>
         <?php if (!empty($errors['image'])): ?>
           <p class="mt-1 text-xs font-medium text-rose-600"><?= e((string) $errors['image']) ?></p>
         <?php endif; ?>
@@ -112,7 +115,7 @@ $currentTz   = (string) ($eventData['timezone'] ?? 'Asia/Jakarta');
               $cid       = (int) ($cat['id'] ?? 0);
               $isChecked = in_array($cid, $selectedCats, true);
               ?>
-              <label class="flex items-center gap-2.5 p-3 rounded-xl bg-slate-50 border border-black/8 hover:border-forest/40 cursor-pointer text-xs font-semibold text-ink">
+              <label class="flex items-center gap-2.5 p-3 rounded-xl bg-white border border-slate-200 hover:border-forest/40 cursor-pointer text-xs font-semibold text-ink">
                 <input
                   type="checkbox"
                   name="category_ids[]"
@@ -254,10 +257,12 @@ $currentTz   = (string) ($eventData['timezone'] ?? 'Asia/Jakarta');
     </div>
 
     <!-- Jadwal & Zona Waktu -->
-    <div class="pt-5 border-t border-black/6 space-y-4">
+    <div class="pt-5 border-t border-slate-200 space-y-4">
       <div>
         <h3 class="text-sm font-extrabold text-ink">Jadwal &amp; Zona Waktu Lokasi</h3>
-        <p class="text-xs text-muted mt-0.5">Masukkan waktu sesuai zona waktu lokasi kegiatan; sistem otomatis menyimpan dalam UTC.</p>
+        <p class="text-xs text-muted mt-0.5">
+          Masukkan jam sesuai zona waktu lokasi kegiatan (WIB/WITA/WIT). Aturan jadwal: Waktu Selesai harus setelah Waktu Mulai, Batas Pendaftaran maksimal sama dengan Waktu Mulai, dan Batas Bukti minimal sama dengan Waktu Mulai.
+        </p>
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -317,7 +322,7 @@ $currentTz   = (string) ($eventData['timezone'] ?? 'Asia/Jakarta');
 
         <div class="sm:col-span-3">
           <label for="ev-proof-deadline" class="block text-xs font-bold text-ink mb-1.5">
-            Batas Pengumpulan Bukti Partisipasi <span class="text-rose-600">*</span>
+            Batas Pengumpulan Bukti Kehadiran <span class="text-rose-600">*</span>
           </label>
           <input
             id="ev-proof-deadline"
@@ -344,8 +349,8 @@ $currentTz   = (string) ($eventData['timezone'] ?? 'Asia/Jakarta');
           type="submit"
           name="submit_mode"
           value="draft"
-          class="px-4 py-2.5 rounded-xl bg-bento border border-black/8 text-xs sm:text-sm font-bold text-ink hover:bg-lime-accent/40 transition-colors cursor-pointer">
-          Simpan sebagai Draft
+          class="px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-xs sm:text-sm font-bold text-ink hover:bg-bento transition-colors cursor-pointer">
+          Simpan sebagai Draf
         </button>
 
         <?php if ($formRole === 'Admin'): ?>
@@ -362,7 +367,7 @@ $currentTz   = (string) ($eventData['timezone'] ?? 'Asia/Jakarta');
             name="submit_mode"
             value="submit"
             class="px-5 py-2.5 rounded-xl bg-forest text-white text-xs sm:text-sm font-semibold hover:bg-forest-hover transition-colors cursor-pointer">
-            Ajukan ke Review Admin
+            Ajukan ke Tinjauan Admin
           </button>
         <?php endif; ?>
       </div>

@@ -2,27 +2,29 @@
 
 declare(strict_types=1);
 
+// Daftar reward milik Mitra lengkap dengan filter status, catatan penolakan, dan tombol aktif/nonaktif.
+
 $counts       = is_array($rewardCounts ?? null) ? $rewardCounts : [];
 $rewards      = is_array($rewardsList ?? null) ? $rewardsList : [];
 $activeFilter = is_string($statusFilter ?? null) ? $statusFilter : 'all';
 
 $filterTabs = [
     'all'      => ['label' => 'Semua', 'count' => (int) ($counts['total'] ?? 0)],
-    'Pending'  => ['label' => 'Pending', 'count' => (int) ($counts['Pending'] ?? 0)],
-    'Active'   => ['label' => 'Active', 'count' => (int) ($counts['Active'] ?? 0)],
-    'Rejected' => ['label' => 'Rejected', 'count' => (int) ($counts['Rejected'] ?? 0)],
-    'Inactive' => ['label' => 'Inactive', 'count' => (int) ($counts['Inactive'] ?? 0)],
+    'Pending'  => ['label' => 'Menunggu Tinjauan', 'count' => (int) ($counts['Pending'] ?? 0)],
+    'Active'   => ['label' => 'Aktif', 'count' => (int) ($counts['Active'] ?? 0)],
+    'Rejected' => ['label' => 'Ditolak', 'count' => (int) ($counts['Rejected'] ?? 0)],
+    'Inactive' => ['label' => 'Nonaktif', 'count' => (int) ($counts['Inactive'] ?? 0)],
 ];
 
 $activeMenu       = 'rewards';
 $topbarTitle      = 'Reward Mitra Saya';
-$topbarSubtitle   = 'Kelola penawaran reward mitra Anda, pantau status review Admin, serta atur harga dan stok.';
+$topbarSubtitle   = 'Kelola penawaran reward mitra Anda, pantau tinjauan Admin, serta atur harga poin dan stok.';
 $topbarActionHtml = '<a href="/dashboard/partner-reward-form.php" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-forest text-white text-xs sm:text-sm font-semibold hover:bg-forest-hover transition-colors"><span>+ Ajukan Reward Baru</span></a>';
 
 require __DIR__ . '/../partials/dashboard/partner-shell-start.php';
 ?>
     <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-xs text-muted">
-      <a href="/dashboard/partner.php" class="font-semibold hover:text-forest transition-colors">Dasbor Partner</a>
+      <a href="/dashboard/partner.php" class="font-semibold hover:text-forest transition-colors">Dasbor Mitra</a>
       <span aria-hidden="true">/</span>
       <span class="font-semibold text-ink">Reward Saya</span>
     </nav>
@@ -92,7 +94,7 @@ require __DIR__ . '/../partials/dashboard/partner-shell-start.php';
                 <div class="min-w-0">
                   <div class="flex flex-wrap items-center gap-2">
                     <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wide <?= $badgeCls ?>">
-                      <?= e($rwStatus === 'Pending' ? 'Pending Review Admin' : $rwStatus) ?>
+                      <?= e(reward_status_label($rwStatus)) ?>
                     </span>
                     <span class="px-2 py-0.5 rounded-md bg-bento text-forest text-[10px] font-bold">
                       <?= e((string) ($rw['category_name'] ?? '-')) ?>
@@ -121,14 +123,23 @@ require __DIR__ . '/../partials/dashboard/partner-shell-start.php';
                 </a>
 
                 <?php if (in_array($rwStatus, ['Active', 'Inactive'], true)): ?>
-                  <form action="/dashboard/partner-rewards.php" method="POST" class="inline">
+                  <form
+                    action="/dashboard/partner-rewards.php"
+                    method="POST"
+                    class="inline"
+                    data-delete-confirm
+                    data-confirm-title="<?= $rwStatus === 'Active' ? 'Nonaktifkan Reward?' : 'Aktifkan Reward?' ?>"
+                    data-confirm-message="<?= $rwStatus === 'Active'
+                        ? 'Reward ini akan disembunyikan sementara dari Katalog Volunteer (kode voucher yang sudah terbit tetap berlaku).'
+                        : 'Reward ini akan ditampilkan kembali di Katalog Volunteer untuk ditukarkan dengan poin.' ?>"
+                    data-confirm-button="<?= $rwStatus === 'Active' ? 'Ya, Nonaktifkan' : 'Ya, Aktifkan' ?>">
                     <?= csrf_field() ?>
                     <input type="hidden" name="action" value="toggle_active" />
                     <input type="hidden" name="reward_id" value="<?= $rwId ?>" />
                     <input type="hidden" name="return_filter" value="<?= e($activeFilter) ?>" />
                     <button
                       type="submit"
-                      class="px-3.5 py-2 rounded-xl bg-bento text-forest text-xs font-semibold hover:bg-lime-accent/40 transition-colors cursor-pointer">
+                      class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-ink text-xs font-semibold hover:bg-bento transition-colors cursor-pointer">
                       <?= $rwStatus === 'Active' ? 'Nonaktifkan' : 'Aktifkan' ?>
                     </button>
                   </form>

@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+// Halaman utama dasbor Admin: ringkasan metrik ekosistem, antrean tinjauan, dan pintasan operasional.
+
 $counts = is_array($partnerCounts ?? null) ? $partnerCounts : [
     'pending'  => 0,
     'approved' => 0,
@@ -23,13 +25,16 @@ $kpi = is_array($kpiSummary ?? null) ? $kpiSummary : [
     'pending_official_submissions' => 0,
 ];
 
-$totalPendingQueue = (int) $counts['pending'] + (int) $kpi['pending_events'] + (int) $kpi['pending_rewards'];
+$totalPendingQueue = (int) $counts['pending']
+    + (int) $kpi['pending_events']
+    + (int) $kpi['pending_rewards']
+    + (int) ($kpi['pending_official_submissions'] ?? 0);
 
 $activeMenu       = 'dashboard';
 $topbarTitle      = 'Dasbor Admin';
-$topbarSubtitle   = 'Pengawasan ekosistem, moderasi kegiatan & reward, dan manajemen gamifikasi Terranova.';
+$topbarSubtitle   = 'Pengawasan ekosistem, moderasi kegiatan dan reward, serta manajemen gamifikasi Terranova.';
 $topbarActionHtml = '<a href="/dashboard/admin-event-form.php" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-forest text-white text-xs sm:text-sm font-semibold shadow-xs hover:bg-forest-hover transition-all">'
-    . '<span>+ Buat Event Resmi</span></a>'
+    . '<span>+ Buat Kegiatan Resmi</span></a>'
     . '<a href="/dashboard/admin-reward-form.php" class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white text-ink text-xs sm:text-sm font-semibold border border-slate-200 shadow-2xs hover:bg-bento transition-all">'
     . '<span>+ Buat Reward Resmi</span></a>';
 
@@ -41,6 +46,11 @@ require __DIR__ . '/../partials/dashboard/admin-shell-start.php';
           <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 3.75h.008v.008H12v-.008Z" />
         </svg>
         <p class="text-xs sm:text-sm font-medium text-rose-900"><?= e($flashErr) ?></p>
+      </div>
+    <?php endif; ?>
+    <?php if (!empty($flashSuccess)): ?>
+      <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs sm:text-sm font-medium text-emerald-900" role="status">
+        <?= e((string) $flashSuccess) ?>
       </div>
     <?php endif; ?>
     <section
@@ -74,7 +84,7 @@ require __DIR__ . '/../partials/dashboard/admin-shell-start.php';
             <?= e(number_format((int) $kpi['total_users'], 0, ',', '.')) ?> Akun
           </div>
           <p class="mt-1 text-xs text-muted">
-            <?= e(number_format((int) $kpi['volunteer_count'], 0, ',', '.')) ?> Volunteer • <?= e(number_format((int) $kpi['partner_count'], 0, ',', '.')) ?> Partner Terverifikasi
+            <?= e(number_format((int) $kpi['volunteer_count'], 0, ',', '.')) ?> Volunteer • <?= e(number_format((int) $kpi['partner_count'], 0, ',', '.')) ?> Mitra Terverifikasi
           </p>
         </div>
       </div>
@@ -106,7 +116,7 @@ require __DIR__ . '/../partials/dashboard/admin-shell-start.php';
             <?= e(number_format($totalPendingQueue, 0, ',', '.')) ?> Pengajuan
           </div>
           <p class="mt-1 text-xs text-muted">
-            <?= (int) $counts['pending'] ?> Partner, <?= (int) $kpi['pending_events'] ?> Event, <?= (int) $kpi['pending_rewards'] ?> Reward Pending
+            <?= (int) $counts['pending'] ?> Mitra, <?= (int) $kpi['pending_events'] ?> Kegiatan, <?= (int) $kpi['pending_rewards'] ?> Reward, <?= (int) ($kpi['pending_official_submissions'] ?? 0) ?> Bukti
           </p>
         </div>
       </div>
@@ -115,7 +125,7 @@ require __DIR__ . '/../partials/dashboard/admin-shell-start.php';
         class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-2xs flex flex-col justify-between">
         <div class="flex items-center justify-between gap-2">
           <span
-            class="text-xs font-bold uppercase tracking-wider text-muted">Kegiatan Published</span>
+            class="text-xs font-bold uppercase tracking-wider text-muted">Kegiatan Terbit</span>
           <div
             class="w-9 h-9 rounded-xl bg-bento text-forest flex items-center justify-center shrink-0">
             <svg

@@ -9,16 +9,13 @@ require_once __DIR__ . '/../../includes/bootstrap.php';
 $requiredRole = 'Partner';
 require_once __DIR__ . '/../../includes/guards/auth_guard.php';
 
-$partnerRepo    = new PartnerRepository($pdo);
 $redemptionRepo = new RewardRedemptionRepository($pdo);
 $userId         = (int) $_SESSION['user_id'];
 
-$context = $partnerRepo->getOnboardingContext($userId);
-if ($context['role_name'] !== 'Partner' || $context['status'] !== 'approved') {
-    setFlashError('Fitur verifikasi kode reward hanya tersedia setelah pengajuan mitra Anda disetujui Admin.');
-    redirect('/dashboard/partner.php');
-}
+// Pastikan akun mitra sudah disetujui Admin
+dashboard_partner_require_approved($pdo, $userId, 'Fitur verifikasi kode reward hanya tersedia setelah pengajuan mitra Anda disetujui Admin.');
 
+// Proses tombol verifikasi kode voucher pakai pola PRG
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
     $returnFilter = trim((string) ($_POST['return_filter'] ?? 'all'));
     $returnSearch = trim((string) ($_POST['return_search'] ?? ''));
@@ -45,7 +42,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
     try {
         $result = $redemptionRepo->verifyRedemptionItem((int) $itemId, $userId, 'Partner');
         setFlashSuccess(sprintf(
-            'Kode %s (%s) berhasil diverifikasi dan ditandai terpakai (Used).',
+            'Kode %s (%s) berhasil diverifikasi dan ditandai sudah dipakai.',
             (string) $result['code'],
             (string) $result['reward_name']
         ));

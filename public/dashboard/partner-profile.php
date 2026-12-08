@@ -12,10 +12,8 @@ require_once __DIR__ . '/../../includes/guards/auth_guard.php';
 $partnerRepo = new PartnerRepository($pdo);
 $userId      = (int) $_SESSION['user_id'];
 
-$context = $partnerRepo->getOnboardingContext($userId);
-if ($context['role_name'] !== 'Partner' || $context['status'] !== 'approved') {
-    redirect('/dashboard/partner.php');
-}
+// Pastikan akun mitra sudah disetujui sebelum lihat profil bisnis
+dashboard_partner_require_approved($pdo, $userId);
 
 $partnerProfile = $partnerRepo->findPartnerProfileForAdmin($userId);
 if ($partnerProfile === null) {

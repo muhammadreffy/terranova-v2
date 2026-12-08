@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-// Halaman tentang aplikasi (Architecture Overview).
+// Halaman tentang Terranova (visi, alur ekosistem, dan cara kerja platform).
 
 require_once __DIR__ . '/../includes/bootstrap.php';
 
 $appName    = (string) ($appConfig['name'] ?? 'Terranova');
-$pageTitle  = 'Architecture Overview — ' . $appName;
+$pageTitle  = 'Tentang Kami — ' . $appName;
 $showNavbar = true;
 $showFooter = true;
 

@@ -164,7 +164,7 @@ require __DIR__ . '/../partials/dashboard/admin-shell-start.php';
                       </div>
                     <?php else: ?>
                       <div class="font-bold text-forest">
-                        <?= e(number_format((int) ($u['points_balance'] ?? 0), 0, ',', '.')) ?> Poin • <?= e((string) ($u['level_name'] ?? 'Seedling')) ?>
+                        <?= e(number_format((int) ($u['points_balance'] ?? 0), 0, ',', '.')) ?> Poin • <?= e((string) ($u['level_name'] ?? 'Tunas Hijau')) ?>
                       </div>
                       <div class="text-[11px] text-muted">
                         <?= $fullName !== '' ? 'Profil lengkap' : 'Profil belum lengkap' ?>

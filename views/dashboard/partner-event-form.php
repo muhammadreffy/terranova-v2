@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+// Formulir pengajuan/edit kegiatan lingkungan untuk Mitra.
+
 $formRole      = 'Partner';
 $formActionUrl = '/dashboard/partner-event-form.php';
 $cancelUrl     = '/dashboard/partner-events.php';
@@ -9,13 +11,13 @@ $cancelUrl     = '/dashboard/partner-events.php';
 $activeMenu       = 'events';
 $topbarTitle      = !empty($isEditMode) ? 'Edit Kegiatan Mitra' : 'Ajukan Kegiatan Lingkungan Baru';
 $topbarSubtitle   = 'Kegiatan yang diajukan akan ditinjau Admin sebelum dipublikasikan ke Volunteer.';
-$topbarActionHtml = '<a href="/dashboard/partner-events.php" class="px-3.5 py-2 rounded-xl bg-bento text-forest text-xs font-bold hover:bg-lime-accent/40 transition-colors">Kembali ke Daftar</a>';
+$topbarActionHtml = '<a href="/dashboard/partner-events.php" class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-ink text-xs font-bold hover:bg-bento transition-colors">Kembali ke Daftar</a>';
 
 require __DIR__ . '/../partials/dashboard/partner-shell-start.php';
 ?>
   <div class="max-w-4xl space-y-6">
     <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-xs text-muted">
-      <a href="/dashboard/partner.php" class="font-semibold hover:text-forest transition-colors">Dasbor Partner</a>
+      <a href="/dashboard/partner.php" class="font-semibold hover:text-forest transition-colors">Dasbor Mitra</a>
       <span aria-hidden="true">/</span>
       <a href="/dashboard/partner-events.php" class="font-semibold hover:text-forest transition-colors">Kegiatan Saya</a>
       <span aria-hidden="true">/</span>

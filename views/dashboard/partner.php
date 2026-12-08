@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+// Halaman utama Mitra: tampilkan dasbor operasional kalau sudah disetujui, atau form pendaftaran mitra kalau belum.
+
 $statusCurrent = $applicationStatus ?? 'not_submitted';
 $isApproved    = $statusCurrent === 'approved';
 $isPending     = $statusCurrent === 'pending';
@@ -13,7 +15,7 @@ $oldValues     = is_array($oldInput ?? null) ? $oldInput : [];
 $rawBusinessName     = trim((string) ($appData['business_name'] ?? ''));
 $businessNameDisplay = $rawBusinessName !== ''
     ? $rawBusinessName
-    : ($isApproved ? 'Mitra TerraNova' : 'Calon Mitra Bisnis');
+    : ($isApproved ? 'Mitra Terranova' : 'Calon Mitra Bisnis');
 
 $pStats = is_array($partnerStats ?? null) ? $partnerStats : [
     'total_events'              => 0,
@@ -27,10 +29,10 @@ $pStats = is_array($partnerStats ?? null) ? $partnerStats : [
 $myEvents = is_array($partnerEvents ?? null) ? $partnerEvents : [];
 
 $activeMenu       = 'dashboard';
-$topbarTitle      = $isApproved ? 'Dasbor Partner' : 'Onboarding Mitra TerraNova';
+$topbarTitle      = $isApproved ? 'Dasbor Mitra' : 'Pendaftaran Mitra Terranova';
 $topbarSubtitle   = $isApproved
-    ? 'Kelola kegiatan lingkungan, verifikasi bukti peserta, dan kode reward mitra.'
-    : 'Lengkapi profil bisnis dan pantau verifikasi pengajuan sebelum mengelola kegiatan & reward.';
+    ? 'Kelola kegiatan lingkungan, verifikasi bukti kehadiran, dan kode voucher mitra.'
+    : 'Lengkapi profil bisnis dan pantau verifikasi pengajuan sebelum mengelola kegiatan dan reward.';
 $topbarActionHtml = $isApproved
     ? '<a href="/dashboard/partner-event-form.php" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-forest text-white text-xs sm:text-sm font-semibold shadow-xs hover:bg-forest-hover transition-all"><span>+ Ajukan Kegiatan Baru</span></a>'
     : '';
@@ -43,6 +45,11 @@ require __DIR__ . '/../partials/dashboard/partner-shell-start.php';
           <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 3.75h.008v.008H12v-.008Z" />
         </svg>
         <p class="text-xs sm:text-sm font-medium text-rose-900"><?= e((string) $flashError) ?></p>
+      </div>
+    <?php endif; ?>
+    <?php if (!empty($flashSuccess)): ?>
+      <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs sm:text-sm font-medium text-emerald-900" role="status">
+        <?= e((string) $flashSuccess) ?>
       </div>
     <?php endif; ?>
     <?php if ($isApproved): ?>
@@ -249,7 +256,7 @@ require __DIR__ . '/../partials/dashboard/partner-shell-start.php';
             class="text-2xl sm:text-3xl font-extrabold text-ink tracking-tight">
             <?= e(number_format((int) $pStats['used_reward_items_count'], 0, ',', '.')) ?> Unit
           </div>
-          <p class="mt-1 text-xs text-muted">Status Used di lokasi mitra</p>
+          <p class="mt-1 text-xs text-muted">Sudah ditukar di lokasi mitra</p>
         </div>
       </div>
     </section>
@@ -261,7 +268,7 @@ require __DIR__ . '/../partials/dashboard/partner-shell-start.php';
         class="lg:col-span-8 bg-white rounded-2xl p-6 border border-slate-200 flex flex-col justify-between">
         <div>
           <div
-            class="flex items-center justify-between gap-2 pb-4 border-b border-gray-100">
+            class="flex items-center justify-between gap-2 pb-4 border-b border-slate-100">
             <div>
               <h2 class="text-base sm:text-lg font-extrabold text-ink tracking-tight">
                 Kegiatan Lingkungan Terbaru
@@ -279,7 +286,7 @@ require __DIR__ . '/../partials/dashboard/partner-shell-start.php';
 
           <div class="mt-4 space-y-3">
             <?php if (empty($myEvents)): ?>
-              <div class="p-8 rounded-2xl bg-slate-50 border border-slate-200 text-center">
+              <div class="p-8 rounded-2xl bg-white border border-slate-200 text-center">
                 <p class="text-sm font-bold text-ink">Belum ada kegiatan lingkungan</p>
                 <p class="mt-1 text-xs text-muted">
                   Ajukan kegiatan lingkungan pertama Anda agar volunteer dapat mendaftar dan berpartisipasi.
@@ -313,7 +320,7 @@ require __DIR__ . '/../partials/dashboard/partner-shell-start.php';
                       </div>
                     </div>
                     <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold shrink-0 <?= $evBadge ?>">
-                      <?= e($evStatus === 'Pending' ? 'Pending Tinjauan Admin' : $evStatus) ?>
+                      <?= e(event_status_label($evStatus)) ?>
                     </span>
                   </div>
                   <?php if ($evStatus === 'Rejected' && !empty($ev['rejection_reason'])): ?>
@@ -644,13 +651,14 @@ require __DIR__ . '/../partials/dashboard/partner-shell-start.php';
                 id="description"
                 name="description"
                 rows="4"
+                minlength="30"
                 required
-                placeholder="Jelaskan profil singkat bisnis/komunitas Anda beserta rencana kegiatan lingkungan atau reward yang ingin dikolaborasikan di TerraNova..."
-                class="w-full px-4 py-3 rounded-xl bg-slate-50 border <?= !empty($errors['description']) ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-500/15' : 'border-slate-300 focus:border-forest focus:ring-forest/10' ?> text-sm font-medium text-ink placeholder:text-muted/60 focus:outline-none focus:bg-white focus:ring-3 transition-all"><?= e((string) ($formValues['description'] ?? '')) ?></textarea>
+                placeholder="Jelaskan profil singkat bisnis/komunitas Anda beserta rencana kegiatan lingkungan atau reward yang ingin dikolaborasikan di Terranova..."
+                class="w-full px-4 py-3 rounded-xl bg-white border <?= !empty($errors['description']) ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-500/15' : 'border-slate-200 focus:border-forest focus:ring-forest/10' ?> text-sm font-medium text-ink placeholder:text-muted/60 focus:outline-none focus:ring-3 transition-all"><?= e((string) ($formValues['description'] ?? '')) ?></textarea>
               <?php if (!empty($errors['description'])): ?>
                 <p class="mt-1.5 text-xs font-medium text-rose-600"><?= e((string) $errors['description']) ?></p>
               <?php else: ?>
-                <p class="mt-1.5 text-[11px] text-muted">Sertakan gambaran bentuk kegiatan aksi lingkungan atau mekanisme penukaran reward di lokasi mitra.</p>
+                <p class="mt-1.5 text-[11px] text-muted">Minimal 30 karakter. Sertakan gambaran bentuk kegiatan lingkungan atau mekanisme penukaran reward di lokasi mitra.</p>
               <?php endif; ?>
             </div>
           </div>

@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+// Halaman detail satu kegiatan untuk Volunteer: info lokasi, jadwal lokal, kuota, dan tombol daftar/batal.
+
 $ev           = is_array($event ?? null) ? $event : [];
 $categories   = is_array($ev['categories'] ?? null) ? $ev['categories'] : [];
 $regCtx       = is_array($regContext ?? null) ? $regContext : [];
@@ -18,7 +20,7 @@ $cannotReason = is_string($regCtx['cannot_register_reason'] ?? null) ? $regCtx['
 $activeMenu       = 'explore_events';
 $topbarTitle      = 'Detail Kegiatan Lingkungan';
 $topbarSubtitle   = 'Informasi lengkap jadwal, lokasi, dan poin apresiasi kegiatan.';
-$topbarActionHtml = '<a href="/dashboard/volunteer-events.php" class="px-3.5 py-2 rounded-xl bg-bento text-forest text-xs font-bold hover:bg-lime-accent/40 transition-colors">Kembali ke Katalog</a>';
+$topbarActionHtml = '<a href="/dashboard/volunteer-events.php" class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-ink text-xs font-bold hover:bg-bento transition-colors">Kembali ke Katalog</a>';
 
 require __DIR__ . '/../partials/dashboard/volunteer-shell-start.php';
 ?>
@@ -51,17 +53,18 @@ require __DIR__ . '/../partials/dashboard/volunteer-shell-start.php';
       <?php endif; ?>
 
       <div class="p-6 sm:p-8 space-y-6">
-        <div class="flex flex-wrap items-start justify-between gap-4 pb-5 border-b border-gray-100">
+        <?php $isOfficialEv = ((string) ($ev['creator_role'] ?? '')) === 'Admin'; ?>
+        <div class="flex flex-wrap items-start justify-between gap-4 pb-5 border-b border-slate-100">
           <div class="space-y-2">
             <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-md text-[11px] font-extrabold uppercase <?= $isOfficialEv ? 'bg-forest text-lime-accent' : 'bg-sky-50 text-sky-900 border border-sky-200' ?>">
+                <?= $isOfficialEv ? 'Resmi Terranova' : 'Kegiatan Mitra' ?>
+              </span>
               <?php foreach ($categories as $cat): ?>
                 <span class="px-2.5 py-0.5 rounded-md bg-bento text-forest text-[11px] font-extrabold uppercase">
                   <?= e((string) ($cat['name'] ?? '-')) ?>
                 </span>
               <?php endforeach; ?>
-              <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-900 text-[11px] font-bold">
-                Published
-              </span>
             </div>
 
             <h2 class="text-xl sm:text-2xl font-extrabold text-ink tracking-tight">
@@ -73,7 +76,7 @@ require __DIR__ . '/../partials/dashboard/volunteer-shell-start.php';
           </div>
 
           <div class="px-4 py-3 rounded-2xl bg-forest text-white text-center shrink-0">
-            <div class="text-[11px] font-bold uppercase tracking-wider text-lime-accent">Reward</div>
+            <div class="text-[11px] font-bold uppercase tracking-wider text-lime-accent">Apresiasi</div>
             <div class="text-xl font-extrabold">+<?= e(number_format((int) ($ev['points'] ?? 0), 0, ',', '.')) ?> Poin</div>
           </div>
         </div>
@@ -118,12 +121,12 @@ require __DIR__ . '/../partials/dashboard/volunteer-shell-start.php';
         </div>
 
         <!-- Panel Pendaftaran & Status Partisipasi Kegiatan -->
-        <div class="pt-5 border-t border-black/6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="pt-5 border-t border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-4">
           <?php if ($activeReg !== null): ?>
             <div class="space-y-1">
               <div class="flex flex-wrap items-center gap-2">
                 <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-900 text-[11px] font-extrabold uppercase">
-                  Terdaftar (Registered)
+                  Terdaftar
                 </span>
                 <span class="text-xs text-muted">
                   Jatah pendaftaran terpakai: <strong class="font-bold text-ink"><?= $usedAttempts ?>/2</strong>
@@ -147,7 +150,8 @@ require __DIR__ . '/../partials/dashboard/volunteer-shell-start.php';
                   method="POST"
                   data-delete-confirm
                   data-confirm-title="Batalkan Pendaftaran?"
-                  data-confirm-message="Pembatalan sendiri sebelum kegiatan dimulai tetap memakan 1 dari maksimal 2 jatah pendaftaran Anda untuk kegiatan ini. Yakin ingin membatalkan?">
+                  data-confirm-message="Pembatalan sendiri sebelum kegiatan dimulai tetap memakan 1 dari maksimal 2 jatah pendaftaran Anda untuk kegiatan ini. Yakin ingin membatalkan?"
+                  data-confirm-button="Ya, Batalkan">
                   <?= csrf_field() ?>
                   <input type="hidden" name="action" value="cancel" />
                   <input type="hidden" name="registration_id" value="<?= (int) $activeReg['id'] ?>" />
@@ -185,7 +189,7 @@ require __DIR__ . '/../partials/dashboard/volunteer-shell-start.php';
                 <span class="text-xs font-bold text-ink">Status Pendaftaran:</span>
                 <?php if ($latestReg !== null): ?>
                   <span class="px-2.5 py-0.5 rounded-full bg-bento text-ink text-[11px] font-bold">
-                    Riwayat Terakhir: <?= e((string) $latestReg['status']) ?>
+                    Riwayat Terakhir: <?= e(registration_status_label((string) $latestReg['status'])) ?>
                   </span>
                 <?php endif; ?>
               </div>
@@ -204,7 +208,7 @@ require __DIR__ . '/../partials/dashboard/volunteer-shell-start.php';
               <button
                 type="button"
                 disabled
-                class="px-5 py-2.5 rounded-xl bg-bento text-muted text-xs sm:text-sm font-bold border border-slate-200 cursor-not-allowed shrink-0">
+                class="px-5 py-2.5 rounded-xl bg-slate-100 text-muted text-xs sm:text-sm font-bold border border-slate-200 cursor-not-allowed shrink-0">
                 <?= $isFull ? 'Kuota Penuh' : 'Tidak Dapat Mendaftar' ?>
               </button>
             <?php endif; ?>

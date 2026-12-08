@@ -9,16 +9,12 @@ require_once __DIR__ . '/../../includes/bootstrap.php';
 $requiredRole = 'Partner';
 require_once __DIR__ . '/../../includes/guards/auth_guard.php';
 
-$partnerRepo = new PartnerRepository($pdo);
-$rewardRepo  = new RewardRepository($pdo);
-$catRepo     = new RewardCategoryRepository($pdo);
-$userId      = (int) $_SESSION['user_id'];
+$rewardRepo = new RewardRepository($pdo);
+$catRepo    = new RewardCategoryRepository($pdo);
+$userId     = (int) $_SESSION['user_id'];
 
-$context = $partnerRepo->getOnboardingContext($userId);
-if ($context['role_name'] !== 'Partner' || $context['status'] !== 'approved') {
-    setFlashError('Fitur manajemen reward hanya tersedia setelah pengajuan mitra Anda disetujui Admin.');
-    redirect('/dashboard/partner.php');
-}
+// Pastikan akun mitra sudah disetujui Admin sebelum boleh buat atau edit reward
+dashboard_partner_require_approved($pdo, $userId, 'Fitur manajemen reward hanya tersedia setelah pengajuan mitra Anda disetujui Admin.');
 
 $rewardId = filter_var($_GET['id'] ?? ($_POST['reward_id'] ?? null), FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
 $reward   = $rewardId !== false ? $rewardRepo->findByIdWithDetails((int) $rewardId) : null;

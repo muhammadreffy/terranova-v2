@@ -280,8 +280,9 @@ class PartnerRepository
             // Mulai transaksi biar status pengajuan dan perubahan role user berubah barengan
             $this->pdo->beginTransaction();
 
+            // Kunci baris pengajuan dengan FOR UPDATE biar nggak bentrok kalau 2 admin proses bersamaan
             $stmtApp = $this->pdo->prepare(
-                'SELECT `id`, `user_id`, `status`
+                'SELECT `id`, `status`
                  FROM `partner_applications`
                  WHERE `id` = :id
                  LIMIT 1
@@ -308,7 +309,7 @@ class PartnerRepository
             $userRow = $stmtUserCheck->fetch();
 
             if ($userRow === false || (string) $userRow['account_type'] !== 'business') {
-                throw new RuntimeException('Akun pendaftar tidak valid atau bukan akun bertipe business.');
+                throw new RuntimeException('Akun pendaftar tidak valid atau bukan akun bisnis.');
             }
 
             $stmtRole = $this->pdo->prepare('SELECT `id` FROM `roles` WHERE `name` = :name LIMIT 1');
@@ -359,8 +360,9 @@ class PartnerRepository
             // Mulai transaksi biar data penolakan tersimpan rapi
             $this->pdo->beginTransaction();
 
+            // Kunci baris pengajuan dengan FOR UPDATE biar nggak bentrok kalau 2 admin proses bersamaan
             $stmtApp = $this->pdo->prepare(
-                'SELECT `id`, `user_id`, `status`
+                'SELECT `id`, `status`
                  FROM `partner_applications`
                  WHERE `id` = :id
                  LIMIT 1

@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+// Halaman Mitra untuk melihat daftar peserta terdaftar dan memeriksa bukti kehadiran kegiatan miliknya.
+
 $counts         = is_array($submissionCounts ?? null) ? $submissionCounts : [];
 $subList        = is_array($submissions ?? null) ? $submissions : [];
 $partList       = is_array($participants ?? null) ? $participants : [];
@@ -21,12 +23,12 @@ $filterTabs = [
 $activeMenu       = 'attendance';
 $topbarTitle      = 'Peserta & Verifikasi Bukti Hadir';
 $topbarSubtitle   = 'Periksa dokumentasi kehadiran peserta pada kegiatan milik mitra Anda.';
-$topbarActionHtml = '<a href="/dashboard/partner-events.php" class="px-3.5 py-2 rounded-xl bg-bento text-forest text-xs font-bold hover:bg-lime-accent/40 transition-colors">Kembali ke Kegiatan Saya</a>';
+$topbarActionHtml = '<a href="/dashboard/partner-events.php" class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-ink text-xs font-bold hover:bg-bento transition-colors">Kembali ke Kegiatan Saya</a>';
 
 require __DIR__ . '/../partials/dashboard/partner-shell-start.php';
 ?>
     <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-xs text-muted">
-      <a href="/dashboard/partner.php" class="font-semibold hover:text-forest transition-colors">Dasbor Partner</a>
+      <a href="/dashboard/partner.php" class="font-semibold hover:text-forest transition-colors">Dasbor Mitra</a>
       <span aria-hidden="true">/</span>
       <span class="font-semibold text-ink">Peserta &amp; Bukti Hadir</span>
     </nav>
@@ -77,13 +79,13 @@ require __DIR__ . '/../partials/dashboard/partner-shell-start.php';
           <option value="0">Semua Kegiatan Saya</option>
           <?php foreach ($eventOptions as $opt): ?>
             <option value="<?= (int) $opt['id'] ?>" <?= $selectedEvent === (int) $opt['id'] ? 'selected' : '' ?>>
-              <?= e((string) $opt['title']) ?> (<?= e((string) $opt['status']) ?>)
+              <?= e((string) $opt['title']) ?> (<?= e(event_status_label((string) $opt['status'])) ?>)
             </option>
           <?php endforeach; ?>
         </select>
         <button
           type="submit"
-          class="px-3.5 py-2 rounded-xl bg-bento text-forest text-xs font-bold hover:bg-lime-accent/40 transition-colors cursor-pointer">
+          class="px-3.5 py-2 rounded-xl bg-forest text-white text-xs font-semibold hover:bg-forest-hover transition-colors cursor-pointer">
           Terapkan
         </button>
       </form>
@@ -140,7 +142,7 @@ require __DIR__ . '/../partials/dashboard/partner-shell-start.php';
                 <div class="space-y-1.5 min-w-0">
                   <div class="flex flex-wrap items-center gap-2">
                     <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wide <?= $badgeCls ?>">
-                      <?= e($subStatus) ?>
+                      <?= e(submission_status_label($subStatus)) ?>
                     </span>
                     <span class="px-2 py-0.5 rounded-md bg-bento text-forest text-[10px] font-bold">
                       Percobaan <?= (int) ($sub['attempt_number'] ?? 1) ?>/3
@@ -172,7 +174,14 @@ require __DIR__ . '/../partials/dashboard/partner-shell-start.php';
                   </button>
 
                   <?php if ($subStatus === 'Pending'): ?>
-                    <form action="/dashboard/partner-attendance.php" method="POST" class="inline">
+                    <form
+                      action="/dashboard/partner-attendance.php"
+                      method="POST"
+                      class="inline"
+                      data-delete-confirm
+                      data-confirm-title="Setujui Bukti Kehadiran?"
+                      data-confirm-message="Bukti kehadiran milik <?= e($partName) ?> akan disetujui dan poin kegiatan (+<?= number_format((int) ($sub['event_points'] ?? 0), 0, ',', '.') ?> Poin) langsung diberikan secara permanen. Lanjutkan?"
+                      data-confirm-button="Ya, Setujui">
                       <?= csrf_field() ?>
                       <input type="hidden" name="action" value="approve" />
                       <input type="hidden" name="submission_id" value="<?= $subId ?>" />
@@ -181,7 +190,7 @@ require __DIR__ . '/../partials/dashboard/partner-shell-start.php';
                       <button
                         type="submit"
                         class="px-4 py-2 rounded-xl bg-forest text-white text-xs font-semibold hover:bg-forest-hover transition-colors cursor-pointer">
-                        Setujui (Approve)
+                        Setujui
                       </button>
                     </form>
 
@@ -190,7 +199,7 @@ require __DIR__ . '/../partials/dashboard/partner-shell-start.php';
                       class="js-open-reject-modal px-4 py-2 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold hover:bg-rose-100 transition-colors cursor-pointer"
                       data-submission-id="<?= $subId ?>"
                       data-participant-name="<?= e($partName) ?>">
-                      Tolak (Reject)
+                      Tolak
                     </button>
                   <?php endif; ?>
                 </div>
@@ -225,8 +234,8 @@ require __DIR__ . '/../partials/dashboard/partner-shell-start.php';
                 <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-extrabold uppercase tracking-wider text-muted">
                   <th class="px-5 py-3.5">Peserta</th>
                   <th class="px-5 py-3.5">Kegiatan</th>
-                  <th class="px-5 py-3.5">Waktu Daftar</th>
-                  <th class="px-5 py-3.5">Status Registrasi</th>
+                  <th class="px-5 py-3.5">Waktu Daftar (Lokal)</th>
+                  <th class="px-5 py-3.5">Status Pendaftaran</th>
                   <th class="px-5 py-3.5">Bukti Terakhir</th>
                 </tr>
               </thead>
@@ -241,12 +250,12 @@ require __DIR__ . '/../partials/dashboard/partner-shell-start.php';
                     <td class="px-5 py-3.5 text-muted"><?= e((string) ($pt['registered_at_formatted'] ?? '-')) ?></td>
                     <td class="px-5 py-3.5">
                       <span class="px-2.5 py-0.5 rounded-full bg-bento text-forest text-[10px] font-extrabold uppercase">
-                        <?= e((string) ($pt['registration_status'] ?? '-')) ?>
+                        <?= e(registration_status_label((string) ($pt['registration_status'] ?? '-'))) ?>
                       </span>
                     </td>
                     <td class="px-5 py-3.5 text-muted">
                       <?php if (!empty($pt['latest_submission_status'])): ?>
-                        Percobaan <?= (int) ($pt['latest_attempt'] ?? 1) ?>/3 • <strong class="text-ink"><?= e((string) $pt['latest_submission_status']) ?></strong>
+                        Percobaan <?= (int) ($pt['latest_attempt'] ?? 1) ?>/3 • <strong class="text-ink"><?= e(submission_status_label((string) $pt['latest_submission_status'])) ?></strong>
                       <?php else: ?>
                         Belum unggah bukti
                       <?php endif; ?>

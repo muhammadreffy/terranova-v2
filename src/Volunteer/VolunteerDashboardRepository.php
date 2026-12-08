@@ -71,7 +71,7 @@ class VolunteerDashboardRepository
 
         $currentLevel = $levels[$currentLevelIndex] ?? [
             'id'               => $currentLevelId,
-            'name'             => (string) ($userRow['level_name'] ?? 'Seedling'),
+            'name'             => (string) ($userRow['level_name'] ?? 'Tunas Hijau'),
             'min_total_points' => (int) ($userRow['level_min_points'] ?? 0),
         ];
         $nextLevel = $levels[$currentLevelIndex + 1] ?? null;
@@ -226,26 +226,49 @@ class VolunteerDashboardRepository
                 `b`.`id`,
                 `b`.`name`,
                 `crit`.`criteria_type`,
-                `crit`.`threshold`
+                `crit`.`threshold`,
+                `crit`.`event_category_id`
              FROM `badges` AS `b`
              INNER JOIN `badge_criteria` AS `crit` ON `crit`.`badge_id` = `b`.`id`
              LEFT JOIN `user_badges` AS `ub`
                  ON `ub`.`badge_id` = `b`.`id` AND `ub`.`user_id` = :user_id
              WHERE `b`.`is_active` = 1
                AND `ub`.`id` IS NULL
-             GROUP BY `b`.`id`, `b`.`name`, `crit`.`criteria_type`, `crit`.`threshold`
+             GROUP BY `b`.`id`, `b`.`name`, `crit`.`criteria_type`, `crit`.`threshold`, `crit`.`event_category_id`
              ORDER BY `b`.`id` ASC
              LIMIT 2'
         );
         $stmtLocked->execute(['user_id' => $userId]);
         $lockedRows = $stmtLocked->fetchAll();
 
+        // Hitung misi selesai per kategori hanya kalau ada target badge yang pakai kriteria kategori
+        $stmtCatDone = $this->pdo->prepare(
+            "SELECT COUNT(DISTINCT `er`.`id`) AS `total`
+             FROM `event_registrations` AS `er`
+             INNER JOIN `event_category_event` AS `ece` ON `ece`.`event_id` = `er`.`event_id`
+             WHERE `er`.`user_id` = :user_id
+               AND `er`.`status` = 'Completed'
+               AND `ece`.`event_category_id` = :cat_id"
+        );
+
         $lockedTargets = [];
         foreach ($lockedRows as $row) {
             $threshold = max(1, (int) ($row['threshold'] ?? 1));
             $type      = (string) ($row['criteria_type'] ?? 'completed_events');
-            $current   = $type === 'total_earned_points' ? $totalEarnedPoints : $completedMissions;
-            $pct       = (int) min(100, max(0, round(($current / $threshold) * 100)));
+
+            if ($type === 'total_earned_points') {
+                $current = $totalEarnedPoints;
+            } elseif ($type === 'completed_events_in_category' && !empty($row['event_category_id'])) {
+                $stmtCatDone->execute([
+                    'user_id' => $userId,
+                    'cat_id'  => (int) $row['event_category_id'],
+                ]);
+                $current = (int) (($stmtCatDone->fetch()['total'] ?? 0));
+            } else {
+                $current = $completedMissions;
+            }
+
+            $pct = (int) min(100, max(0, round(($current / $threshold) * 100)));
 
             $lockedTargets[] = [
                 'name'          => (string) ($row['name'] ?? '-'),

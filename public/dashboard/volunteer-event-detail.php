@@ -74,7 +74,8 @@ $regContext = $regRepo->getVolunteerEventRegistrationContext($userId, (int) $eve
 extract(dashboard_volunteer_shell_data($pdo, $userId), EXTR_SKIP);
 
 $appName     = (string) ($appConfig['name'] ?? 'Terranova');
-$pageTitle   = e((string) ($event['title'] ?? 'Detail Kegiatan')) . ' — ' . $appName;
+// Jangan di-escape di sini karena header.php sudah otomatis memanggil e() untuk <title>
+$pageTitle   = (string) ($event['title'] ?? 'Detail Kegiatan') . ' — ' . $appName;
 $showNavbar  = false;
 $showFooter  = false;
 $pageScripts = ['/assets/js/dashboard/volunteer/index.js'];

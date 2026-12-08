@@ -14,14 +14,14 @@ $shellStats      = is_array($partnerStats ?? null) ? $partnerStats : ['pending_s
 $shellActionHtml = is_string($topbarActionHtml ?? null) ? $topbarActionHtml : '';
 
 $shellStatusMeta = match ($shellAppStatus) {
-    'approved' => ['label' => 'Partner Terverifikasi', 'dot' => 'bg-emerald-500', 'pill' => 'bg-bento border-black/8 text-forest'],
+    'approved' => ['label' => 'Mitra Terverifikasi', 'dot' => 'bg-emerald-500', 'pill' => 'bg-bento border-slate-200 text-forest'],
     'pending'  => ['label' => 'Menunggu Verifikasi', 'dot' => 'bg-amber-500', 'pill' => 'bg-amber-50 border-amber-200 text-amber-900'],
     'rejected' => ['label' => 'Perlu Revisi', 'dot' => 'bg-rose-500', 'pill' => 'bg-rose-50 border-rose-200 text-rose-800'],
-    default    => ['label' => 'Belum Mengajukan', 'dot' => 'bg-muted', 'pill' => 'bg-bento border-black/8 text-muted'],
+    default    => ['label' => 'Belum Mengajukan', 'dot' => 'bg-muted', 'pill' => 'bg-bento border-slate-200 text-muted'],
 };
 
 $rawBizName   = trim((string) ($shellAppData['business_name'] ?? ''));
-$bizDisplay   = $rawBizName !== '' ? $rawBizName : ($shellIsApproved ? 'Mitra TerraNova' : 'Calon Mitra Bisnis');
+$bizDisplay   = $rawBizName !== '' ? $rawBizName : ($shellIsApproved ? 'Mitra Terranova' : 'Calon Mitra Bisnis');
 $bizParts     = preg_split('/\s+/', $bizDisplay) ?: [];
 $bizInitials  = '';
 foreach (array_slice($bizParts, 0, 2) as $part) {
@@ -33,10 +33,10 @@ if ($bizInitials === '') {
     $bizInitials = 'MT';
 }
 
-$shellTitle    = is_string($topbarTitle ?? null) ? $topbarTitle : ($shellIsApproved ? 'Dasbor Partner' : 'Onboarding Mitra TerraNova');
+$shellTitle    = is_string($topbarTitle ?? null) ? $topbarTitle : ($shellIsApproved ? 'Dasbor Mitra' : 'Pendaftaran Mitra Terranova');
 $shellSubtitle = is_string($topbarSubtitle ?? null) ? $topbarSubtitle : ($shellIsApproved
-    ? 'Kelola kegiatan lingkungan, verifikasi bukti peserta, dan kode reward mitra.'
-    : 'Lengkapi profil bisnis dan pantau verifikasi pengajuan sebelum mengelola kegiatan & reward.');
+    ? 'Kelola kegiatan lingkungan, verifikasi bukti kehadiran, dan kode voucher mitra.'
+    : 'Lengkapi profil bisnis dan pantau verifikasi pengajuan sebelum mengelola kegiatan dan reward.');
 
 $navClass = static fn (bool $isActive): string => $isActive
     ? 'flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-forest text-white text-sm font-semibold shadow-2xs transition-all'
@@ -59,7 +59,7 @@ $iconClass = static fn (bool $isActive): string => $isActive
   aria-label="Navigasi Samping Dasbor"
   class="fixed inset-y-0 left-0 z-40 lg:z-30 w-64 bg-white border-r border-slate-200 flex flex-col justify-between transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-in-out">
   <div class="flex-1 flex flex-col min-h-0">
-    <div class="h-20 px-6 flex items-center justify-between border-b border-black/5 shrink-0">
+    <div class="h-20 px-6 flex items-center justify-between border-b border-slate-200 shrink-0">
       <a href="/index.php" class="inline-flex items-center gap-2.5 group focus:outline-none">
         <div class="w-9 h-9 rounded-xl bg-forest flex items-center justify-center shadow-xs group-hover:bg-forest-hover transition-colors">
           <svg class="w-5 h-5 text-lime-accent" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -172,7 +172,7 @@ $iconClass = static fn (bool $isActive): string => $isActive
         </a>
       <?php else: ?>
         <div class="px-3 pb-2 text-[10px] font-extrabold uppercase tracking-widest text-muted/80">
-          Onboarding Mitra
+          Pendaftaran Mitra
         </div>
 
         <a href="/dashboard/partner.php" aria-current="page" class="<?= $navClass(true) ?>">
@@ -229,7 +229,8 @@ $iconClass = static fn (bool $isActive): string => $isActive
   </div>
 </aside>
 
-<div class="flex-1 flex flex-col lg:pl-64 min-w-0 relative z-10">
+<!-- Pembungkus kolom kanan (tinggi minimal 1 layar penuh biar footer nempel di bawah) -->
+<div class="min-h-screen flex-1 flex flex-col lg:pl-64 min-w-0 relative z-10">
   <header class="sticky top-0 z-20 bg-white border-b border-slate-200">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
       <div class="flex items-center gap-3.5 min-w-0">

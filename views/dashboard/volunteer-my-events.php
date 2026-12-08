@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+// Daftar kegiatan yang diikuti Volunteer sekaligus form unggah bukti kehadiran dan riwayat percobaannya.
+
 $counts        = is_array($regCounts ?? null) ? $regCounts : [];
 $items         = is_array($registrations ?? null) ? $registrations : [];
 $activeFilter  = is_string($statusFilter ?? null) ? $statusFilter : 'all';
@@ -14,8 +16,8 @@ $filterTabs = [
     'Failed'     => ['label' => 'Gagal', 'count' => (int) ($counts['Failed'] ?? 0)],
 ];
 
-$activeMenu       = 'my_events';
-$topbarTitle      = 'Kegiatan Saya & Bukti Partisipasi';
+$activeMenu       = $activeFilter === 'Registered' ? 'my_events_proof' : 'my_events';
+$topbarTitle      = 'Kegiatan Saya & Bukti Kehadiran';
 $topbarSubtitle   = 'Pantau status pendaftaran, unggah dokumentasi kehadiran (maks. 3 kali), dan lihat hasil verifikasi.';
 $topbarActionHtml = '<a href="/dashboard/volunteer-events.php" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-forest text-white text-xs sm:text-sm font-semibold hover:bg-forest-hover transition-colors"><span>Jelajahi Kegiatan</span></a>';
 
@@ -106,7 +108,7 @@ require __DIR__ . '/../partials/dashboard/volunteer-shell-start.php';
                 <div class="min-w-0">
                   <div class="flex flex-wrap items-center gap-2">
                     <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wide <?= $regBadgeCls ?>">
-                      <?= e($regStatus) ?>
+                      <?= e(registration_status_label($regStatus)) ?>
                     </span>
                     <?php if (!empty($row['category_names'])): ?>
                       <span class="px-2 py-0.5 rounded-md bg-bento text-forest text-[10px] font-bold">
@@ -140,7 +142,7 @@ require __DIR__ . '/../partials/dashboard/volunteer-shell-start.php';
                 <a
                   href="/dashboard/volunteer-event-detail.php?id=<?= $eventId ?>"
                   class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-ink text-xs font-semibold hover:bg-bento transition-colors">
-                  Detail Event
+                  Detail Kegiatan
                 </a>
 
                 <?php if ($canCancel): ?>
@@ -150,7 +152,8 @@ require __DIR__ . '/../partials/dashboard/volunteer-shell-start.php';
                     class="inline"
                     data-delete-confirm
                     data-confirm-title="Batalkan Pendaftaran?"
-                    data-confirm-message="Pembatalan sendiri sebelum kegiatan dimulai tetap memakan 1 dari maksimal 2 jatah pendaftaran Anda. Lanjutkan?">
+                    data-confirm-message="Pembatalan sendiri sebelum kegiatan dimulai tetap memakan 1 dari maksimal 2 jatah pendaftaran Anda. Lanjutkan?"
+                    data-confirm-button="Ya, Batalkan">
                     <?= csrf_field() ?>
                     <input type="hidden" name="action" value="cancel" />
                     <input type="hidden" name="registration_id" value="<?= $regId ?>" />
@@ -194,15 +197,15 @@ require __DIR__ . '/../partials/dashboard/volunteer-shell-start.php';
                 </div>
               <?php elseif ($regStatus === 'Failed'): ?>
                 <div class="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-900">
-                  <strong class="font-extrabold">Partisipasi Gagal (Failed).</strong>
-                  Anda telah menggunakan seluruh kesempatan unggah bukti atau melewati batas waktu pengumpulan.
+                  <strong class="font-extrabold">Partisipasi Gagal.</strong>
+                  Anda telah menggunakan seluruh kesempatan unggah bukti (3 kali) atau melewati batas waktu pengumpulan.
                 </div>
               <?php else: ?>
-                <!-- Status Registered -->
+                <!-- Status Terdaftar -->
                 <?php if ($latestSt === 'Pending'): ?>
                   <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-amber-900">
                     <div>
-                      <strong class="font-extrabold">Bukti Menunggu Verifikasi (Percobaan <?= (int) $latestSub['attempt_number'] ?>/3 • Pending)</strong>
+                      <strong class="font-extrabold">Bukti Menunggu Verifikasi (Percobaan <?= (int) $latestSub['attempt_number'] ?>/3)</strong>
                       <p class="mt-0.5 text-amber-800">Penyelenggara sedang meninjau dokumentasi kehadiran Anda.</p>
                     </div>
                     <button
@@ -216,7 +219,7 @@ require __DIR__ . '/../partials/dashboard/volunteer-shell-start.php';
                 <?php elseif ($latestSt === 'Rejected'): ?>
                   <div class="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-900 space-y-1">
                     <div class="flex flex-wrap items-center justify-between gap-2">
-                      <strong class="font-extrabold">Bukti Ditolak (Percobaan <?= (int) $latestSub['attempt_number'] ?>/3 • Rejected)</strong>
+                      <strong class="font-extrabold">Bukti Ditolak (Percobaan <?= (int) $latestSub['attempt_number'] ?>/3)</strong>
                       <button
                         type="button"
                         class="js-preview-proof px-2.5 py-1 rounded-lg bg-white border border-rose-200 text-rose-800 font-bold hover:bg-rose-100 transition-colors cursor-pointer"
@@ -284,7 +287,7 @@ require __DIR__ . '/../partials/dashboard/volunteer-shell-start.php';
                       data-proof-url="<?= e(asset((string) $sub['proof_image'])) ?>"
                       data-proof-title="<?= e($evTitle . ' (Percobaan ' . (int) $sub['attempt_number'] . '/3)') ?>">
                       <span class="font-bold text-ink">#<?= (int) $sub['attempt_number'] ?></span>
-                      <span><?= e((string) $sub['status']) ?></span>
+                      <span><?= e(submission_status_label((string) $sub['status'])) ?></span>
                     </button>
                   <?php endforeach; ?>
                 </div>

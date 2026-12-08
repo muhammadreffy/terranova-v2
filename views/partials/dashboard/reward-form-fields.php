@@ -116,7 +116,7 @@ $valFeatured = array_key_exists('is_featured', $old)
       <input
         id="rw-method"
         type="text"
-        value="Ambil / Tukar di Lokasi Mitra (partner_location)"
+        value="Ambil / Tukar di Lokasi Mitra"
         disabled
         class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm text-muted cursor-not-allowed" />
     <?php endif; ?>
@@ -357,7 +357,7 @@ $valFeatured = array_key_exists('is_featured', $old)
   <div class="pt-2">
     <label class="inline-flex items-center gap-2 text-xs font-bold text-ink cursor-pointer">
       <input type="checkbox" name="is_featured" value="1" <?= $valFeatured ? 'checked' : '' ?> class="rounded border-slate-300 text-forest focus:ring-forest" />
-      <span>Jadikan Reward Unggulan (Featured di Katalog Volunteer)</span>
+      <span>Jadikan Reward Unggulan (tampil menonjol di Katalog Volunteer)</span>
     </label>
   </div>
 <?php endif; ?>

@@ -9,17 +9,12 @@ require_once __DIR__ . '/../../includes/bootstrap.php';
 $requiredRole = 'Partner';
 require_once __DIR__ . '/../../includes/guards/auth_guard.php';
 
-$partnerRepo  = new PartnerRepository($pdo);
 $eventRepo    = new EventRepository($pdo);
 $categoryRepo = new EventCategoryRepository($pdo);
 $userId       = (int) $_SESSION['user_id'];
 
 // Pastikan mitra sudah disetujui Admin sebelum boleh buat atau edit kegiatan
-$context = $partnerRepo->getOnboardingContext($userId);
-if ($context['role_name'] !== 'Partner' || $context['status'] !== 'approved') {
-    setFlashError('Fitur manajemen kegiatan hanya tersedia setelah pengajuan mitra Anda disetujui Admin.');
-    redirect('/dashboard/partner.php');
-}
+dashboard_partner_require_approved($pdo, $userId, 'Fitur manajemen kegiatan hanya tersedia setelah pengajuan mitra Anda disetujui Admin.');
 
 // Proses simpan atau update kegiatan dari form POST
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {

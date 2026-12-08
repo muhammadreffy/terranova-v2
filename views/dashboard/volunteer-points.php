@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+// Riwayat dan mutasi poin Volunteer lengkap dengan filter jenis transaksi.
+
 $ov         = is_array($volunteerOverview ?? null) ? $volunteerOverview : ['points_balance' => 0];
 $summary    = is_array($pointsSummary ?? null) ? $pointsSummary : [];
 $txList     = is_array($transactions ?? null) ? $transactions : [];
@@ -9,15 +11,15 @@ $activeType = is_string($typeFilter ?? null) ? $typeFilter : 'all';
 
 $filterTabs = [
     'all'        => 'Semua Mutasi',
-    'Earn'       => 'Earn (Masuk)',
-    'Redeem'     => 'Redeem (Tukar)',
-    'Refund'     => 'Refund',
-    'Adjustment' => 'Adjustment',
+    'Earn'       => 'Perolehan Poin',
+    'Redeem'     => 'Penukaran Reward',
+    'Refund'     => 'Pengembalian Poin',
+    'Adjustment' => 'Penyesuaian Admin',
 ];
 
 $activeMenu       = 'points';
 $topbarTitle      = 'Riwayat & Mutasi Poin';
-$topbarSubtitle   = 'Pantau seluruh poin yang diperoleh dari kegiatan, penukaran reward, refund, dan penyesuaian.';
+$topbarSubtitle   = 'Pantau seluruh poin yang diperoleh dari kegiatan, penukaran reward, pengembalian poin, dan penyesuaian.';
 $topbarActionHtml = '<a href="/dashboard/volunteer-rewards.php" class="px-3.5 py-2 rounded-xl bg-forest text-white text-xs font-semibold hover:bg-forest-hover transition-colors">Tukarkan di Katalog Reward</a>';
 
 require __DIR__ . '/../partials/dashboard/volunteer-shell-start.php';
@@ -35,15 +37,15 @@ require __DIR__ . '/../partials/dashboard/volunteer-shell-start.php';
         <div class="mt-2 text-2xl font-extrabold text-forest"><?= number_format((int) ($ov['points_balance'] ?? 0), 0, ',', '.') ?> Poin</div>
       </div>
       <div class="bg-white rounded-2xl p-5 border border-slate-200">
-        <span class="text-xs font-bold uppercase tracking-wider text-muted">Total Earn</span>
+        <span class="text-xs font-bold uppercase tracking-wider text-muted">Total Diperoleh</span>
         <div class="mt-2 text-2xl font-extrabold text-emerald-700">+<?= number_format((int) ($summary['total_earn'] ?? 0), 0, ',', '.') ?></div>
       </div>
       <div class="bg-white rounded-2xl p-5 border border-slate-200">
-        <span class="text-xs font-bold uppercase tracking-wider text-muted">Total Ditukar (Redeem)</span>
+        <span class="text-xs font-bold uppercase tracking-wider text-muted">Total Ditukar</span>
         <div class="mt-2 text-2xl font-extrabold text-rose-700">-<?= number_format((int) ($summary['total_redeem'] ?? 0), 0, ',', '.') ?></div>
       </div>
       <div class="bg-white rounded-2xl p-5 border border-slate-200">
-        <span class="text-xs font-bold uppercase tracking-wider text-muted">Total Refund</span>
+        <span class="text-xs font-bold uppercase tracking-wider text-muted">Total Pengembalian</span>
         <div class="mt-2 text-2xl font-extrabold text-sky-700">+<?= number_format((int) ($summary['total_refund'] ?? 0), 0, ',', '.') ?></div>
       </div>
     </section>
@@ -96,7 +98,7 @@ require __DIR__ . '/../partials/dashboard/volunteer-shell-start.php';
                 <tr class="hover:bg-slate-50/70">
                   <td class="px-5 py-3.5">
                     <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase <?= $typeCls ?>">
-                      <?= e($txType) ?>
+                      <?= e(point_tx_type_label($txType)) ?>
                     </span>
                   </td>
                   <td class="px-5 py-3.5 font-medium text-ink"><?= e((string) ($tx['description'] ?? '-')) ?></td>

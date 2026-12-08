@@ -12,12 +12,12 @@ $currentScript = basename((string) ($_SERVER['SCRIPT_NAME'] ?? 'index.php'));
             class="flex items-center gap-2 font-medium text-[11px] sm:text-xs mx-auto sm:mx-0">
             <span
                 class="flex h-2 w-2 rounded-full bg-brand-lime animate-pulse"></span>
-            <span>Earn Rewards While Helping The Planet Thrive</span>
+            <span>Raih Apresiasi dari Setiap Aksi Nyata untuk Bumi</span>
         </div>
         <div class="hidden sm:flex items-center gap-4 text-emerald-300">
-            <a href="#" class="hover:text-white transition-colors" aria-label="Instagram">Instagram</a>
-            <a href="#" class="hover:text-white transition-colors" aria-label="Twitter">Twitter</a>
-            <a href="#" class="hover:text-white transition-colors" aria-label="TikTok">TikTok</a>
+            <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" class="hover:text-white transition-colors" aria-label="Instagram Terranova">Instagram</a>
+            <a href="https://twitter.com" target="_blank" rel="noopener noreferrer" class="hover:text-white transition-colors" aria-label="Twitter Terranova">Twitter</a>
+            <a href="https://tiktok.com" target="_blank" rel="noopener noreferrer" class="hover:text-white transition-colors" aria-label="TikTok Terranova">TikTok</a>
         </div>
     </div>
 </aside>

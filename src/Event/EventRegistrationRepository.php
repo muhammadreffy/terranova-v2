@@ -793,13 +793,10 @@ class EventRegistrationRepository
                     `e`.`title` AS `event_title`,
                     `e`.`points` AS `event_points`,
                     `e`.`status` AS `event_status`,
-                    `e`.`proof_submission_deadline`,
-                    `cr`.`name` AS `event_creator_role`
+                    `e`.`proof_submission_deadline`
                  FROM `event_attendance_submissions` AS `eas`
                  INNER JOIN `event_registrations` AS `er` ON `er`.`id` = `eas`.`registration_id`
                  INNER JOIN `events` AS `e` ON `e`.`id` = `er`.`event_id`
-                 INNER JOIN `users` AS `cu` ON `cu`.`id` = `e`.`created_by`
-                 INNER JOIN `roles` AS `cr` ON `cr`.`id` = `cu`.`role_id`
                  WHERE `eas`.`id` = :submission_id
                  LIMIT 1
                  FOR UPDATE'
@@ -811,19 +808,19 @@ class EventRegistrationRepository
                 throw new RuntimeException('Data bukti kehadiran tidak ditemukan.');
             }
 
-            // Validasi kewenangan pemeriksa
+            // Cek hak akses pemeriksa (nggak boleh periksa bukti sendiri, dan Mitra cuma boleh periksa kegiatannya sendiri)
             if ((int) $row['participant_id'] === $reviewerId) {
-                throw new RuntimeException('Anda tidak dapat memeriksa bukti partisipasi milik Anda sendiri.');
+                throw new RuntimeException('Anda tidak dapat memeriksa bukti kehadiran milik Anda sendiri.');
             }
             if ($reviewerRole === 'Partner' && (int) $row['event_creator_id'] !== $reviewerId) {
-                throw new RuntimeException('Partner hanya dapat memeriksa bukti kehadiran pada kegiatan miliknya sendiri.');
+                throw new RuntimeException('Mitra hanya dapat memeriksa bukti kehadiran pada kegiatan miliknya sendiri.');
             }
 
             if ((string) $row['submission_status'] !== 'Pending') {
-                throw new RuntimeException('Hanya bukti kehadiran berstatus Pending yang dapat diperiksa.');
+                throw new RuntimeException('Hanya bukti kehadiran yang sedang menunggu verifikasi yang dapat diperiksa.');
             }
             if ((string) $row['registration_status'] !== 'Registered') {
-                throw new RuntimeException('Status pendaftaran peserta sudah bukan Registered.');
+                throw new RuntimeException('Status pendaftaran peserta sudah tidak aktif (bukan Terdaftar).');
             }
             if ((string) $row['event_status'] === 'Cancelled') {
                 throw new RuntimeException('Kegiatan sudah dibatalkan sehingga bukti tidak dapat diproses.');

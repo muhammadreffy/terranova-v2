@@ -19,7 +19,7 @@ $shellOv         = is_array($volunteerOverview ?? null) ? $volunteerOverview : [
 ];
 $shellAccountLabel = ($shellOv['account_type'] ?? 'personal') === 'business' ? 'Akun Bisnis' : 'Akun Personal';
 $shellTitle        = is_string($topbarTitle ?? null) ? $topbarTitle : 'Dasbor Volunteer';
-$shellSubtitle     = is_string($topbarSubtitle ?? null) ? $topbarSubtitle : ('Selamat datang kembali, ' . ($shellOv['first_name'] ?? 'Volunteer') . '! Siap melanjutkan misi hijaumu hari ini?');
+$shellSubtitle     = is_string($topbarSubtitle ?? null) ? $topbarSubtitle : ('Selamat datang kembali, ' . ($shellOv['first_name'] ?? 'Volunteer') . '! Siap melanjutkan aksi lingkungan hari ini?');
 $shellActionHtml   = is_string($topbarActionHtml ?? null) ? $topbarActionHtml : '';
 
 $navClass = static fn (bool $isActive): string => $isActive
@@ -43,7 +43,7 @@ $iconClass = static fn (bool $isActive): string => $isActive
   aria-label="Navigasi Samping Dasbor"
   class="fixed inset-y-0 left-0 z-40 lg:z-30 w-64 bg-white border-r border-slate-200 flex flex-col justify-between transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-in-out">
   <div class="flex-1 flex flex-col min-h-0">
-    <div class="h-20 px-6 flex items-center justify-between border-b border-black/5 shrink-0">
+    <div class="h-20 px-6 flex items-center justify-between border-b border-slate-200 shrink-0">
       <a href="/index.php" class="inline-flex items-center gap-2.5 group focus:outline-none">
         <div class="w-9 h-9 rounded-xl bg-forest flex items-center justify-center shadow-xs group-hover:bg-forest-hover transition-colors">
           <svg class="w-5 h-5 text-lime-accent" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -106,13 +106,16 @@ $iconClass = static fn (bool $isActive): string => $isActive
         </div>
       </a>
 
-      <a href="/dashboard/volunteer-my-events.php?status=Registered" class="<?= $navClass(false) ?>">
+      <a
+        href="/dashboard/volunteer-my-events.php?status=Registered"
+        <?= $shellActiveMenu === 'my_events_proof' ? 'aria-current="page"' : '' ?>
+        class="<?= $navClass($shellActiveMenu === 'my_events_proof') ?>">
         <div class="flex items-center gap-3">
-          <svg class="<?= $iconClass(false) ?>" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" aria-hidden="true">
+          <svg class="<?= $iconClass($shellActiveMenu === 'my_events_proof') ?>" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" d="M6.827 6.175A2.31 2.31 0 0 1 5.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 0 0 2.25 2.25h15A2.25 2.25 0 0 0 21.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 0 0-1.134-.175 2.31 2.31 0 0 1-1.64-1.055l-.822-1.316a2.192 2.192 0 0 0-1.736-1.039 48.774 48.774 0 0 0-5.232 0 2.192 2.192 0 0 0-1.736 1.039l-.821 1.316Z" />
             <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 12.75a4.5 4.5 0 1 1-9 0 4.5 4.5 0 0 1 9 0ZM18.75 10.5h.008v.008h-.008V10.5Z" />
           </svg>
-          <span>Bukti Partisipasi</span>
+          <span>Bukti Kehadiran</span>
         </div>
         <?php if ((int) ($shellOv['rejected_submissions'] ?? 0) > 0): ?>
           <span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 text-[10px] font-extrabold">
@@ -242,7 +245,8 @@ $iconClass = static fn (bool $isActive): string => $isActive
   </div>
 </aside>
 
-<div class="flex-1 flex flex-col lg:pl-64 min-w-0 relative z-10">
+<!-- Pembungkus kolom kanan (tinggi minimal 1 layar penuh biar footer nempel di bawah) -->
+<div class="min-h-screen flex-1 flex flex-col lg:pl-64 min-w-0 relative z-10">
   <header class="sticky top-0 z-20 bg-white border-b border-slate-200">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
       <div class="flex items-center gap-3.5 min-w-0">
@@ -268,7 +272,7 @@ $iconClass = static fn (bool $isActive): string => $isActive
       </div>
 
       <div class="flex items-center gap-3 shrink-0">
-        <div class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-bento border border-black/8">
+        <div class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-bento border border-slate-200">
           <span class="w-2 h-2 rounded-full bg-forest"></span>
           <span class="text-xs font-bold text-forest tracking-wide">Volunteer</span>
         </div>

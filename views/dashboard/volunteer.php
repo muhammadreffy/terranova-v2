@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+// Tampilan utama dasbor Volunteer: profil ringkas, progres level, statistik poin, dan daftar misi aktif.
+
 $ov = is_array($volunteerOverview ?? null) ? $volunteerOverview : [
     'email'                  => '',
     'full_name'              => '',
@@ -16,7 +18,7 @@ $ov = is_array($volunteerOverview ?? null) ? $volunteerOverview : [
     'total_earned_points'    => 0,
     'current_level_number'   => 1,
     'current_level_id'       => 1,
-    'current_level_name'     => 'Seedling',
+    'current_level_name'     => 'Tunas Hijau',
     'next_level_number'      => null,
     'next_level_name'        => null,
     'next_level_min_points'  => null,
@@ -32,7 +34,7 @@ $missions = is_array($activeMissions ?? null) ? $activeMissions : [];
 
 $activeMenu       = 'dashboard';
 $topbarTitle      = 'Dasbor Volunteer';
-$topbarSubtitle   = 'Selamat datang kembali, ' . ($ov['first_name'] ?? 'Volunteer') . '! Siap melanjutkan misi hijaumu hari ini?';
+$topbarSubtitle   = 'Selamat datang kembali, ' . ($ov['first_name'] ?? 'Volunteer') . '! Siap melanjutkan aksi lingkungan hari ini?';
 $topbarActionHtml = '<a href="/dashboard/volunteer-events.php" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-forest text-white text-xs sm:text-sm font-semibold shadow-xs hover:bg-forest-hover transition-all"><span>Jelajahi Kegiatan</span></a>';
 
 require __DIR__ . '/../partials/dashboard/volunteer-shell-start.php';
@@ -55,7 +57,7 @@ require __DIR__ . '/../partials/dashboard/volunteer-shell-start.php';
 
     <!-- Ringkasan Level & Progress Poin Volunteer -->
     <section aria-label="Ringkasan Level dan Progress Poin">
-      <div class="rounded-2xl bg-forest text-white p-6 sm:p-7 border border-slate-200">
+      <div class="rounded-2xl bg-forest text-white p-6 sm:p-7 border border-forest">
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div class="flex items-center gap-4 min-w-0">
             <div class="w-16 h-16 rounded-2xl bg-lime-accent text-ink flex items-center justify-center font-extrabold text-xl shrink-0">
@@ -83,7 +85,7 @@ require __DIR__ . '/../partials/dashboard/volunteer-shell-start.php';
                 <?= e((string) $ov['display_name']) ?>
               </h2>
               <p class="mt-0.5 text-xs text-white/75">
-                Total Akumulasi: <strong class="text-lime-accent font-bold"><?= e(number_format((int) $ov['total_earned_points'], 0, ',', '.')) ?> Poin Earn</strong>
+                Total Akumulasi: <strong class="text-lime-accent font-bold"><?= e(number_format((int) $ov['total_earned_points'], 0, ',', '.')) ?> Poin</strong>
               </p>
             </div>
           </div>
@@ -112,9 +114,9 @@ require __DIR__ . '/../partials/dashboard/volunteer-shell-start.php';
 
             <p class="text-[11px] text-white/75">
               <?php if ($ov['next_level_name'] !== null): ?>
-                Butuh <strong class="text-white font-semibold"><?= e(number_format((int) $ov['points_to_next_level'], 0, ',', '.')) ?> Poin Earn</strong> lagi untuk naik level.
+                Butuh <strong class="text-white font-semibold"><?= e(number_format((int) $ov['points_to_next_level'], 0, ',', '.')) ?> Poin</strong> lagi untuk naik level.
               <?php else: ?>
-                Terus ikuti misi lingkungan untuk menambah saldo poinmu.
+                Terus ikuti kegiatan lingkungan untuk menambah saldo poin Anda.
               <?php endif; ?>
             </p>
           </div>
@@ -155,7 +157,7 @@ require __DIR__ . '/../partials/dashboard/volunteer-shell-start.php';
         <div class="mt-3 text-2xl font-extrabold text-ink tracking-tight">
           <?= e(number_format((int) $ov['available_vouchers'], 0, ',', '.')) ?> Kode
         </div>
-        <p class="mt-1 text-xs text-muted">Berstatus Available</p>
+        <p class="mt-1 text-xs text-muted">Siap dipakai di lokasi mitra / online</p>
       </div>
     </section>
 
@@ -166,7 +168,7 @@ require __DIR__ . '/../partials/dashboard/volunteer-shell-start.php';
         class="lg:col-span-8 bg-white rounded-2xl p-6 border border-slate-200 flex flex-col justify-between">
         <div>
           <div
-            class="flex items-center justify-between gap-2 pb-5 border-b border-gray-100">
+            class="flex items-center justify-between gap-2 pb-5 border-b border-slate-100">
             <div>
               <div
                 class="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-forest mb-1">
@@ -198,8 +200,8 @@ require __DIR__ . '/../partials/dashboard/volunteer-shell-start.php';
 
           <div class="mt-5 space-y-4">
             <?php if (empty($missions)): ?>
-              <div class="p-8 rounded-2xl bg-slate-50 border border-slate-200 text-center">
-                <p class="text-sm font-bold text-ink">Belum ada misi lingkungan aktif</p>
+              <div class="p-8 rounded-2xl bg-white border border-slate-200 text-center">
+                <p class="text-sm font-bold text-ink">Belum ada kegiatan aktif</p>
                 <p class="mt-1 text-xs text-muted">
                   Daftar pada kegiatan lingkungan yang tersedia untuk mulai mengumpulkan poin dan badge.
                 </p>
@@ -256,10 +258,10 @@ require __DIR__ . '/../partials/dashboard/volunteer-shell-start.php';
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126ZM12 15.75h.007v.008H12v-.008Z" />
                       </svg>
                       <div class="text-xs leading-snug">
-                        <span class="font-extrabold text-rose-800">Bukti Ditolak (Percobaan <?= $attempt ?>/3 • Rejected)</span>
+                        <span class="font-extrabold text-rose-800">Bukti Ditolak (Percobaan <?= $attempt ?>/3)</span>
                         <p class="text-rose-700 mt-0.5">
                           <strong class="font-semibold">Alasan:</strong>
-                          <?= e((string) ($mission['rejection_reason'] ?? 'Silakan unggah ulang dokumentasi kehadiranmu.')) ?>
+                          <?= e((string) ($mission['rejection_reason'] ?? 'Silakan unggah ulang dokumentasi kehadiran Anda.')) ?>
                         </p>
                       </div>
                     </div>
@@ -267,7 +269,7 @@ require __DIR__ . '/../partials/dashboard/volunteer-shell-start.php';
                     <div class="mt-3 flex flex-wrap items-center gap-2">
                       <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-100/90 text-amber-900 text-xs font-bold">
                         <span class="w-1.5 h-1.5 rounded-full bg-amber-600"></span>
-                        <span>Menunggu Verifikasi (Percobaan <?= $attempt ?>/3 • Pending)</span>
+                        <span>Menunggu Verifikasi (Percobaan <?= $attempt ?>/3)</span>
                       </span>
                     </div>
                   <?php endif; ?>
@@ -296,7 +298,7 @@ require __DIR__ . '/../partials/dashboard/volunteer-shell-start.php';
                       </span>
                     </div>
                     <span class="text-xs font-bold text-forest">
-                      Status: <?= e($regStatus) ?>
+                      Status: <?= e(registration_status_label($regStatus)) ?>
                     </span>
                   </div>
                 </div>
@@ -309,13 +311,13 @@ require __DIR__ . '/../partials/dashboard/volunteer-shell-start.php';
       <div
         class="lg:col-span-4 bg-white rounded-2xl p-6 border border-slate-200 flex flex-col justify-between">
         <div>
-          <h2 class="text-base sm:text-lg font-extrabold text-ink tracking-tight pb-4 border-b border-gray-100">
+          <h2 class="text-base sm:text-lg font-extrabold text-ink tracking-tight pb-4 border-b border-slate-100">
             Pintasan Cepat
           </h2>
           <div class="mt-4 space-y-2.5">
             <a
               href="/dashboard/volunteer-events.php"
-              class="flex items-center justify-between p-3.5 rounded-xl bg-slate-50 border border-slate-200 hover:border-forest/30 transition-colors">
+              class="flex items-center justify-between p-3.5 rounded-xl bg-white border border-slate-200 hover:bg-bento/40 hover:border-forest/30 transition-colors">
               <div>
                 <div class="text-xs font-bold text-ink">Jelajahi Kegiatan</div>
                 <div class="text-[11px] text-muted">Temukan aksi lingkungan terbaru</div>
@@ -324,16 +326,16 @@ require __DIR__ . '/../partials/dashboard/volunteer-shell-start.php';
             </a>
             <a
               href="/dashboard/volunteer-rewards.php"
-              class="flex items-center justify-between p-3.5 rounded-xl bg-slate-50 border border-slate-200 hover:border-forest/30 transition-colors">
+              class="flex items-center justify-between p-3.5 rounded-xl bg-white border border-slate-200 hover:bg-bento/40 hover:border-forest/30 transition-colors">
               <div>
                 <div class="text-xs font-bold text-ink">Katalog Reward</div>
-                <div class="text-[11px] text-muted">Tukarkan <?= e(number_format((int) $ov['points_balance'], 0, ',', '.')) ?> poin milikmu</div>
+                <div class="text-[11px] text-muted">Tukarkan <?= e(number_format((int) $ov['points_balance'], 0, ',', '.')) ?> poin Anda</div>
               </div>
               <span class="text-xs font-bold text-forest">&rarr;</span>
             </a>
             <a
               href="/dashboard/volunteer-gamification.php"
-              class="flex items-center justify-between p-3.5 rounded-xl bg-slate-50 border border-slate-200 hover:border-forest/30 transition-colors">
+              class="flex items-center justify-between p-3.5 rounded-xl bg-white border border-slate-200 hover:bg-bento/40 hover:border-forest/30 transition-colors">
               <div>
                 <div class="text-xs font-bold text-ink">Level &amp; Badge</div>
                 <div class="text-[11px] text-muted"><?= (int) $ov['unlocked_badges'] ?> badge terbuka saat ini</div>
@@ -342,7 +344,7 @@ require __DIR__ . '/../partials/dashboard/volunteer-shell-start.php';
             </a>
             <a
               href="/dashboard/volunteer-points.php"
-              class="flex items-center justify-between p-3.5 rounded-xl bg-slate-50 border border-slate-200 hover:border-forest/30 transition-colors">
+              class="flex items-center justify-between p-3.5 rounded-xl bg-white border border-slate-200 hover:bg-bento/40 hover:border-forest/30 transition-colors">
               <div>
                 <div class="text-xs font-bold text-ink">Riwayat Poin</div>
                 <div class="text-[11px] text-muted">Pantau mutasi poin lengkap</div>

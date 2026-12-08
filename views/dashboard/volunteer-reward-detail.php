@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+// Halaman detail satu reward untuk Volunteer: info syarat penukaran, stok, metode ambil, dan form tukar poin.
+
 $rw       = is_array($reward ?? null) ? $reward : [];
 $ov       = is_array($volunteerOverview ?? null) ? $volunteerOverview : ['points_balance' => 0];
 $myPoints = (int) ($ov['points_balance'] ?? 0);
@@ -12,7 +14,7 @@ $isOut    = $stockQty !== null && $stockQty <= 0;
 $activeMenu       = 'rewards';
 $topbarTitle      = 'Detail Reward';
 $topbarSubtitle   = 'Informasi lengkap syarat penukaran, metode pemenuhan, dan sisa stok reward.';
-$topbarActionHtml = '<a href="/dashboard/volunteer-rewards.php" class="px-3.5 py-2 rounded-xl bg-bento text-forest text-xs font-bold hover:bg-lime-accent/40 transition-colors">Kembali ke Katalog</a>';
+$topbarActionHtml = '<a href="/dashboard/volunteer-rewards.php" class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-ink text-xs font-bold hover:bg-bento transition-colors">Kembali ke Katalog</a>';
 
 require __DIR__ . '/../partials/dashboard/volunteer-shell-start.php';
 ?>
@@ -46,9 +48,13 @@ require __DIR__ . '/../partials/dashboard/volunteer-shell-start.php';
       <?php endif; ?>
 
       <div class="p-6 sm:p-8 space-y-6">
+        <?php $isOfficialRw = empty($rw['partner_id']); ?>
         <div class="flex flex-wrap items-start justify-between gap-4 pb-5 border-b border-slate-100">
           <div class="space-y-2">
             <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-md text-[11px] font-extrabold uppercase <?= $isOfficialRw ? 'bg-forest text-lime-accent' : 'bg-sky-50 text-sky-900 border border-sky-200' ?>">
+                <?= $isOfficialRw ? 'Resmi Terranova' : 'Reward Mitra' ?>
+              </span>
               <span class="px-2.5 py-0.5 rounded-md bg-bento text-forest text-[11px] font-extrabold uppercase">
                 <?= e((string) ($rw['category_name'] ?? '-')) ?>
               </span>
@@ -160,7 +166,12 @@ require __DIR__ . '/../partials/dashboard/volunteer-shell-start.php';
                   ? '<span class="text-emerald-700 font-bold">Saldo poin mencukupi untuk menukarkan hadiah ini.</span>'
                   : '<span class="text-rose-700 font-bold">Butuh ' . number_format($price - $myPoints, 0, ',', '.') . ' poin lagi.</span>' ?>
             </div>
-            <div>Kode voucher berlaku <strong><?= (int) ($rw['voucher_validity_days'] ?? 30) ?> hari</strong> setelah penukaran berhasil.</div>
+            <div>
+              Kode voucher berlaku <strong><?= (int) ($rw['voucher_validity_days'] ?? 30) ?> hari</strong> setelah penukaran berhasil.
+              <?php if ($rw['max_quantity_per_redemption'] !== null): ?>
+                Maksimal <strong><?= (int) $rw['max_quantity_per_redemption'] ?> unit</strong> per transaksi.
+              <?php endif; ?>
+            </div>
           </div>
 
           <?php if ($canRedeem): ?>
@@ -187,7 +198,7 @@ require __DIR__ . '/../partials/dashboard/volunteer-shell-start.php';
             <button
               type="button"
               disabled
-              class="px-5 py-2.5 rounded-xl bg-bento text-muted text-xs sm:text-sm font-bold border border-slate-200 cursor-not-allowed shrink-0">
+              class="px-5 py-2.5 rounded-xl bg-slate-100 text-muted text-xs sm:text-sm font-bold border border-slate-200 cursor-not-allowed shrink-0">
               <?= $isOut ? 'Stok Habis' : 'Saldo Poin Belum Cukup' ?>
             </button>
           <?php endif; ?>

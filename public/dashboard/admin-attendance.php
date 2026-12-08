@@ -12,6 +12,7 @@ require_once __DIR__ . '/../../includes/guards/auth_guard.php';
 $regRepo     = new EventRegistrationRepository($pdo);
 $adminUserId = (int) $_SESSION['user_id'];
 
+// Proses tombol Setujui atau Tolak bukti kehadiran pakai pola PRG
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
     $returnScope  = trim((string) ($_POST['return_scope'] ?? 'official')) === 'all' ? 'all' : 'official';
     $returnStatus = trim((string) ($_POST['return_status'] ?? 'all'));
@@ -46,7 +47,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
         if ($result['decision'] === 'Approved') {
             $gami = $result['gamification'] ?? [];
             $msg  = sprintf(
-                'Bukti kehadiran resmi disetujui! Peserta memperoleh +%s Poin Earn.',
+                'Bukti kehadiran resmi disetujui! Peserta memperoleh +%s Poin.',
                 number_format((int) ($gami['points_awarded'] ?? 0), 0, ',', '.')
             );
             if (!empty($gami['leveled_up_to'])) {
@@ -59,7 +60,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
         } else {
             $msg = 'Bukti kehadiran telah ditolak dengan catatan perbaikan.';
             if (!empty($result['marked_failed'])) {
-                $msg .= ' Status pendaftaran peserta otomatis menjadi Failed karena batas percobaan/tenggat telah habis.';
+                $msg .= ' Status pendaftaran peserta otomatis menjadi Gagal karena batas percobaan atau tenggat waktu telah habis.';
             }
             setFlashSuccess($msg);
         }

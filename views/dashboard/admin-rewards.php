@@ -2,21 +2,23 @@
 
 declare(strict_types=1);
 
+// Halaman Admin untuk meninjau pengajuan reward Mitra serta mengelola reward resmi Terranova.
+
 $counts       = is_array($rewardCounts ?? null) ? $rewardCounts : [];
 $rewards      = is_array($rewardsList ?? null) ? $rewardsList : [];
 $activeFilter = is_string($statusFilter ?? null) ? $statusFilter : 'all';
 
 $filterTabs = [
     'all'      => ['label' => 'Semua', 'count' => (int) ($counts['total'] ?? 0)],
-    'Pending'  => ['label' => 'Pending Review', 'count' => (int) ($counts['Pending'] ?? 0)],
-    'Active'   => ['label' => 'Active', 'count' => (int) ($counts['Active'] ?? 0)],
-    'Rejected' => ['label' => 'Rejected', 'count' => (int) ($counts['Rejected'] ?? 0)],
-    'Inactive' => ['label' => 'Inactive', 'count' => (int) ($counts['Inactive'] ?? 0)],
+    'Pending'  => ['label' => 'Menunggu Tinjauan', 'count' => (int) ($counts['Pending'] ?? 0)],
+    'Active'   => ['label' => 'Aktif', 'count' => (int) ($counts['Active'] ?? 0)],
+    'Rejected' => ['label' => 'Ditolak', 'count' => (int) ($counts['Rejected'] ?? 0)],
+    'Inactive' => ['label' => 'Nonaktif', 'count' => (int) ($counts['Inactive'] ?? 0)],
 ];
 
 $activeMenu       = 'rewards';
 $topbarTitle      = 'Manajemen & Peninjauan Reward';
-$topbarSubtitle   = 'Tinjau pengajuan reward Partner, kelola reward resmi Terranova, serta atur status aktifnya.';
+$topbarSubtitle   = 'Tinjau pengajuan reward Mitra, kelola reward resmi Terranova, serta atur status aktifnya.';
 $topbarActionHtml = '<a href="/dashboard/admin-reward-categories.php" class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-ink text-xs font-semibold hover:bg-bento transition-colors">Kategori Reward</a>'
     . '<a href="/dashboard/admin-reward-form.php" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-forest text-white text-xs sm:text-sm font-semibold hover:bg-forest-hover transition-colors"><span>+ Buat Reward Resmi</span></a>';
 
@@ -62,7 +64,7 @@ require __DIR__ . '/../partials/dashboard/admin-shell-start.php';
         <div class="p-10 rounded-2xl bg-white border border-slate-200 text-center">
           <p class="text-sm font-bold text-ink">Belum ada reward pada filter ini</p>
           <p class="mt-1 text-xs text-muted">
-            Reward resmi maupun pengajuan dari Partner akan muncul di daftar ini.
+            Reward resmi maupun pengajuan dari Mitra akan muncul di daftar ini.
           </p>
         </div>
       <?php else: ?>
@@ -94,10 +96,10 @@ require __DIR__ . '/../partials/dashboard/admin-shell-start.php';
                 <div class="min-w-0">
                   <div class="flex flex-wrap items-center gap-2">
                     <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wide <?= $badgeCls ?>">
-                      <?= e($rwStatus) ?>
+                      <?= e(reward_status_label($rwStatus)) ?>
                     </span>
                     <span class="px-2 py-0.5 rounded-md <?= $isOfficial ? 'bg-forest text-white' : 'bg-bento text-forest' ?> text-[10px] font-bold">
-                      <?= $isOfficial ? 'Resmi Terranova' : 'Partner: ' . e((string) ($rw['provider_name'] ?? '-')) ?>
+                      <?= $isOfficial ? 'Resmi Terranova' : 'Mitra: ' . e((string) ($rw['provider_name'] ?? '-')) ?>
                     </span>
                     <span class="px-2 py-0.5 rounded-md bg-white border border-slate-200 text-ink text-[10px] font-bold">
                       <?= e((string) ($rw['category_name'] ?? '-')) ?>
@@ -139,7 +141,7 @@ require __DIR__ . '/../partials/dashboard/admin-shell-start.php';
                     <button
                       type="submit"
                       class="px-3.5 py-2 rounded-xl bg-forest text-white text-xs font-semibold hover:bg-forest-hover transition-colors cursor-pointer">
-                      Setujui (Active)
+                      Setujui &amp; Aktifkan
                     </button>
                   </form>
 
@@ -151,14 +153,23 @@ require __DIR__ . '/../partials/dashboard/admin-shell-start.php';
                     Tolak
                   </button>
                 <?php elseif (in_array($rwStatus, ['Active', 'Inactive'], true)): ?>
-                  <form action="/dashboard/admin-rewards.php" method="POST" class="inline">
+                  <form
+                    action="/dashboard/admin-rewards.php"
+                    method="POST"
+                    class="inline"
+                    data-delete-confirm
+                    data-confirm-title="<?= $rwStatus === 'Active' ? 'Nonaktifkan Reward?' : 'Aktifkan Reward?' ?>"
+                    data-confirm-message="<?= $rwStatus === 'Active'
+                        ? 'Reward ini akan disembunyikan dari Katalog Volunteer (voucher yang sudah terbit tetap berlaku).'
+                        : 'Reward ini akan ditampilkan kembali di Katalog Volunteer.' ?>"
+                    data-confirm-button="<?= $rwStatus === 'Active' ? 'Ya, Nonaktifkan' : 'Ya, Aktifkan' ?>">
                     <?= csrf_field() ?>
                     <input type="hidden" name="action" value="toggle_active" />
                     <input type="hidden" name="reward_id" value="<?= $rwId ?>" />
                     <input type="hidden" name="return_filter" value="<?= e($activeFilter) ?>" />
                     <button
                       type="submit"
-                      class="px-3.5 py-2 rounded-xl bg-bento text-forest text-xs font-semibold hover:bg-lime-accent/40 transition-colors cursor-pointer">
+                      class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-ink text-xs font-semibold hover:bg-bento transition-colors cursor-pointer">
                       <?= $rwStatus === 'Active' ? 'Nonaktifkan' : 'Aktifkan' ?>
                     </button>
                   </form>

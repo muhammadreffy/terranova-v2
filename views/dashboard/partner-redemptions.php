@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+// Halaman Mitra untuk mencari dan memverifikasi kode voucher reward milik bisnisnya saat ditukar peserta.
+
 $counts       = is_array($itemCounts ?? null) ? $itemCounts : [];
 $items        = is_array($itemsList ?? null) ? $itemsList : [];
 $activeFilter = is_string($statusFilter ?? null) ? $statusFilter : 'all';
@@ -9,10 +11,10 @@ $search       = is_string($searchCode ?? null) ? $searchCode : '';
 
 $filterTabs = [
     'all'       => ['label' => 'Semua', 'count' => (int) ($counts['total'] ?? 0)],
-    'Available' => ['label' => 'Available', 'count' => (int) ($counts['Available'] ?? 0)],
-    'Used'      => ['label' => 'Used', 'count' => (int) ($counts['Used'] ?? 0)],
-    'Expired'   => ['label' => 'Expired', 'count' => (int) ($counts['Expired'] ?? 0)],
-    'Cancelled' => ['label' => 'Cancelled', 'count' => (int) ($counts['Cancelled'] ?? 0)],
+    'Available' => ['label' => 'Siap Dipakai', 'count' => (int) ($counts['Available'] ?? 0)],
+    'Used'      => ['label' => 'Sudah Dipakai', 'count' => (int) ($counts['Used'] ?? 0)],
+    'Expired'   => ['label' => 'Kedaluwarsa', 'count' => (int) ($counts['Expired'] ?? 0)],
+    'Cancelled' => ['label' => 'Dibatalkan', 'count' => (int) ($counts['Cancelled'] ?? 0)],
 ];
 
 $activeMenu       = 'redemptions';
@@ -23,7 +25,7 @@ $topbarActionHtml = '<a href="/dashboard/partner-rewards.php" class="px-3.5 py-2
 require __DIR__ . '/../partials/dashboard/partner-shell-start.php';
 ?>
     <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-xs text-muted">
-      <a href="/dashboard/partner.php" class="font-semibold hover:text-forest transition-colors">Dasbor Partner</a>
+      <a href="/dashboard/partner.php" class="font-semibold hover:text-forest transition-colors">Dasbor Mitra</a>
       <span aria-hidden="true">/</span>
       <span class="font-semibold text-ink">Verifikasi Kode Reward</span>
     </nav>
@@ -137,7 +139,7 @@ require __DIR__ . '/../partials/dashboard/partner-shell-start.php';
                   <td class="px-5 py-4 text-muted"><?= e(reward_format_wib((string) ($it['expires_at'] ?? ''))) ?></td>
                   <td class="px-5 py-4">
                     <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase <?= $badgeCls ?>">
-                      <?= e($status) ?>
+                      <?= e(redemption_item_status_label($status)) ?>
                     </span>
                   </td>
                   <td class="px-5 py-4 text-right">
@@ -148,7 +150,8 @@ require __DIR__ . '/../partials/dashboard/partner-shell-start.php';
                         class="inline"
                         data-delete-confirm
                         data-confirm-title="Verifikasi Kode Voucher?"
-                        data-confirm-message="Tandai kode <?= e($code) ?> sebagai terpakai (Used)? Aksi ini tidak dapat dibatalkan.">
+                        data-confirm-message="Tandai kode <?= e($code) ?> sebagai sudah dipakai? Aksi ini tidak dapat dibatalkan."
+                        data-confirm-button="Ya, Tandai Dipakai">
                         <?= csrf_field() ?>
                         <input type="hidden" name="action" value="verify_code" />
                         <input type="hidden" name="item_id" value="<?= $itemId ?>" />
@@ -157,7 +160,7 @@ require __DIR__ . '/../partials/dashboard/partner-shell-start.php';
                         <button
                           type="submit"
                           class="px-3.5 py-2 rounded-xl bg-forest text-white text-xs font-semibold hover:bg-forest-hover transition-colors cursor-pointer">
-                          Verifikasi (Pakai)
+                          Tandai Dipakai
                         </button>
                       </form>
                     <?php else: ?>

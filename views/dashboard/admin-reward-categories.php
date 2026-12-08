@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+// Halaman Admin untuk mengelola master kategori reward.
+
 $cats      = is_array($categories ?? null) ? $categories : [];
 $editCat   = is_array($editingCategory ?? null) ? $editingCategory : null;
 $old       = is_array($oldInput ?? null) ? $oldInput : [];
@@ -13,10 +15,10 @@ $formActive = !empty($old)
     ? ((string) ($old['is_active'] ?? '1') === '1')
     : ($isEditing ? ((int) ($editCat['is_active'] ?? 1) === 1) : true);
 
-$activeMenu       = 'rewards';
+$activeMenu       = 'reward_categories';
 $topbarTitle      = 'Kategori Reward';
 $topbarSubtitle   = 'Kelola master kategori untuk pengelompokan hadiah di platform Terranova.';
-$topbarActionHtml = '<a href="/dashboard/admin-rewards.php" class="px-3.5 py-2 rounded-xl bg-bento text-forest text-xs font-bold hover:bg-lime-accent/40 transition-colors">Kembali ke Manajemen Reward</a>';
+$topbarActionHtml = '<a href="/dashboard/admin-rewards.php" class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-ink text-xs font-semibold hover:bg-bento transition-colors">Kembali ke Manajemen Reward</a>';
 
 require __DIR__ . '/../partials/dashboard/admin-shell-start.php';
 ?>

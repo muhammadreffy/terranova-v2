@@ -151,7 +151,7 @@ class GamificationService
         $stmtLifetime->execute(['user_id' => $userId]);
         $lifetimeEarned = (int) (($stmtLifetime->fetch()['total_earned'] ?? 0));
 
-        // Kalau sourceTransactionId NULL (Adjustment), hanya evaluasi badge; level butuh source Earn sesuai 08-level-management
+        // Kalau bukan dari perolehan poin kegiatan (mis. penyesuaian Admin), cukup cek badge saja karena naik level butuh poin kegiatan
         $newLevelName = $sourceTransactionId !== null
             ? $this->evaluateLevels($userId, (int) $userRow['level_id'], (int) $userRow['current_level_min'], $lifetimeEarned, $sourceTransactionId)
             : null;
@@ -282,7 +282,8 @@ class GamificationService
                 continue;
             }
 
-            $isEarned = $logic === 'OR' ? false : true;
+            // Kalau logikanya OR mulai dari false (cukup 1 kriteria lolos), kalau AND mulai dari true (semua harus lolos)
+            $isEarned = $logic !== 'OR';
 
             foreach ($criteriaList as $crit) {
                 $type      = (string) $crit['criteria_type'];

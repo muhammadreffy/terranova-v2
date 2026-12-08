@@ -9,16 +9,13 @@ require_once __DIR__ . '/../../includes/bootstrap.php';
 $requiredRole = 'Partner';
 require_once __DIR__ . '/../../includes/guards/auth_guard.php';
 
-$partnerRepo = new PartnerRepository($pdo);
-$rewardRepo  = new RewardRepository($pdo);
-$userId      = (int) $_SESSION['user_id'];
+$rewardRepo = new RewardRepository($pdo);
+$userId     = (int) $_SESSION['user_id'];
 
-$context = $partnerRepo->getOnboardingContext($userId);
-if ($context['role_name'] !== 'Partner' || $context['status'] !== 'approved') {
-    setFlashError('Fitur manajemen reward hanya tersedia setelah pengajuan mitra Anda disetujui Admin.');
-    redirect('/dashboard/partner.php');
-}
+// Pastikan akun mitra sudah disetujui Admin
+dashboard_partner_require_approved($pdo, $userId, 'Fitur manajemen reward hanya tersedia setelah pengajuan mitra Anda disetujui Admin.');
 
+// Proses tombol aktifkan/nonaktifkan reward pakai pola PRG
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
     $returnFilter = trim((string) ($_POST['return_filter'] ?? 'all'));
     $redirectUrl  = '/dashboard/partner-rewards.php'
@@ -39,7 +36,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
 
     try {
         $nextStatus = $rewardRepo->toggleActiveStatus((int) $rewardId, $userId, 'Partner');
-        setFlashSuccess("Status reward berhasil diubah menjadi {$nextStatus}.");
+        setFlashSuccess('Status reward berhasil diubah menjadi ' . reward_status_label($nextStatus) . '.');
     } catch (RuntimeException $exception) {
         setFlashError($exception->getMessage());
     } catch (Throwable) {

@@ -2,18 +2,20 @@
 
 declare(strict_types=1);
 
+// Daftar kegiatan milik Mitra: filter status, ajukan tinjauan Admin, edit, atau arsipkan.
+
 $counts       = is_array($eventCounts ?? null) ? $eventCounts : [];
 $events       = is_array($eventsList ?? null) ? $eventsList : [];
 $activeFilter = is_string($statusFilter ?? null) ? $statusFilter : 'all';
 
 $filterTabs = [
     'all'       => ['label' => 'Semua', 'count' => (int) ($counts['total'] ?? 0)],
-    'Draft'     => ['label' => 'Draft', 'count' => (int) ($counts['Draft'] ?? 0)],
-    'Pending'   => ['label' => 'Pending', 'count' => (int) ($counts['Pending'] ?? 0)],
-    'Published' => ['label' => 'Published', 'count' => (int) ($counts['Published'] ?? 0)],
-    'Rejected'  => ['label' => 'Rejected', 'count' => (int) ($counts['Rejected'] ?? 0)],
-    'Completed' => ['label' => 'Completed', 'count' => (int) ($counts['Completed'] ?? 0)],
-    'Archived'  => ['label' => 'Archived', 'count' => (int) ($counts['Archived'] ?? 0)],
+    'Draft'     => ['label' => 'Draf', 'count' => (int) ($counts['Draft'] ?? 0)],
+    'Pending'   => ['label' => 'Menunggu Tinjauan', 'count' => (int) ($counts['Pending'] ?? 0)],
+    'Published' => ['label' => 'Terbit', 'count' => (int) ($counts['Published'] ?? 0)],
+    'Rejected'  => ['label' => 'Ditolak', 'count' => (int) ($counts['Rejected'] ?? 0)],
+    'Completed' => ['label' => 'Selesai', 'count' => (int) ($counts['Completed'] ?? 0)],
+    'Archived'  => ['label' => 'Diarsipkan', 'count' => (int) ($counts['Archived'] ?? 0)],
 ];
 
 $activeMenu       = 'events';
@@ -24,7 +26,7 @@ $topbarActionHtml = '<a href="/dashboard/partner-event-form.php" class="inline-f
 require __DIR__ . '/../partials/dashboard/partner-shell-start.php';
 ?>
     <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-xs text-muted">
-      <a href="/dashboard/partner.php" class="font-semibold hover:text-forest transition-colors">Dasbor Partner</a>
+      <a href="/dashboard/partner.php" class="font-semibold hover:text-forest transition-colors">Dasbor Mitra</a>
       <span aria-hidden="true">/</span>
       <span class="font-semibold text-ink">Kegiatan Saya</span>
     </nav>
@@ -91,14 +93,19 @@ require __DIR__ . '/../partials/dashboard/partner-shell-start.php';
                   <img
                     src="<?= e(asset((string) $ev['image'])) ?>"
                     alt="<?= e($evTitle) ?>"
-                    class="w-20 h-16 rounded-xl object-cover border border-black/8 shrink-0 hidden sm:block" />
+                    class="w-20 h-16 rounded-xl object-cover border border-slate-200 shrink-0 hidden sm:block" />
                 <?php endif; ?>
 
                 <div class="min-w-0">
                   <div class="flex flex-wrap items-center gap-2">
                     <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wide <?= $badgeCls ?>">
-                      <?= e($evStatus === 'Pending' ? 'Pending Tinjauan Admin' : $evStatus) ?>
+                      <?= e(event_status_label($evStatus)) ?>
                     </span>
+                    <?php if ($isLocked): ?>
+                      <span class="px-2 py-0.5 rounded-md bg-slate-100 border border-slate-200 text-muted text-[10px] font-bold">
+                        Terkunci (Sudah Ada Peserta)
+                      </span>
+                    <?php endif; ?>
                     <?php if (!empty($ev['category_names'])): ?>
                       <span class="px-2 py-0.5 rounded-md bg-bento text-forest text-[10px] font-bold">
                         <?= e((string) $ev['category_names']) ?>
@@ -126,7 +133,7 @@ require __DIR__ . '/../partials/dashboard/partner-shell-start.php';
                 <?php if (in_array($evStatus, ['Published', 'Completed'], true)): ?>
                   <a
                     href="/dashboard/partner-attendance.php?event_id=<?= $evId ?>"
-                    class="px-3.5 py-2 rounded-xl bg-bento text-forest text-xs font-bold hover:bg-lime-accent/40 transition-colors">
+                    class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-forest text-xs font-bold hover:bg-bento transition-colors">
                     Peserta &amp; Bukti
                   </a>
                 <?php endif; ?>
@@ -134,12 +141,12 @@ require __DIR__ . '/../partials/dashboard/partner-shell-start.php';
                 <?php if (in_array($evStatus, ['Draft', 'Rejected', 'Pending'], true) && !$isLocked): ?>
                   <a
                     href="/dashboard/partner-event-form.php?id=<?= $evId ?>"
-                    class="px-3.5 py-2 rounded-xl bg-bento text-ink text-xs font-semibold hover:bg-lime-accent/40 transition-colors">
-                    Edit
+                    class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-ink text-xs font-semibold hover:bg-bento transition-colors">
+                    <?= $evStatus === 'Rejected' ? 'Perbaiki & Ajukan Ulang' : 'Edit' ?>
                   </a>
                 <?php endif; ?>
 
-                <?php if (in_array($evStatus, ['Draft', 'Rejected'], true)): ?>
+                <?php if ($evStatus === 'Draft'): ?>
                   <form action="/dashboard/partner-events.php" method="POST" class="inline">
                     <?= csrf_field() ?>
                     <input type="hidden" name="action" value="submit_review" />
@@ -148,20 +155,27 @@ require __DIR__ . '/../partials/dashboard/partner-shell-start.php';
                     <button
                       type="submit"
                       class="px-3.5 py-2 rounded-xl bg-forest text-white text-xs font-semibold hover:bg-forest-hover transition-colors cursor-pointer">
-                      <?= $evStatus === 'Rejected' ? 'Ajukan Ulang' : 'Ajukan Review' ?>
+                      Ajukan Tinjauan
                     </button>
                   </form>
                 <?php endif; ?>
 
                 <?php if (in_array($evStatus, ['Draft', 'Rejected'], true) && !($evStatus === 'Draft' && $isLocked)): ?>
-                  <form action="/dashboard/partner-events.php" method="POST" class="inline">
+                  <form
+                    action="/dashboard/partner-events.php"
+                    method="POST"
+                    class="inline"
+                    data-delete-confirm
+                    data-confirm-title="Arsipkan Kegiatan?"
+                    data-confirm-message="Kegiatan '<?= e($evTitle) ?>' akan dipindahkan ke arsip dan tidak tampil lagi di daftar aktif. Lanjutkan?"
+                    data-confirm-button="Ya, Arsipkan">
                     <?= csrf_field() ?>
                     <input type="hidden" name="action" value="archive" />
                     <input type="hidden" name="event_id" value="<?= $evId ?>" />
                     <input type="hidden" name="return_filter" value="<?= e($activeFilter) ?>" />
                     <button
                       type="submit"
-                      class="px-3.5 py-2 rounded-xl bg-surface border border-black/10 text-muted text-xs font-semibold hover:bg-bento transition-colors cursor-pointer">
+                      class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-muted text-xs font-semibold hover:bg-bento hover:text-ink transition-colors cursor-pointer">
                       Arsipkan
                     </button>
                   </form>

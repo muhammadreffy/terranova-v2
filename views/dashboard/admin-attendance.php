@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+// Halaman Admin untuk verifikasi bukti kehadiran kegiatan resmi Terranova maupun moderasi lintas kegiatan.
+
 $counts       = is_array($submissionCounts ?? null) ? $submissionCounts : [];
 $subList      = is_array($submissions ?? null) ? $submissions : [];
 $activeScope  = is_string($scope ?? null) ? $scope : 'official';
@@ -55,7 +57,7 @@ require __DIR__ . '/../partials/dashboard/admin-shell-start.php';
         </a>
       </div>
       <span class="text-xs text-muted">
-        <?= $activeScope === 'official' ? 'Menampilkan bukti peserta dari kegiatan resmi yang dibuat Admin.' : 'Menampilkan bukti peserta dari seluruh kegiatan (Admin & Partner).' ?>
+        <?= $activeScope === 'official' ? 'Menampilkan bukti kehadiran dari kegiatan resmi yang dibuat Admin.' : 'Menampilkan bukti kehadiran dari seluruh kegiatan (Resmi Terranova &amp; Mitra).' ?>
       </span>
     </section>
 
@@ -110,10 +112,10 @@ require __DIR__ . '/../partials/dashboard/admin-shell-start.php';
               <div class="space-y-1.5 min-w-0">
                 <div class="flex flex-wrap items-center gap-2">
                   <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wide <?= $badgeCls ?>">
-                    <?= e($subStatus) ?>
+                    <?= e(submission_status_label($subStatus)) ?>
                   </span>
                   <span class="px-2 py-0.5 rounded-md <?= $isOfficial ? 'bg-forest text-white' : 'bg-bento text-forest' ?> text-[10px] font-bold">
-                    <?= $isOfficial ? 'Resmi Terranova' : 'Partner: ' . e((string) ($sub['organizer_name'] ?? '-')) ?>
+                    <?= $isOfficial ? 'Resmi Terranova' : 'Mitra: ' . e((string) ($sub['organizer_name'] ?? '-')) ?>
                   </span>
                   <span class="px-2 py-0.5 rounded-md bg-bento text-ink text-[10px] font-bold">
                     Percobaan <?= (int) ($sub['attempt_number'] ?? 1) ?>/3
@@ -145,7 +147,14 @@ require __DIR__ . '/../partials/dashboard/admin-shell-start.php';
                 </button>
 
                 <?php if ($subStatus === 'Pending'): ?>
-                  <form action="/dashboard/admin-attendance.php" method="POST" class="inline">
+                  <form
+                    action="/dashboard/admin-attendance.php"
+                    method="POST"
+                    class="inline"
+                    data-delete-confirm
+                    data-confirm-title="Setujui Bukti Kehadiran?"
+                    data-confirm-message="Bukti kehadiran milik <?= e($partName) ?> akan disetujui dan poin kegiatan (+<?= number_format((int) ($sub['event_points'] ?? 0), 0, ',', '.') ?> Poin) langsung diberikan secara permanen. Lanjutkan?"
+                    data-confirm-button="Ya, Setujui">
                     <?= csrf_field() ?>
                     <input type="hidden" name="action" value="approve" />
                     <input type="hidden" name="submission_id" value="<?= $subId ?>" />
@@ -154,7 +163,7 @@ require __DIR__ . '/../partials/dashboard/admin-shell-start.php';
                     <button
                       type="submit"
                       class="px-4 py-2 rounded-xl bg-forest text-white text-xs font-semibold hover:bg-forest-hover transition-colors cursor-pointer">
-                      Setujui (Approve)
+                      Setujui
                     </button>
                   </form>
 
@@ -163,7 +172,7 @@ require __DIR__ . '/../partials/dashboard/admin-shell-start.php';
                     class="js-open-reject-modal px-4 py-2 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold hover:bg-rose-100 transition-colors cursor-pointer"
                     data-submission-id="<?= $subId ?>"
                     data-participant-name="<?= e($partName) ?>">
-                    Tolak (Reject)
+                    Tolak
                   </button>
                 <?php endif; ?>
               </div>
@@ -344,7 +353,7 @@ require __DIR__ . '/../partials/dashboard/admin-shell-start.php';
         rejectSubId.value = subId;
         rejectReason.value = "";
         if (rejectSubtitle) {
-          rejectSubtitle.textContent = "Berikan alasan penolakan yang jelas untuk " + name + ".";
+          rejectSubtitle.textContent = "Berikan alasan penolakan yang jelas untuk " + name + ". Peserta dapat mengunggah ulang bukti jika masih memiliki sisa percobaan.";
         }
         rejectModal.classList.remove("hidden");
         rejectModal.classList.add("flex");

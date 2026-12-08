@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+// Halaman Admin untuk memverifikasi kode voucher reward resmi dan membatalkan kode dengan pengembalian poin.
+
 $counts       = is_array($itemCounts ?? null) ? $itemCounts : [];
 $items        = is_array($itemsList ?? null) ? $itemsList : [];
 $activeScope  = is_string($scope ?? null) ? $scope : 'official';
@@ -10,15 +12,15 @@ $search       = is_string($searchCode ?? null) ? $searchCode : '';
 
 $filterTabs = [
     'all'       => ['label' => 'Semua', 'count' => (int) ($counts['total'] ?? 0)],
-    'Available' => ['label' => 'Available', 'count' => (int) ($counts['Available'] ?? 0)],
-    'Used'      => ['label' => 'Used', 'count' => (int) ($counts['Used'] ?? 0)],
-    'Expired'   => ['label' => 'Expired', 'count' => (int) ($counts['Expired'] ?? 0)],
-    'Cancelled' => ['label' => 'Cancelled', 'count' => (int) ($counts['Cancelled'] ?? 0)],
+    'Available' => ['label' => 'Siap Dipakai', 'count' => (int) ($counts['Available'] ?? 0)],
+    'Used'      => ['label' => 'Sudah Dipakai', 'count' => (int) ($counts['Used'] ?? 0)],
+    'Expired'   => ['label' => 'Kedaluwarsa', 'count' => (int) ($counts['Expired'] ?? 0)],
+    'Cancelled' => ['label' => 'Dibatalkan', 'count' => (int) ($counts['Cancelled'] ?? 0)],
 ];
 
 $activeMenu       = 'redemptions';
 $topbarTitle      = 'Verifikasi & Moderasi Kode Reward';
-$topbarSubtitle   = 'Verifikasi kode penukaran reward resmi Terranova dan kelola pembatalan/refund item.';
+$topbarSubtitle   = 'Verifikasi kode voucher reward resmi Terranova atau batalkan kode (Siap Dipakai / Kedaluwarsa) untuk mengembalikan poin.';
 $topbarActionHtml = '<a href="/dashboard/admin-rewards.php" class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-ink text-xs font-semibold hover:bg-bento transition-colors">Manajemen Reward</a>';
 
 require __DIR__ . '/../partials/dashboard/admin-shell-start.php';
@@ -43,17 +45,22 @@ require __DIR__ . '/../partials/dashboard/admin-shell-start.php';
 
     <!-- Cakupan & Pencarian Kode (GET) -->
     <section class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-      <div class="flex flex-wrap items-center gap-2">
-        <a
-          href="/dashboard/admin-redemptions.php<?= $activeFilter !== 'all' ? '?status=' . urlencode($activeFilter) : '' ?>"
-          class="px-3.5 py-2 rounded-xl text-xs transition-colors <?= $activeScope === 'official' ? 'bg-forest text-white font-bold' : 'bg-white border border-slate-200 text-ink font-semibold hover:bg-bento' ?>">
-          Reward Resmi Terranova
-        </a>
-        <a
-          href="/dashboard/admin-redemptions.php?scope=all<?= $activeFilter !== 'all' ? '&status=' . urlencode($activeFilter) : '' ?>"
-          class="px-3.5 py-2 rounded-xl text-xs transition-colors <?= $activeScope === 'all' ? 'bg-forest text-white font-bold' : 'bg-white border border-slate-200 text-ink font-semibold hover:bg-bento' ?>">
-          Moderasi Semua Reward
-        </a>
+      <div class="space-y-1.5">
+        <div class="flex flex-wrap items-center gap-2">
+          <a
+            href="/dashboard/admin-redemptions.php<?= $activeFilter !== 'all' ? '?status=' . urlencode($activeFilter) : '' ?>"
+            class="px-3.5 py-2 rounded-xl text-xs transition-colors <?= $activeScope === 'official' ? 'bg-forest text-white font-bold' : 'bg-white border border-slate-200 text-ink font-semibold hover:bg-bento' ?>">
+            Reward Resmi Terranova
+          </a>
+          <a
+            href="/dashboard/admin-redemptions.php?scope=all<?= $activeFilter !== 'all' ? '&status=' . urlencode($activeFilter) : '' ?>"
+            class="px-3.5 py-2 rounded-xl text-xs transition-colors <?= $activeScope === 'all' ? 'bg-forest text-white font-bold' : 'bg-white border border-slate-200 text-ink font-semibold hover:bg-bento' ?>">
+            Moderasi Semua Reward
+          </a>
+        </div>
+        <p class="text-[11px] text-muted">
+          <?= $activeScope === 'official' ? 'Menampilkan kode voucher dari reward resmi Terranova.' : 'Menampilkan kode voucher dari seluruh reward (Resmi Terranova &amp; Mitra).' ?>
+        </p>
       </div>
 
       <form action="/dashboard/admin-redemptions.php" method="GET" class="flex flex-wrap items-center gap-2">
@@ -139,12 +146,12 @@ require __DIR__ . '/../partials/dashboard/admin-shell-start.php';
                 <tr class="hover:bg-slate-50/70">
                   <td class="px-5 py-4">
                     <div class="font-mono font-extrabold text-forest"><?= e($code) ?></div>
-                    <div class="text-[11px] text-muted">Exp: <?= e(reward_format_wib((string) ($it['expires_at'] ?? ''))) ?></div>
+                    <div class="text-[11px] text-muted">Berlaku s/d: <?= e(reward_format_wib((string) ($it['expires_at'] ?? ''))) ?></div>
                   </td>
                   <td class="px-5 py-4">
                     <div class="font-bold text-ink"><?= e((string) ($it['reward_name_snapshot'] ?? '-')) ?></div>
                     <div class="text-[11px] text-muted">
-                      <?= $isOfficial ? 'Resmi Terranova' : 'Partner: ' . e((string) ($it['provider_name'] ?? '-')) ?>
+                      <?= $isOfficial ? 'Resmi Terranova' : 'Mitra: ' . e((string) ($it['provider_name'] ?? '-')) ?>
                       • <?= number_format((int) ($it['unit_points_snapshot'] ?? 0), 0, ',', '.') ?> Poin
                     </div>
                   </td>
@@ -154,7 +161,7 @@ require __DIR__ . '/../partials/dashboard/admin-shell-start.php';
                   </td>
                   <td class="px-5 py-4">
                     <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase <?= $badgeCls ?>">
-                      <?= e($status) ?>
+                      <?= e(redemption_item_status_label($status)) ?>
                     </span>
                   </td>
                   <td class="px-5 py-4 text-right">
@@ -166,7 +173,8 @@ require __DIR__ . '/../partials/dashboard/admin-shell-start.php';
                           class="inline"
                           data-delete-confirm
                           data-confirm-title="Verifikasi Kode Voucher?"
-                          data-confirm-message="Tandai kode <?= e($code) ?> sebagai terpakai (Used)?">
+                          data-confirm-message="Tandai kode <?= e($code) ?> sebagai sudah dipakai? Aksi ini tidak dapat dibatalkan."
+                          data-confirm-button="Ya, Tandai Dipakai">
                           <?= csrf_field() ?>
                           <input type="hidden" name="action" value="verify_code" />
                           <input type="hidden" name="item_id" value="<?= $itemId ?>" />
@@ -176,7 +184,7 @@ require __DIR__ . '/../partials/dashboard/admin-shell-start.php';
                           <button
                             type="submit"
                             class="px-3 py-1.5 rounded-lg bg-forest text-white font-semibold hover:bg-forest-hover transition-colors cursor-pointer">
-                            Verifikasi
+                            Tandai Dipakai
                           </button>
                         </form>
                       <?php endif; ?>
@@ -187,7 +195,7 @@ require __DIR__ . '/../partials/dashboard/admin-shell-start.php';
                           class="js-open-cancel-refund px-3 py-1.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 font-semibold hover:bg-rose-100 transition-colors cursor-pointer"
                           data-item-id="<?= $itemId ?>"
                           data-item-code="<?= e($code) ?>">
-                          Batalkan &amp; Refund
+                          Batalkan &amp; Kembalikan Poin
                         </button>
                       <?php elseif ($status !== 'Available'): ?>
                         <span class="text-[11px] text-muted">—</span>

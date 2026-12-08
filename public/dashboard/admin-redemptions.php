@@ -12,6 +12,7 @@ require_once __DIR__ . '/../../includes/guards/auth_guard.php';
 $redemptionRepo = new RewardRedemptionRepository($pdo);
 $adminUserId    = (int) $_SESSION['user_id'];
 
+// Proses verifikasi kode atau pembatalan & pengembalian poin pakai pola PRG
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
     $returnScope  = trim((string) ($_POST['return_scope'] ?? 'official')) === 'all' ? 'all' : 'official';
     $returnFilter = trim((string) ($_POST['return_filter'] ?? 'all'));
@@ -41,7 +42,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
         if ($action === 'verify_code') {
             $result = $redemptionRepo->verifyRedemptionItem((int) $itemId, $adminUserId, 'Admin');
             setFlashSuccess(sprintf(
-                'Kode %s (%s) berhasil diverifikasi dan ditandai terpakai (Used).',
+                'Kode %s (%s) berhasil diverifikasi dan ditandai sudah dipakai.',
                 (string) $result['code'],
                 (string) $result['reward_name']
             ));
@@ -49,7 +50,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
             $reason = trim((string) ($_POST['cancellation_reason'] ?? ''));
             $result = $redemptionRepo->cancelRedemptionItem((int) $itemId, $adminUserId, 'Admin', $reason);
             setFlashSuccess(sprintf(
-                'Kode %s berhasil dibatalkan oleh Admin. Poin sebesar +%s telah di-refund ke pemiliknya.',
+                'Kode %s berhasil dibatalkan oleh Admin. Poin sebesar +%s telah dikembalikan ke saldo pemiliknya.',
                 (string) $result['code'],
                 number_format((int) $result['refund_points'], 0, ',', '.')
             ));

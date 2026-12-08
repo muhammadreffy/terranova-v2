@@ -47,6 +47,22 @@ if (!function_exists('dashboard_partner_shell_data')) {
     }
 }
 
+if (!function_exists('dashboard_partner_require_approved')) {
+    // Cek apakah akun Mitra sudah disetujui Admin; kalau belum, lempar balik ke halaman onboarding Mitra
+    function dashboard_partner_require_approved(PDO $pdo, int $partnerUserId, string $message = 'Fitur ini hanya tersedia setelah pengajuan mitra Anda disetujui oleh Admin.'): array
+    {
+        $partnerRepo = new PartnerRepository($pdo);
+        $context     = $partnerRepo->getOnboardingContext($partnerUserId);
+
+        if (($context['status'] ?? '') !== 'approved') {
+            setFlashError($message);
+            redirect('/dashboard/partner.php');
+        }
+
+        return $context;
+    }
+}
+
 if (!function_exists('dashboard_volunteer_shell_data')) {
     // Ambil ringkasan data volunteer buat tampilan dasbor Volunteer
     function dashboard_volunteer_shell_data(PDO $pdo, int $volunteerUserId): array

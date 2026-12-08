@@ -2,21 +2,23 @@
 
 declare(strict_types=1);
 
+// Daftar kode voucher hasil penukaran poin Volunteer (bisa disalin atau dibatalkan untuk pengembalian poin).
+
 $counts       = is_array($itemCounts ?? null) ? $itemCounts : [];
 $items        = is_array($itemsList ?? null) ? $itemsList : [];
 $activeFilter = is_string($statusFilter ?? null) ? $statusFilter : 'all';
 
 $filterTabs = [
     'all'       => ['label' => 'Semua Kode', 'count' => (int) ($counts['total'] ?? 0)],
-    'Available' => ['label' => 'Available', 'count' => (int) ($counts['Available'] ?? 0)],
-    'Used'      => ['label' => 'Used (Terpakai)', 'count' => (int) ($counts['Used'] ?? 0)],
-    'Expired'   => ['label' => 'Expired', 'count' => (int) ($counts['Expired'] ?? 0)],
-    'Cancelled' => ['label' => 'Cancelled', 'count' => (int) ($counts['Cancelled'] ?? 0)],
+    'Available' => ['label' => 'Siap Dipakai', 'count' => (int) ($counts['Available'] ?? 0)],
+    'Used'      => ['label' => 'Sudah Dipakai', 'count' => (int) ($counts['Used'] ?? 0)],
+    'Expired'   => ['label' => 'Kedaluwarsa', 'count' => (int) ($counts['Expired'] ?? 0)],
+    'Cancelled' => ['label' => 'Dibatalkan', 'count' => (int) ($counts['Cancelled'] ?? 0)],
 ];
 
 $activeMenu       = 'redemptions';
 $topbarTitle      = 'Penukaran & Kode Voucher Saya';
-$topbarSubtitle   = 'Tunjukkan kode unik kepada mitra/penyelenggara saat menukarkan hadiah, atau batalkan untuk refund poin.';
+$topbarSubtitle   = 'Tunjukkan kode unik kepada mitra atau penyelenggara saat menukarkan hadiah. Kode yang belum dipakai atau kedaluwarsa bisa dibatalkan untuk mengembalikan poin.';
 $topbarActionHtml = '<a href="/dashboard/volunteer-rewards.php" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-forest text-white text-xs sm:text-sm font-semibold hover:bg-forest-hover transition-colors"><span>Katalog Reward</span></a>';
 
 require __DIR__ . '/../partials/dashboard/volunteer-shell-start.php';
@@ -100,7 +102,7 @@ require __DIR__ . '/../partials/dashboard/volunteer-shell-start.php';
                 <div class="min-w-0 space-y-1">
                   <div class="flex flex-wrap items-center gap-2">
                     <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wide <?= $badgeCls ?>">
-                      <?= e($status) ?>
+                      <?= e(redemption_item_status_label($status)) ?>
                     </span>
                     <span class="px-2 py-0.5 rounded-md bg-bento text-forest text-[10px] font-bold">
                       <?= e(reward_type_label((string) ($it['reward_type_snapshot'] ?? 'Physical'))) ?>
@@ -136,8 +138,9 @@ require __DIR__ . '/../partials/dashboard/volunteer-shell-start.php';
                     method="POST"
                     class="inline"
                     data-delete-confirm
-                    data-confirm-title="Batalkan Kode & Refund Poin?"
-                    data-confirm-message="Kode <?= e($code) ?> akan dibatalkan dan poin sebesar <?= number_format($unitPoints, 0, ',', '.') ?> akan dikembalikan ke saldo Anda. Lanjutkan?">
+                    data-confirm-title="Batalkan Kode & Kembalikan Poin?"
+                    data-confirm-message="Kode <?= e($code) ?> akan dibatalkan dan poin sebesar <?= number_format($unitPoints, 0, ',', '.') ?> akan dikembalikan ke saldo Anda. Lanjutkan?"
+                    data-confirm-button="Ya, Batalkan">
                     <?= csrf_field() ?>
                     <input type="hidden" name="action" value="cancel_item" />
                     <input type="hidden" name="item_id" value="<?= $itemId ?>" />
@@ -145,7 +148,7 @@ require __DIR__ . '/../partials/dashboard/volunteer-shell-start.php';
                     <button
                       type="submit"
                       class="px-3.5 py-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold hover:bg-rose-100 transition-colors cursor-pointer">
-                      Batalkan &amp; Refund
+                      Batalkan &amp; Kembalikan Poin
                     </button>
                   </form>
                 <?php endif; ?>

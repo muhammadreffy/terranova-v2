@@ -13,7 +13,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 
 if (!verify_csrf_token($_POST['_csrf_token'] ?? null)) {
     setFlashError('Token keamanan tidak valid. Silakan coba lagi.');
-    redirect(getDashboardPathByRole($_SESSION['role_name'] ?? null));
+    redirect(getDashboardPathByRole($_SESSION['role_name'] ?? null, $_SESSION['account_type'] ?? null));
 }
 
 // Kosongkan session dan ganti ID session baru sebelum nampilin modal keluar

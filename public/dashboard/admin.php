@@ -19,7 +19,7 @@ $flashSuccess = isset($flash['success']) && is_string($flash['success']) ? $flas
 extract(dashboard_admin_shell_data($pdo, $adminUserId), EXTR_SKIP);
 
 $appName     = (string) ($appConfig['name'] ?? 'Terranova');
-$pageTitle   = 'Dashboard — ' . $appName;
+$pageTitle   = 'Dasbor Admin — ' . $appName;
 $showNavbar  = false;
 $showFooter  = false;
 $pageScripts = ['/assets/js/dashboard/index.js'];

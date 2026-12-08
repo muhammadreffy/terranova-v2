@@ -15,6 +15,51 @@ if (!function_exists('event_timezone_label')) {
     }
 }
 
+if (!function_exists('event_status_label')) {
+    // Ubah status kegiatan dari database jadi label Bahasa Indonesia yang gampang dipahami
+    function event_status_label(string $status): string
+    {
+        return match ($status) {
+            'Draft'     => 'Draf',
+            'Pending'   => 'Menunggu Tinjauan',
+            'Published' => 'Terbit',
+            'Rejected'  => 'Ditolak',
+            'Completed' => 'Selesai',
+            'Cancelled' => 'Dibatalkan',
+            'Archived'  => 'Diarsipkan',
+            default     => $status,
+        };
+    }
+}
+
+if (!function_exists('registration_status_label')) {
+    // Ubah status pendaftaran peserta dari database jadi label Bahasa Indonesia
+    function registration_status_label(string $status): string
+    {
+        return match ($status) {
+            'Registered' => 'Terdaftar',
+            'Completed'  => 'Selesai',
+            'Cancelled'  => 'Dibatalkan',
+            'Failed'     => 'Gagal',
+            default      => $status,
+        };
+    }
+}
+
+if (!function_exists('submission_status_label')) {
+    // Ubah status bukti kehadiran dari database jadi label Bahasa Indonesia
+    function submission_status_label(string $status): string
+    {
+        return match ($status) {
+            'Pending'   => 'Menunggu Verifikasi',
+            'Approved'  => 'Disetujui',
+            'Rejected'  => 'Ditolak',
+            'Cancelled' => 'Dibatalkan',
+            default     => $status,
+        };
+    }
+}
+
 if (!function_exists('event_local_to_utc')) {
     // Ubah jam lokal acara (WIB/WITA/WIT) ke UTC dulu sebelum disimpan ke database
     function event_local_to_utc(string $localInput, string $timezone): ?string

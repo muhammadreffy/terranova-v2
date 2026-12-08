@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+// Halaman progres level, kronologi kenaikan level, dan galeri koleksi badge Volunteer.
+
 $ov         = is_array($volunteerOverview ?? null) ? $volunteerOverview : [];
 $levels     = is_array($ov['levels'] ?? null) ? $ov['levels'] : [];
 $histories  = is_array($levelHistories ?? null) ? $levelHistories : [];
@@ -14,7 +16,7 @@ $criteriaText = static function (array $c): string {
     $thr  = number_format((int) ($c['threshold'] ?? 0), 0, ',', '.');
     return match ($type) {
         'completed_events'             => "Selesaikan {$thr} kegiatan",
-        'total_earned_points'          => "Kumpulkan {$thr} Poin Earn",
+        'total_earned_points'          => "Kumpulkan {$thr} Poin",
         'completed_events_in_category' => "Selesaikan {$thr} kegiatan kategori " . (string) ($c['event_category_name'] ?? '-'),
         default                        => $type,
     };
@@ -40,11 +42,11 @@ require __DIR__ . '/../partials/dashboard/volunteer-shell-start.php';
           <div>
             <h2 class="text-base sm:text-lg font-extrabold text-ink">Tingkatan Level Terranova</h2>
             <p class="text-xs text-muted">
-              Total Poin Earn Anda: <strong class="text-forest"><?= number_format((int) ($ov['total_earned_points'] ?? 0), 0, ',', '.') ?> Poin</strong>
+              Total Akumulasi Poin Anda: <strong class="text-forest"><?= number_format((int) ($ov['total_earned_points'] ?? 0), 0, ',', '.') ?> Poin</strong>
             </p>
           </div>
           <span class="px-3 py-1 rounded-full bg-forest text-lime-accent text-xs font-extrabold">
-            Level <?= (int) ($ov['current_level_number'] ?? 1) ?>: <?= e((string) ($ov['current_level_name'] ?? 'Seedling')) ?>
+            Level <?= (int) ($ov['current_level_number'] ?? 1) ?>: <?= e((string) ($ov['current_level_name'] ?? 'Tunas Hijau')) ?>
           </span>
         </div>
 
@@ -54,7 +56,7 @@ require __DIR__ . '/../partials/dashboard/volunteer-shell-start.php';
             $isCurrent = (int) ($lvl['id'] ?? 0) === (int) ($ov['current_level_id'] ?? 0);
             $isReached = (int) ($ov['total_earned_points'] ?? 0) >= (int) ($lvl['min_total_points'] ?? 0);
             ?>
-            <div class="p-3.5 rounded-xl border flex items-center justify-between gap-3 <?= $isCurrent ? 'bg-bento border-forest' : 'bg-slate-50 border-slate-200' ?>">
+            <div class="p-3.5 rounded-xl border flex items-center justify-between gap-3 <?= $isCurrent ? 'bg-bento border-forest' : 'bg-white border-slate-200' ?>">
               <div>
                 <div class="text-xs font-extrabold text-ink">
                   Level <?= $idx + 1 ?> — <?= e((string) ($lvl['name'] ?? '-')) ?>
@@ -86,7 +88,9 @@ require __DIR__ . '/../partials/dashboard/volunteer-shell-start.php';
         </div>
 
         <?php if (empty($histories)): ?>
-          <p class="text-xs text-muted">Belum ada catatan histori level.</p>
+          <div class="p-6 rounded-xl bg-white border border-slate-200 text-center text-xs text-muted">
+            Belum ada catatan riwayat kenaikan level.
+          </div>
         <?php else: ?>
           <div class="space-y-2.5">
             <?php foreach ($histories as $h): ?>
@@ -158,7 +162,9 @@ require __DIR__ . '/../partials/dashboard/volunteer-shell-start.php';
                   </div>
                 <?php endif; ?>
                 <div class="text-muted">
-                  <strong class="text-ink">Syarat (<?= e((string) ($b['criteria_logic'] ?? 'AND')) ?>):</strong>
+                  <strong class="text-ink">
+                    <?= ((string) ($b['criteria_logic'] ?? 'AND')) === 'OR' ? 'Salah satu syarat:' : 'Semua syarat:' ?>
+                  </strong>
                   <?php
                   $critTexts = array_map($criteriaText, is_array($b['criteria'] ?? null) ? $b['criteria'] : []);
                   echo e(!empty($critTexts) ? implode(', ', $critTexts) : '-');

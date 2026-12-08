@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+// Halaman Admin untuk mengelola seluruh kegiatan (resmi Terranova maupun pengajuan Mitra).
+
 $counts       = is_array($eventCounts ?? null) ? $eventCounts : [];
 $events       = is_array($eventsList ?? null) ? $eventsList : [];
 $activeFilter = is_string($statusFilter ?? null) ? $statusFilter : 'all';
@@ -12,21 +14,21 @@ $mOldReason   = is_string($modalOldReason ?? null) ? $modalOldReason : '';
 
 $filterTabs = [
     'all'       => ['label' => 'Semua', 'count' => (int) ($counts['total'] ?? 0)],
-    'Pending'   => ['label' => 'Pending', 'count' => (int) ($counts['Pending'] ?? 0)],
-    'Published' => ['label' => 'Published', 'count' => (int) ($counts['Published'] ?? 0)],
-    'Rejected'  => ['label' => 'Rejected', 'count' => (int) ($counts['Rejected'] ?? 0)],
-    'Draft'     => ['label' => 'Draft', 'count' => (int) ($counts['Draft'] ?? 0)],
-    'Completed' => ['label' => 'Completed', 'count' => (int) ($counts['Completed'] ?? 0)],
-    'Cancelled' => ['label' => 'Cancelled', 'count' => (int) ($counts['Cancelled'] ?? 0)],
-    'Archived'  => ['label' => 'Archived', 'count' => (int) ($counts['Archived'] ?? 0)],
+    'Pending'   => ['label' => 'Menunggu Tinjauan', 'count' => (int) ($counts['Pending'] ?? 0)],
+    'Published' => ['label' => 'Terbit', 'count' => (int) ($counts['Published'] ?? 0)],
+    'Rejected'  => ['label' => 'Ditolak', 'count' => (int) ($counts['Rejected'] ?? 0)],
+    'Draft'     => ['label' => 'Draf', 'count' => (int) ($counts['Draft'] ?? 0)],
+    'Completed' => ['label' => 'Selesai', 'count' => (int) ($counts['Completed'] ?? 0)],
+    'Cancelled' => ['label' => 'Dibatalkan', 'count' => (int) ($counts['Cancelled'] ?? 0)],
+    'Archived'  => ['label' => 'Diarsipkan', 'count' => (int) ($counts['Archived'] ?? 0)],
 ];
 
 $activeMenu       = 'events';
 $topbarTitle      = 'Manajemen & Peninjauan Kegiatan';
-$topbarSubtitle   = 'Tinjau pengajuan kegiatan Partner, buat event resmi Terranova, atau kelola status publikasi.';
+$topbarSubtitle   = 'Tinjau pengajuan kegiatan Mitra, buat kegiatan resmi Terranova, atau kelola status publikasi.';
 $topbarActionHtml = '<div class="flex items-center gap-2">'
-    . '<a href="/dashboard/admin-event-categories.php" class="hidden sm:inline-flex px-3.5 py-2 rounded-xl bg-bento text-forest text-xs font-bold hover:bg-lime-accent/40 transition-colors">Kategori Kegiatan</a>'
-    . '<a href="/dashboard/admin-event-form.php" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-forest text-white text-xs sm:text-sm font-semibold hover:bg-forest-hover transition-colors"><span>+ Buat Event Resmi</span></a>'
+    . '<a href="/dashboard/admin-event-categories.php" class="hidden sm:inline-flex px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-ink text-xs font-semibold hover:bg-bento transition-colors">Kategori Kegiatan</a>'
+    . '<a href="/dashboard/admin-event-form.php" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-forest text-white text-xs sm:text-sm font-semibold hover:bg-forest-hover transition-colors"><span>+ Buat Kegiatan Resmi</span></a>'
     . '</div>';
 
 require __DIR__ . '/../partials/dashboard/admin-shell-start.php';
@@ -72,7 +74,7 @@ require __DIR__ . '/../partials/dashboard/admin-shell-start.php';
         <div class="p-10 rounded-2xl bg-white border border-slate-200 text-center">
           <p class="text-sm font-bold text-ink">Belum ada kegiatan pada filter ini</p>
           <p class="mt-1 text-xs text-muted">
-            Buat event resmi baru atau tunggu pengajuan kegiatan dari Partner.
+            Buat kegiatan resmi baru atau tunggu pengajuan kegiatan dari Mitra.
           </p>
         </div>
       <?php else: ?>
@@ -101,19 +103,20 @@ require __DIR__ . '/../partials/dashboard/admin-shell-start.php';
                   <img
                     src="<?= e(asset((string) $ev['image'])) ?>"
                     alt="<?= e($evTitle) ?>"
-                    class="w-20 h-16 rounded-xl object-cover border border-black/8 shrink-0 hidden sm:block" />
+                    class="w-20 h-16 rounded-xl object-cover border border-slate-200 shrink-0 hidden sm:block" />
                 <?php endif; ?>
 
                 <div class="min-w-0">
+                  <?php $isOfficialEv = ((string) ($ev['organizer_role'] ?? '')) === 'Admin'; ?>
                   <div class="flex flex-wrap items-center gap-2">
                     <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wide <?= $badgeCls ?>">
-                      <?= e($evStatus) ?>
+                      <?= e(event_status_label($evStatus)) ?>
                     </span>
-                    <span class="px-2 py-0.5 rounded-md bg-bento text-forest text-[10px] font-bold">
-                      <?= e((string) ($ev['organizer_role'] ?? 'Partner')) ?>
+                    <span class="px-2 py-0.5 rounded-md <?= $isOfficialEv ? 'bg-forest text-white' : 'bg-bento text-forest' ?> text-[10px] font-bold">
+                      <?= $isOfficialEv ? 'Resmi Terranova' : 'Mitra' ?>
                     </span>
                     <?php if ($isLocked): ?>
-                      <span class="px-2 py-0.5 rounded-md bg-canvas border border-black/8 text-[10px] font-semibold text-muted">
+                      <span class="px-2 py-0.5 rounded-md bg-slate-100 border border-slate-200 text-[10px] font-semibold text-muted">
                         Terkunci (Ada Pendaftar)
                       </span>
                     <?php endif; ?>
@@ -147,7 +150,7 @@ require __DIR__ . '/../partials/dashboard/admin-shell-start.php';
                     <button
                       type="submit"
                       class="px-3.5 py-2 rounded-xl bg-forest text-white text-xs font-semibold hover:bg-forest-hover transition-colors cursor-pointer">
-                      Setujui &amp; Publish
+                      Setujui &amp; Terbitkan
                     </button>
                   </form>
                   <button
@@ -155,7 +158,7 @@ require __DIR__ . '/../partials/dashboard/admin-shell-start.php';
                     data-modal-type="reject"
                     data-event-id="<?= $evId ?>"
                     data-event-title="<?= e($evTitle) ?>"
-                    class="js-open-event-modal px-3.5 py-2 rounded-xl bg-surface border border-rose-200 text-rose-700 text-xs font-semibold hover:bg-rose-50 transition-colors cursor-pointer">
+                    class="js-open-event-modal px-3.5 py-2 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold hover:bg-rose-100 transition-colors cursor-pointer">
                     Tolak
                   </button>
                 <?php endif; ?>
@@ -163,7 +166,7 @@ require __DIR__ . '/../partials/dashboard/admin-shell-start.php';
                 <?php if (in_array($evStatus, ['Draft', 'Rejected', 'Pending', 'Published'], true) && !$isLocked): ?>
                   <a
                     href="/dashboard/admin-event-form.php?id=<?= $evId ?>"
-                    class="px-3.5 py-2 rounded-xl bg-bento text-ink text-xs font-semibold hover:bg-lime-accent/40 transition-colors">
+                    class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-ink text-xs font-semibold hover:bg-bento transition-colors">
                     Edit
                   </a>
                 <?php endif; ?>
@@ -174,20 +177,27 @@ require __DIR__ . '/../partials/dashboard/admin-shell-start.php';
                     data-modal-type="cancel"
                     data-event-id="<?= $evId ?>"
                     data-event-title="<?= e($evTitle) ?>"
-                    class="js-open-event-modal px-3.5 py-2 rounded-xl bg-surface border border-rose-200 text-rose-700 text-xs font-semibold hover:bg-rose-50 transition-colors cursor-pointer">
+                    class="js-open-event-modal px-3.5 py-2 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold hover:bg-rose-100 transition-colors cursor-pointer">
                     Batalkan
                   </button>
                 <?php endif; ?>
 
                 <?php if (in_array($evStatus, ['Draft', 'Rejected', 'Completed'], true) && !($evStatus === 'Draft' && $isLocked)): ?>
-                  <form action="/dashboard/admin-events.php" method="POST" class="inline">
+                  <form
+                    action="/dashboard/admin-events.php"
+                    method="POST"
+                    class="inline"
+                    data-delete-confirm
+                    data-confirm-title="Arsipkan Kegiatan?"
+                    data-confirm-message="Kegiatan '<?= e($evTitle) ?>' akan dipindahkan ke arsip. Lanjutkan?"
+                    data-confirm-button="Ya, Arsipkan">
                     <?= csrf_field() ?>
                     <input type="hidden" name="action" value="archive" />
                     <input type="hidden" name="event_id" value="<?= $evId ?>" />
                     <input type="hidden" name="return_filter" value="<?= e($activeFilter) ?>" />
                     <button
                       type="submit"
-                      class="px-3.5 py-2 rounded-xl bg-surface border border-black/10 text-muted text-xs font-semibold hover:bg-bento transition-colors cursor-pointer">
+                      class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-muted text-xs font-semibold hover:bg-bento hover:text-ink transition-colors cursor-pointer">
                       Arsipkan
                     </button>
                   </form>

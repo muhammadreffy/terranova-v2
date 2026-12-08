@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+// Formulir pengajuan dan edit reward untuk Mitra (beserta catatan penolakan & histori harga/stok).
+
 $rw        = is_array($reward ?? null) ? $reward : null;
 $isEditing = $rw !== null;
 $formRole  = 'Partner';
@@ -20,7 +22,7 @@ require __DIR__ . '/../partials/dashboard/partner-shell-start.php';
 ?>
   <div class="max-w-5xl space-y-6">
     <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-xs text-muted">
-      <a href="/dashboard/partner.php" class="font-semibold hover:text-forest transition-colors">Dasbor Partner</a>
+      <a href="/dashboard/partner.php" class="font-semibold hover:text-forest transition-colors">Dasbor Mitra</a>
       <span aria-hidden="true">/</span>
       <a href="/dashboard/partner-rewards.php" class="font-semibold hover:text-forest transition-colors">Reward Saya</a>
       <span aria-hidden="true">/</span>
@@ -36,6 +38,19 @@ require __DIR__ . '/../partials/dashboard/partner-shell-start.php';
     <?php if (!empty($flashSuccess)): ?>
       <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs sm:text-sm font-medium text-emerald-900" role="status">
         <?= e((string) $flashSuccess) ?>
+      </div>
+    <?php endif; ?>
+
+    <?php if ($isEditing && (string) ($rw['status'] ?? '') === 'Rejected' && !empty($rw['latest_rejection_reason'])): ?>
+      <div class="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-xs sm:text-sm text-rose-900" role="alert">
+        <strong class="font-bold">Catatan Penolakan Admin:</strong>
+        <?= e((string) $rw['latest_rejection_reason']) ?>
+        <p class="mt-1 text-xs text-rose-700">Perbaiki data di bawah lalu simpan untuk mengajukan ulang ke tinjauan Admin.</p>
+      </div>
+    <?php elseif ($isEditing && (string) ($rw['status'] ?? '') === 'Active'): ?>
+      <div class="p-4 rounded-2xl bg-white border border-slate-200 text-xs text-muted">
+        <strong class="font-bold text-ink">Info Reward Aktif:</strong>
+        Perubahan harga poin, stok, atau detail reward berstatus Aktif akan langsung berlaku di Katalog Volunteer dan dicatat di histori perubahan di bawah.
       </div>
     <?php endif; ?>
 

@@ -70,8 +70,12 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
             setFlashSuccess('Perubahan reward berhasil disimpan.');
             redirect('/dashboard/admin-reward-form.php?id=' . (int) $reward['id']);
         } else {
-            $newId = $rewardRepo->createReward($adminUserId, 'Admin', $clean, $targetStatus);
-            setFlashSuccess('Reward resmi baru berhasil dibuat dan dipublikasikan.');
+            $rewardRepo->createReward($adminUserId, 'Admin', $clean, $targetStatus);
+            setFlashSuccess(
+                $targetStatus === 'Active'
+                    ? 'Reward resmi baru berhasil dibuat dan langsung ditampilkan di katalog.'
+                    : 'Reward resmi baru berhasil dibuat dengan status Nonaktif (disembunyikan).'
+            );
             redirect('/dashboard/admin-rewards.php');
         }
     } catch (RuntimeException $exception) {

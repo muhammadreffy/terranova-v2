@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+// Halaman pengaturan profil pribadi Volunteer (nama lengkap wajib diisi sebelum daftar kegiatan).
+
 $prof       = is_array($profile ?? null) ? $profile : [];
 $ov         = is_array($volunteerOverview ?? null) ? $volunteerOverview : [];
 $errors     = is_array($fieldErrors ?? null) ? $fieldErrors : [];
@@ -15,7 +17,7 @@ $valPhone   = array_key_exists('phone_number', $old) ? (string) $old['phone_numb
 $activeMenu       = 'profile';
 $topbarTitle      = 'Profil Saya';
 $topbarSubtitle   = 'Kelola identitas pribadi dan kelengkapan profil agar dapat mendaftar ke kegiatan lingkungan.';
-$topbarActionHtml = '<a href="/dashboard/volunteer-events.php" class="px-3.5 py-2 rounded-xl bg-bento text-forest text-xs font-bold hover:bg-lime-accent/40 transition-colors">Jelajahi Kegiatan</a>';
+$topbarActionHtml = '<a href="/dashboard/volunteer-events.php" class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-ink text-xs font-bold hover:bg-bento transition-colors">Jelajahi Kegiatan</a>';
 
 require __DIR__ . '/../partials/dashboard/volunteer-shell-start.php';
 ?>
@@ -58,7 +60,7 @@ require __DIR__ . '/../partials/dashboard/volunteer-shell-start.php';
               <?= $isComplete ? 'Profil Lengkap' : 'Profil Belum Lengkap' ?>
             </span>
             <span class="px-2 py-0.5 rounded-md bg-bento text-forest text-[11px] font-bold">
-              Level <?= (int) ($ov['current_level_number'] ?? 1) ?> • <?= e((string) ($prof['level_name'] ?? 'Seedling')) ?>
+              Level <?= (int) ($ov['current_level_number'] ?? 1) ?> • <?= e((string) ($prof['level_name'] ?? 'Tunas Hijau')) ?>
             </span>
           </div>
 

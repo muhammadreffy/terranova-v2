@@ -227,20 +227,20 @@ require __DIR__ . '/../layouts/header.php';
             <p
                 class="mt-6 text-base sm:text-lg text-muted max-w-2xl mx-auto leading-relaxed font-normal">
                 Temukan kegiatan volunteer lingkungan, unggah bukti aksi nyata,
-                kumpulkan EcoPoints untuk naik level, dan tukarkan dengan berbagai
+                kumpulkan poin untuk naik level, dan tukarkan dengan berbagai
                 reward menarik dari mitra.
             </p>
 
             <div
                 class="mt-9 flex flex-col sm:flex-row items-center justify-center gap-3.5">
                 <a
-                    href="/login.php"
+                    href="/register.php"
                     class="w-full sm:w-auto px-7 py-3.5 rounded-xl bg-forest text-white text-sm font-semibold shadow-sm hover:bg-forest-hover transition-all">
                     Mulai Beraksi Gratis
                 </a>
                 <a
-                    href="#reward"
-                    class="w-full sm:w-auto px-7 py-3.5 rounded-xl bg-surface text-ink text-sm font-semibold border border-black/10 shadow-2xs hover:bg-gray-50 transition-all">
+                    href="/login.php"
+                    class="w-full sm:w-auto px-7 py-3.5 rounded-xl bg-white text-ink text-sm font-semibold border border-slate-200 shadow-2xs hover:bg-bento transition-all">
                     Jelajahi Kegiatan
                 </a>
             </div>
@@ -1672,12 +1672,12 @@ require __DIR__ . '/../layouts/header.php';
         <div
             class="flex flex-col sm:flex-row items-center gap-3.5 w-full sm:w-auto justify-center">
             <a
-                href="#ekosistem"
-                class="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-surface text-ink text-sm font-semibold shadow-xs hover:bg-gray-100 transition-all text-center">
-                Gabung Sebagai Partner
+                href="/register.php"
+                class="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-white text-ink text-sm font-semibold shadow-xs hover:bg-gray-100 transition-all text-center">
+                Gabung Sebagai Mitra
             </a>
             <a
-                href="#cara-kerja"
+                href="/register.php"
                 class="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-lime-accent text-ink text-sm font-bold shadow-xs hover:bg-lime-hover transition-all text-center">
                 Mulai Jadi Volunteer
             </a>

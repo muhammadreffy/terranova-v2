@@ -12,26 +12,6 @@ require_once __DIR__ . '/../../includes/guards/auth_guard.php';
 $partnerRepo = new PartnerRepository($pdo);
 $adminUserId = (int) $_SESSION['user_id'];
 
-$formatWibDateTime = static function (?string $utcTimestamp): string {
-    if ($utcTimestamp === null || trim($utcTimestamp) === '') {
-        return '-';
-    }
-
-    try {
-        $dt = (new DateTimeImmutable($utcTimestamp, new DateTimeZone('UTC')))->setTimezone(new DateTimeZone('Asia/Jakarta'));
-        $months = [
-            1 => 'Januari', 2 => 'Februari', 3 => 'Maret', 4 => 'April',
-            5 => 'Mei', 6 => 'Juni', 7 => 'Juli', 8 => 'Agustus',
-            9 => 'September', 10 => 'Oktober', 11 => 'November', 12 => 'Desember',
-        ];
-        $monthName = $months[(int) $dt->format('n')] ?? $dt->format('F');
-
-        return sprintf('%s %s %s, %s WIB', $dt->format('d'), $monthName, $dt->format('Y'), $dt->format('H:i'));
-    } catch (Throwable) {
-        return '-';
-    }
-};
-
 // Proses tombol Setujui atau Tolak pengajuan mitra pakai pola Post-Redirect-Get (PRG)
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
     $redirectTarget = '/dashboard/admin-partner-applications.php';
@@ -41,7 +21,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
     }
 
     if (!verify_csrf_token($_POST['_csrf_token'] ?? null)) {
-        setFlashError('Token keamanan formulir tidak valid atau telah kedaluwarsa. Silakan coba lagi.');
+        setFlashError('Token keamanan tidak valid. Silakan coba lagi.');
         redirect($redirectTarget);
     }
 
@@ -97,7 +77,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
         setAuthModal(
             'login',
             'Pengajuan Mitra Ditolak',
-            'Status pengajuan telah diubah menjadi Rejected. Calon mitra dapat melihat catatan revisi dan mengajukan ulang.',
+            'Status pengajuan telah diubah menjadi Ditolak. Calon mitra dapat melihat catatan perbaikan dan mengajukan ulang.',
             'Mengerti'
         );
     } catch (RuntimeException $exception) {
@@ -131,9 +111,9 @@ $dbStatusFilter = $dbStatusMap[$partnerStatusFilter] ?? null;
 
 $rawApplications = $partnerRepo->getAllApplicationsForAdmin($dbStatusFilter);
 $partnerApplications = array_map(
-    static function (array $row) use ($formatWibDateTime): array {
-        $row['submitted_at_formatted'] = $formatWibDateTime(isset($row['created_at']) ? (string) $row['created_at'] : null);
-        $row['reviewed_at_formatted']  = $formatWibDateTime(isset($row['reviewed_at']) ? (string) $row['reviewed_at'] : null);
+    static function (array $row): array {
+        $row['submitted_at_formatted'] = reward_format_wib(isset($row['created_at']) ? (string) $row['created_at'] : null);
+        $row['reviewed_at_formatted']  = reward_format_wib(isset($row['reviewed_at']) ? (string) $row['reviewed_at'] : null);
 
         return $row;
     },
@@ -143,7 +123,7 @@ $partnerApplications = array_map(
 extract(dashboard_admin_shell_data($pdo, $adminUserId), EXTR_SKIP);
 
 $appName     = (string) ($appConfig['name'] ?? 'Terranova');
-$pageTitle   = 'Pengajuan Partner — ' . $appName;
+$pageTitle   = 'Pengajuan Mitra — ' . $appName;
 $showNavbar  = false;
 $showFooter  = false;
 $pageScripts = ['/assets/js/dashboard/index.js'];

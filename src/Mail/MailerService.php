@@ -48,6 +48,7 @@ class MailerService
                 $mail->Password = $password;
             }
 
+            // Pilih mode enkripsi SMTP sesuai setting .env (ssl, tls, atau tanpa enkripsi untuk Mailpit lokal)
             if ($encryption === 'ssl') {
                 $mail->SMTPSecure = PHPMailer::ENCRYPTION_SMTPS;
             } elseif ($encryption === 'tls') {
@@ -69,7 +70,7 @@ class MailerService
             <div style="font-family: 'Plus Jakarta Sans', Arial, sans-serif; max-width: 520px; margin: 0 auto; padding: 24px; background-color: #f8faf8; border-radius: 16px; border: 1px solid #e2e8e4;">
                 <h2 style="margin: 0 0 12px; color: #163a28; font-size: 20px;">Verifikasi Email {$safeAppName}</h2>
                 <p style="margin: 0 0 18px; color: #3f4f46; font-size: 14px; line-height: 1.6;">
-                    Gunakan kode OTP 6-digit berikut untuk menyelesaikan verifikasi akun Anda. Kode ini berlaku selama <strong>{$expiryMinutes} menit</strong> dan hanya dapat digunakan satu kali.
+                    Gunakan kode OTP 6 digit berikut untuk menyelesaikan verifikasi akun Anda. Kode ini berlaku selama <strong>{$expiryMinutes} menit</strong> dan hanya dapat digunakan satu kali.
                 </p>
                 <div style="background-color: #ffffff; border: 2px solid #163a28; border-radius: 12px; padding: 16px; text-align: center; margin-bottom: 18px;">
                     <span style="font-size: 30px; font-weight: 800; letter-spacing: 8px; color: #163a28;">{$safeOtp}</span>

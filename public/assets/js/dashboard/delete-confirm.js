@@ -11,6 +11,7 @@
 
   const DEFAULT_TITLE = "Konfirmasi Penghapusan";
   const DEFAULT_MESSAGE = "Apakah Anda yakin ingin menghapus data ini? Tindakan ini tidak dapat dibatalkan.";
+  const DEFAULT_BUTTON = "Ya, Hapus";
 
   let pendingForm = null;
   let lastTriggerEl = null;
@@ -25,9 +26,13 @@
     const customMessage = (triggerEl && triggerEl.getAttribute("data-confirm-message"))
       || form.getAttribute("data-confirm-message")
       || DEFAULT_MESSAGE;
+    const customButton = (triggerEl && triggerEl.getAttribute("data-confirm-button"))
+      || form.getAttribute("data-confirm-button")
+      || DEFAULT_BUTTON;
 
     titleEl.textContent = customTitle;
     messageEl.textContent = customMessage;
+    submitBtn.textContent = customButton;
 
     modal.classList.remove("hidden");
     modal.classList.add("flex");

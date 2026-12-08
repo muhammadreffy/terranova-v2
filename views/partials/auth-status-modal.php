@@ -22,7 +22,7 @@ $isLogout   = $modalType === 'logout';
   class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink/50 backdrop-blur-md transition-opacity duration-200">
   <div
     id="auth-status-modal-card"
-    class="relative w-full max-w-md rounded-3xl bg-surface border border-black/8 shadow-2xl p-6 sm:p-8 text-center transform transition-all duration-200 scale-100 opacity-100">
+    class="relative w-full max-w-md rounded-3xl bg-white border border-slate-200 shadow-2xl p-6 sm:p-8 text-center transform transition-all duration-200 scale-100 opacity-100">
     <button
       id="auth-modal-close-x"
       type="button"

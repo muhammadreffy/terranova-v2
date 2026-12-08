@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+// Katalog reward aktif untuk Volunteer lengkap dengan info saldo poin, pencarian, dan filter kategori.
+
 $ov         = is_array($volunteerOverview ?? null) ? $volunteerOverview : ['points_balance' => 0];
 $rewards    = is_array($rewardsList ?? null) ? $rewardsList : [];
 $cats       = is_array($categories ?? null) ? $categories : [];
@@ -34,7 +36,7 @@ require __DIR__ . '/../partials/dashboard/volunteer-shell-start.php';
       </div>
       <a
         href="/dashboard/volunteer-events.php"
-        class="inline-flex items-center justify-center px-4 py-2.5 rounded-xl bg-bento text-forest text-xs font-bold hover:bg-lime-accent/40 transition-colors shrink-0">
+        class="inline-flex items-center justify-center px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-ink text-xs font-bold hover:bg-bento transition-colors shrink-0">
         Cari Kegiatan Berpoin &rarr;
       </a>
     </section>
@@ -94,18 +96,19 @@ require __DIR__ . '/../partials/dashboard/volunteer-shell-start.php';
           <p class="mt-1 text-xs text-muted">
             <?= ($q !== '' || $selectedId > 0)
                 ? 'Coba ubah kata kunci atau pilih kategori lain.'
-                : 'Saat ini belum ada reward berstatus Active yang tersedia di katalog.' ?>
+                : 'Saat ini belum ada reward aktif yang tersedia di katalog.' ?>
           </p>
         </div>
       <?php else: ?>
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
           <?php foreach ($rewards as $rw): ?>
             <?php
-            $rwId      = (int) ($rw['id'] ?? 0);
-            $price     = (int) ($rw['points_price'] ?? 0);
-            $stockQty  = $rw['stock_quantity'] !== null ? (int) $rw['stock_quantity'] : null;
-            $isOut     = $stockQty !== null && $stockQty <= 0;
-            $isEnough  = $myPoints >= $price;
+            $rwId       = (int) ($rw['id'] ?? 0);
+            $price      = (int) ($rw['points_price'] ?? 0);
+            $stockQty   = $rw['stock_quantity'] !== null ? (int) $rw['stock_quantity'] : null;
+            $isOut      = $stockQty !== null && $stockQty <= 0;
+            $isEnough   = $myPoints >= $price;
+            $isOfficial = empty($rw['partner_id']);
             ?>
             <article class="bg-white rounded-2xl border border-slate-200 overflow-hidden flex flex-col justify-between">
               <div>
@@ -114,10 +117,17 @@ require __DIR__ . '/../partials/dashboard/volunteer-shell-start.php';
                     src="<?= e(asset((string) $rw['image'])) ?>"
                     alt="<?= e((string) ($rw['name'] ?? '-')) ?>"
                     class="w-full h-44 object-cover bg-bento" />
+                <?php else: ?>
+                  <div class="w-full h-44 bg-bento flex items-center justify-center text-xs font-semibold text-muted">
+                    Reward Terranova
+                  </div>
                 <?php endif; ?>
 
                 <div class="p-5 space-y-2.5">
                   <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase <?= $isOfficial ? 'bg-forest text-lime-accent' : 'bg-sky-50 text-sky-900 border border-sky-200' ?>">
+                      <?= $isOfficial ? 'Resmi Terranova' : 'Mitra' ?>
+                    </span>
                     <span class="px-2 py-0.5 rounded-md bg-bento text-forest text-[10px] font-extrabold uppercase">
                       <?= e((string) ($rw['category_name'] ?? '-')) ?>
                     </span>
@@ -143,7 +153,7 @@ require __DIR__ . '/../partials/dashboard/volunteer-shell-start.php';
                       <?= e(number_format($price, 0, ',', '.')) ?> Poin
                     </span>
                     <span class="<?= $isOut ? 'text-rose-600 font-bold' : 'text-muted' ?>">
-                      <?= $stockQty === null ? 'Stok Tersedia' : ($isOut ? 'Stok Habis' : "Sisa {$stockQty} Unit") ?>
+                      <?= $stockQty === null ? 'Stok Tanpa Batas' : ($isOut ? 'Stok Habis' : "Sisa {$stockQty} Unit") ?>
                     </span>
                   </div>
                 </div>

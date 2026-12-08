@@ -29,6 +29,48 @@ if (!function_exists('reward_fulfillment_label')) {
     }
 }
 
+if (!function_exists('reward_status_label')) {
+    // Ubah status reward dari database jadi label Bahasa Indonesia yang jelas
+    function reward_status_label(string $status): string
+    {
+        return match ($status) {
+            'Pending'  => 'Menunggu Tinjauan',
+            'Active'   => 'Aktif',
+            'Rejected' => 'Ditolak',
+            'Inactive' => 'Nonaktif',
+            default    => $status,
+        };
+    }
+}
+
+if (!function_exists('redemption_item_status_label')) {
+    // Ubah status kode voucher penukaran jadi label Bahasa Indonesia
+    function redemption_item_status_label(string $status): string
+    {
+        return match ($status) {
+            'Available' => 'Siap Dipakai',
+            'Used'      => 'Sudah Dipakai',
+            'Expired'   => 'Kedaluwarsa',
+            'Cancelled' => 'Dibatalkan',
+            default     => $status,
+        };
+    }
+}
+
+if (!function_exists('point_tx_type_label')) {
+    // Ubah jenis transaksi poin dari database jadi label Bahasa Indonesia yang natural
+    function point_tx_type_label(string $type): string
+    {
+        return match ($type) {
+            'Earn'       => 'Perolehan Poin',
+            'Redeem'     => 'Penukaran Reward',
+            'Refund'     => 'Pengembalian Poin',
+            'Adjustment' => 'Penyesuaian Admin',
+            default      => $type,
+        };
+    }
+}
+
 if (!function_exists('reward_local_to_utc')) {
     // Ubah input datetime-local WIB (Asia/Jakarta) ke UTC untuk disimpan di database
     function reward_local_to_utc(?string $localInput): ?string

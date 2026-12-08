@@ -10,7 +10,6 @@ $requiredRole = 'Admin';
 require_once __DIR__ . '/../../includes/guards/auth_guard.php';
 
 $categoryRepo = new EventCategoryRepository($pdo);
-$adminRepo    = new AdminDashboardRepository($pdo);
 $adminUserId  = (int) $_SESSION['user_id'];
 
 // Proses form tambah, edit, aktif/nonaktif, atau hapus kategori pakai pola PRG

@@ -117,12 +117,12 @@ class RewardRedemptionRepository
                 throw new RuntimeException($oldStock <= 0 ? 'Maaf, stok reward ini sudah habis.' : "Stok reward tersisa {$oldStock} unit.");
             }
 
-            // 8. Hitung total poin & cek saldo user
-            $unitPoints  = (int) $reward['points_price'];
-            $totalPoints = $unitPoints * $quantity;
-            if ($unitPoints <= 0 || $totalPoints > self::MAX_POINTS_LIMIT) {
+            // 8. Hitung total poin (cek batas dulu sebelum dikali biar aman dari integer overflow) & cek saldo user
+            $unitPoints = (int) $reward['points_price'];
+            if ($unitPoints <= 0 || $unitPoints > intdiv(self::MAX_POINTS_LIMIT, $quantity)) {
                 throw new RuntimeException('Perhitungan total poin penukaran tidak valid.');
             }
+            $totalPoints = $unitPoints * $quantity;
 
             $balanceBefore = (int) $user['points_balance'];
             if ($balanceBefore < $totalPoints) {
@@ -283,11 +283,11 @@ class RewardRedemptionRepository
             }
 
             if ($verifierRole === 'Partner' && (int) $row['reward_creator_id'] !== $verifierId) {
-                throw new RuntimeException('Partner hanya berwenang memverifikasi kode untuk reward miliknya sendiri.');
+                throw new RuntimeException('Mitra hanya dapat memverifikasi kode untuk reward miliknya sendiri.');
             }
 
             if ((string) $row['status'] !== 'Available') {
-                throw new RuntimeException('Kode voucher ini tidak berstatus Available (status saat ini: ' . (string) $row['status'] . ').');
+                throw new RuntimeException('Kode voucher ini sudah tidak bisa dipakai (status saat ini: ' . redemption_item_status_label((string) $row['status']) . ').');
             }
 
             // Cek apakah kode sudah melewati expires_at; kalau ya, tandai Expired dulu lalu tolak verifikasi
@@ -304,7 +304,7 @@ class RewardRedemptionRepository
                 $stmtExpHist->execute(['item_id' => $itemId]);
 
                 $this->pdo->commit();
-                throw new RuntimeException('Kode voucher ini sudah melewati masa berlaku (Expired) dan tidak dapat digunakan.');
+                throw new RuntimeException('Kode voucher ini sudah melewati masa berlaku (kedaluwarsa) dan tidak dapat digunakan.');
             }
 
             $stmtUse = $this->pdo->prepare(
@@ -312,7 +312,7 @@ class RewardRedemptionRepository
             );
             $stmtUse->execute(['id' => $itemId]);
 
-            // Catat histori perubahan status (chk_rrih_status_transition mewajibkan change_source = 'Partner' untuk transisi Used)
+            // Catat riwayat perubahan status jadi terpakai (pakai sumber 'Partner' sesuai aturan tabel riwayat)
             $stmtHist = $this->pdo->prepare(
                 "INSERT INTO `reward_redemption_item_histories` (`redemption_item_id`, `old_status`, `new_status`, `change_source`, `changed_by`, `reason`)
                  VALUES (:item_id, 'Available', 'Used', 'Partner', :changed_by, NULL)"

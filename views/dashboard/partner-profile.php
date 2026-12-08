@@ -2,8 +2,22 @@
 
 declare(strict_types=1);
 
+// Tampilan profil bisnis Mitra yang sudah terverifikasi (hanya baca; perubahan lewat Admin).
+
 $pp      = is_array($partnerProfile ?? null) ? $partnerProfile : [];
 $logoUrl = profile_avatar_url(isset($pp['logo']) ? (string) $pp['logo'] : null);
+
+// Ambil inisial 2 huruf dari nama bisnis buat fallback avatar kalau belum ada logo
+$bizParts = preg_split('/\s+/', trim((string) ($pp['business_name'] ?? ''))) ?: [];
+$bizInit  = '';
+foreach (array_slice($bizParts, 0, 2) as $part) {
+    if ($part !== '') {
+        $bizInit .= mb_strtoupper(mb_substr($part, 0, 1));
+    }
+}
+if ($bizInit === '') {
+    $bizInit = 'MT';
+}
 
 $activeMenu       = 'profile';
 $topbarTitle      = 'Profil Bisnis Mitra';
@@ -14,7 +28,7 @@ require __DIR__ . '/../partials/dashboard/partner-shell-start.php';
 ?>
   <div class="max-w-4xl space-y-6">
     <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-xs text-muted">
-      <a href="/dashboard/partner.php" class="font-semibold hover:text-forest transition-colors">Dasbor Partner</a>
+      <a href="/dashboard/partner.php" class="font-semibold hover:text-forest transition-colors">Dasbor Mitra</a>
       <span aria-hidden="true">/</span>
       <span class="font-semibold text-ink">Profil Bisnis</span>
     </nav>
@@ -29,10 +43,10 @@ require __DIR__ . '/../partials/dashboard/partner-shell-start.php';
         <?php if ($logoUrl !== null): ?>
           <img src="<?= e($logoUrl) ?>" alt="<?= e((string) ($pp['business_name'] ?? 'Logo')) ?>" class="w-16 h-16 rounded-2xl object-cover border border-slate-200 shrink-0" />
         <?php else: ?>
-          <div class="w-16 h-16 rounded-2xl bg-forest text-lime-accent flex items-center justify-center font-extrabold text-xl shrink-0">MT</div>
+          <div class="w-16 h-16 rounded-2xl bg-forest text-lime-accent flex items-center justify-center font-extrabold text-xl shrink-0"><?= e($bizInit) ?></div>
         <?php endif; ?>
         <div>
-          <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-900 text-[10px] font-extrabold uppercase">Partner Terverifikasi</span>
+          <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-900 text-[10px] font-extrabold uppercase">Mitra Terverifikasi</span>
           <h2 class="mt-1 text-xl font-extrabold text-ink"><?= e((string) ($pp['business_name'] ?? '-')) ?></h2>
           <p class="text-xs text-muted"><?= e((string) ($pp['email'] ?? '-')) ?></p>
         </div>

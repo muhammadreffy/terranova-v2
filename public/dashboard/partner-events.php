@@ -9,16 +9,11 @@ require_once __DIR__ . '/../../includes/bootstrap.php';
 $requiredRole = 'Partner';
 require_once __DIR__ . '/../../includes/guards/auth_guard.php';
 
-$partnerRepo = new PartnerRepository($pdo);
-$eventRepo   = new EventRepository($pdo);
-$userId      = (int) $_SESSION['user_id'];
+$eventRepo = new EventRepository($pdo);
+$userId    = (int) $_SESSION['user_id'];
 
 // Pastikan mitra sudah disetujui Admin sebelum boleh kelola kegiatan
-$context = $partnerRepo->getOnboardingContext($userId);
-if ($context['role_name'] !== 'Partner' || $context['status'] !== 'approved') {
-    setFlashError('Fitur manajemen kegiatan hanya tersedia setelah pengajuan mitra Anda disetujui Admin.');
-    redirect('/dashboard/partner.php');
-}
+dashboard_partner_require_approved($pdo, $userId, 'Fitur manajemen kegiatan hanya tersedia setelah pengajuan mitra Anda disetujui Admin.');
 
 // Proses tombol ajukan review atau arsipkan kegiatan pakai pola PRG
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
@@ -70,9 +65,7 @@ $eventCounts = $eventRepo->getEventCounts($userId);
 $eventsList  = array_map(
     static function (array $ev): array {
         $tz = (string) ($ev['timezone'] ?? 'Asia/Jakarta');
-        $ev['start_at_formatted']              = event_format_local_datetime((string) ($ev['start_at'] ?? ''), $tz);
-        $ev['end_at_formatted']                = event_format_local_datetime((string) ($ev['end_at'] ?? ''), $tz);
-        $ev['registration_deadline_formatted'] = event_format_local_datetime((string) ($ev['registration_deadline'] ?? ''), $tz);
+        $ev['start_at_formatted'] = event_format_local_datetime((string) ($ev['start_at'] ?? ''), $tz);
 
         return $ev;
     },

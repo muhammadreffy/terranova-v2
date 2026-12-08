@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+// Halaman Admin untuk memantau seluruh mutasi poin ekosistem dan mencatat penyesuaian saldo Volunteer.
+
 $volList      = is_array($volunteers ?? null) ? $volunteers : [];
 $txList       = is_array($transactions ?? null) ? $transactions : [];
 $activeType   = is_string($typeFilter ?? null) ? $typeFilter : 'all';
@@ -10,14 +12,14 @@ $old          = is_array($oldInput ?? null) ? $oldInput : [];
 
 $filterTabs = [
     'all'        => 'Semua',
-    'Earn'       => 'Earn',
-    'Redeem'     => 'Redeem',
-    'Refund'     => 'Refund',
-    'Adjustment' => 'Adjustment',
+    'Earn'       => 'Perolehan Poin',
+    'Redeem'     => 'Penukaran Reward',
+    'Refund'     => 'Pengembalian Poin',
+    'Adjustment' => 'Penyesuaian Admin',
 ];
 
 $activeMenu       = 'points';
-$topbarTitle      = 'Ledger & Adjustment Poin';
+$topbarTitle      = 'Riwayat & Penyesuaian Poin';
 $topbarSubtitle   = 'Pantau seluruh mutasi poin ekosistem dan lakukan penyesuaian saldo Volunteer secara tercatat.';
 $topbarActionHtml = '<a href="/dashboard/admin-gamification.php" class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-ink text-xs font-semibold hover:bg-bento transition-colors">Level &amp; Badge</a>';
 
@@ -26,7 +28,7 @@ require __DIR__ . '/../partials/dashboard/admin-shell-start.php';
     <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-xs text-muted">
       <a href="/dashboard/admin.php" class="font-semibold hover:text-forest transition-colors">Dasbor Admin</a>
       <span aria-hidden="true">/</span>
-      <span class="font-semibold text-ink">Ledger &amp; Adjustment Poin</span>
+      <span class="font-semibold text-ink">Riwayat &amp; Penyesuaian Poin</span>
     </nav>
 
     <?php if (!empty($flashError)): ?>
@@ -46,7 +48,7 @@ require __DIR__ . '/../partials/dashboard/admin-shell-start.php';
       <section class="lg:col-span-4 bg-white rounded-2xl p-6 border border-slate-200 h-fit">
         <h2 class="text-base sm:text-lg font-extrabold text-ink">Penyesuaian Poin Manual</h2>
         <p class="mt-1 text-xs text-muted">
-          Gunakan angka positif untuk menambah poin, atau angka negatif (mis. <code class="font-mono">-50</code>) untuk mengurangi poin. Saldo akhir tidak boleh negatif.
+          Gunakan angka positif untuk menambah poin, atau angka negatif (mis. <code class="font-mono">-50</code>) untuk mengurangi poin. Nilai <code class="font-mono">0</code> tidak diperbolehkan dan saldo akhir tidak boleh negatif.
         </p>
 
         <form action="/dashboard/admin-points.php" method="POST" class="mt-5 space-y-4">

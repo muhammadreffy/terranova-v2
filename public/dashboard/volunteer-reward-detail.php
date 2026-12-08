@@ -23,6 +23,7 @@ if ($reward === null || (string) ($reward['status'] ?? '') !== 'Active') {
     abortError(404, 'Reward Tidak Tersedia', 'Reward tidak ditemukan atau sedang tidak aktif.');
 }
 
+// Proses form penukaran poin pakai pola PRG biar aman dari kirim ulang saat refresh
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
     $detailUrl = '/dashboard/volunteer-reward-detail.php?id=' . (int) $rewardId;
 
@@ -41,7 +42,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
 
     try {
         $redemptionRepo->redeemReward($userId, (int) $rewardId, (int) $quantity);
-        setFlashSuccess("Penukaran {$quantity} unit reward berhasil! Kode voucher unik Anda sudah tersedia di bawah.");
+        setFlashSuccess("Penukaran {$quantity} unit reward berhasil! Kode voucher Anda sudah tersedia di daftar penukaran.");
         redirect('/dashboard/volunteer-redemptions.php');
     } catch (RuntimeException $exception) {
         setFlashError($exception->getMessage());
@@ -59,7 +60,8 @@ $flashSuccess = isset($flash['success']) && is_string($flash['success']) ? $flas
 extract(dashboard_volunteer_shell_data($pdo, $userId), EXTR_SKIP);
 
 $appName     = (string) ($appConfig['name'] ?? 'Terranova');
-$pageTitle   = e((string) ($reward['name'] ?? 'Detail Reward')) . ' — ' . $appName;
+// Jangan di-escape di sini karena header.php sudah otomatis memanggil e() untuk <title>
+$pageTitle   = (string) ($reward['name'] ?? 'Detail Reward') . ' — ' . $appName;
 $showNavbar  = false;
 $showFooter  = false;
 $pageScripts = ['/assets/js/dashboard/volunteer/index.js'];
