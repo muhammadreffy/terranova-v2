@@ -17,7 +17,7 @@ require __DIR__ . '/../layouts/header.php';
             aria-label="Navigasi Utama">
             <div class="flex items-center gap-10">
                 <a
-                    href="#"
+                    href="index.php"
                     class="flex items-center gap-2.5 group focus:outline-none">
                     <img
                         class="w-8 h-8 sm:w-9 sm:h-9 rounded-lg object-cover group-hover:scale-105 transition-transform"

@@ -14,20 +14,11 @@ require __DIR__ . '/../layouts/header.php';
   <div class="flex items-center justify-between">
     <a
       href="/index.php"
-      class="inline-flex items-center gap-2.5 group focus:outline-none">
-      <div
-        class="w-9 h-9 rounded-xl bg-forest flex items-center justify-center shadow-xs group-hover:bg-forest-hover transition-colors">
-        <svg
-          class="w-5 h-5 text-lime-accent"
-          viewBox="0 0 24 24"
-          fill="currentColor"
-          aria-hidden="true">
-          <path
-            d="M17.657 4.343a1 1 0 0 1 .282.905c-.445 3.116-1.89 5.792-4.293 7.826a11.95 11.95 0 0 1-4.889 2.464l-1.343 1.343a1 1 0 1 1-1.414-1.414l1.39-1.39C6.122 10.618 7.51 6.72 10.757 4.62c1.995-1.29 4.44-1.577 6.9-.277ZM11.83 6.302c-2.31 1.494-3.368 4.19-2.592 6.817a9.957 9.957 0 0 0 3.12-1.768c1.9-1.608 3.105-3.733 3.553-6.212-1.454-.216-2.856.37-4.08 1.163Z" />
-          <path
-            d="M13.5 18.75a.75.75 0 0 0 0-1.5H9.75a.75.75 0 0 0 0 1.5h3.75Z" />
-        </svg>
-      </div>
+      class="flex items-center gap-2.5 group focus:outline-none">
+      <img
+        class="w-8 h-8 sm:w-9 sm:h-9 rounded-lg object-cover group-hover:scale-105 transition-transform"
+        src="<?= asset('images/logos/green-to-lime.webp') ?>"
+        alt="Logo Terranova" />
       <span class="text-xl font-extrabold tracking-tight text-ink">Terranova</span>
     </a>
 

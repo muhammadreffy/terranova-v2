@@ -14,10 +14,10 @@ $shellStats      = is_array($partnerStats ?? null) ? $partnerStats : ['pending_s
 $shellActionHtml = is_string($topbarActionHtml ?? null) ? $topbarActionHtml : '';
 
 $shellStatusMeta = match ($shellAppStatus) {
-    'approved' => ['label' => 'Mitra Terverifikasi', 'dot' => 'bg-emerald-500', 'pill' => 'bg-bento border-slate-200 text-forest'],
-    'pending'  => ['label' => 'Menunggu Verifikasi', 'dot' => 'bg-amber-500', 'pill' => 'bg-amber-50 border-amber-200 text-amber-900'],
-    'rejected' => ['label' => 'Perlu Revisi', 'dot' => 'bg-rose-500', 'pill' => 'bg-rose-50 border-rose-200 text-rose-800'],
-    default    => ['label' => 'Belum Mengajukan', 'dot' => 'bg-muted', 'pill' => 'bg-bento border-slate-200 text-muted'],
+  'approved' => ['label' => 'Mitra Terverifikasi', 'dot' => 'bg-emerald-500', 'pill' => 'bg-bento border-slate-200 text-forest'],
+  'pending'  => ['label' => 'Menunggu Verifikasi', 'dot' => 'bg-amber-500', 'pill' => 'bg-amber-50 border-amber-200 text-amber-900'],
+  'rejected' => ['label' => 'Perlu Revisi', 'dot' => 'bg-rose-500', 'pill' => 'bg-rose-50 border-rose-200 text-rose-800'],
+  default    => ['label' => 'Belum Mengajukan', 'dot' => 'bg-muted', 'pill' => 'bg-bento border-slate-200 text-muted'],
 };
 
 $rawBizName   = trim((string) ($shellAppData['business_name'] ?? ''));
@@ -25,43 +25,43 @@ $bizDisplay   = $rawBizName !== '' ? $rawBizName : ($shellIsApproved ? 'Mitra Te
 $bizParts     = preg_split('/\s+/', $bizDisplay) ?: [];
 $bizInitials  = '';
 foreach (array_slice($bizParts, 0, 2) as $part) {
-    if ($part !== '') {
-        $bizInitials .= mb_strtoupper(mb_substr($part, 0, 1));
-    }
+  if ($part !== '') {
+    $bizInitials .= mb_strtoupper(mb_substr($part, 0, 1));
+  }
 }
 if ($bizInitials === '') {
-    $bizInitials = 'MT';
+  $bizInitials = 'MT';
 }
 
 // Ambil URL logo usaha kalau ada dan pastikan filenya beneran ada di disk biar nggak pecah
 $rawBizLogo = trim((string) ($shellAppData['logo'] ?? ''));
 $bizLogoUrl = null;
 if ($rawBizLogo !== '') {
-    if (str_starts_with($rawBizLogo, 'http://') || str_starts_with($rawBizLogo, 'https://')) {
-        $bizLogoUrl = $rawBizLogo;
-    } else {
-        $relativeLogoPath = ltrim($rawBizLogo, '/');
-        $logoDiskPath     = str_starts_with($relativeLogoPath, 'assets/')
-            ? dirname(__DIR__, 3) . '/public/' . $relativeLogoPath
-            : dirname(__DIR__, 3) . '/public/assets/' . $relativeLogoPath;
-        if (is_file($logoDiskPath)) {
-            $bizLogoUrl = profile_avatar_url($rawBizLogo);
-        }
+  if (str_starts_with($rawBizLogo, 'http://') || str_starts_with($rawBizLogo, 'https://')) {
+    $bizLogoUrl = $rawBizLogo;
+  } else {
+    $relativeLogoPath = ltrim($rawBizLogo, '/');
+    $logoDiskPath     = str_starts_with($relativeLogoPath, 'assets/')
+      ? dirname(__DIR__, 3) . '/public/' . $relativeLogoPath
+      : dirname(__DIR__, 3) . '/public/assets/' . $relativeLogoPath;
+    if (is_file($logoDiskPath)) {
+      $bizLogoUrl = profile_avatar_url($rawBizLogo);
     }
+  }
 }
 
 $shellTitle    = is_string($topbarTitle ?? null) ? $topbarTitle : ($shellIsApproved ? 'Dasbor Mitra' : 'Pendaftaran Mitra Terranova');
 $shellSubtitle = is_string($topbarSubtitle ?? null) ? $topbarSubtitle : ($shellIsApproved
-    ? 'Kelola kegiatan lingkungan, verifikasi bukti kehadiran, dan kode voucher mitra.'
-    : 'Lengkapi profil bisnis dan pantau verifikasi pengajuan sebelum mengelola kegiatan dan reward.');
+  ? 'Kelola kegiatan lingkungan, verifikasi bukti kehadiran, dan kode voucher mitra.'
+  : 'Lengkapi profil bisnis dan pantau verifikasi pengajuan sebelum mengelola kegiatan dan reward.');
 
-$navClass = static fn (bool $isActive): string => $isActive
-    ? 'flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-forest text-white text-sm font-semibold shadow-2xs transition-all'
-    : 'flex items-center justify-between px-3.5 py-2.5 rounded-xl text-ink/80 hover:text-ink hover:bg-bento text-sm font-medium transition-colors group';
+$navClass = static fn(bool $isActive): string => $isActive
+  ? 'flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-forest text-white text-sm font-semibold shadow-2xs transition-all'
+  : 'flex items-center justify-between px-3.5 py-2.5 rounded-xl text-ink/80 hover:text-ink hover:bg-bento text-sm font-medium transition-colors group';
 
-$iconClass = static fn (bool $isActive): string => $isActive
-    ? 'w-5 h-5 text-lime-accent shrink-0'
-    : 'w-5 h-5 text-muted group-hover:text-forest shrink-0 transition-colors';
+$iconClass = static fn(bool $isActive): string => $isActive
+  ? 'w-5 h-5 text-lime-accent shrink-0'
+  : 'w-5 h-5 text-muted group-hover:text-forest shrink-0 transition-colors';
 ?>
 <div class="fixed inset-0 hero-grid-bg pointer-events-none z-0" aria-hidden="true"></div>
 
@@ -77,13 +77,13 @@ $iconClass = static fn (bool $isActive): string => $isActive
   class="fixed inset-y-0 left-0 z-40 lg:z-30 w-64 bg-white border-r border-slate-200 flex flex-col justify-between transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-in-out">
   <div class="flex-1 flex flex-col min-h-0">
     <div class="h-20 px-6 flex items-center justify-between border-b border-slate-200 shrink-0">
-      <a href="/index.php" class="inline-flex items-center gap-2.5 group focus:outline-none">
-        <div class="w-9 h-9 rounded-xl bg-forest flex items-center justify-center shadow-xs group-hover:bg-forest-hover transition-colors">
-          <svg class="w-5 h-5 text-lime-accent" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            <path d="M17.657 4.343a1 1 0 0 1 .282.905c-.445 3.116-1.89 5.792-4.293 7.826a11.95 11.95 0 0 1-4.889 2.464l-1.343 1.343a1 1 0 1 1-1.414-1.414l1.39-1.39C6.122 10.618 7.51 6.72 10.757 4.62c1.995-1.29 4.44-1.577 6.9-.277ZM11.83 6.302c-2.31 1.494-3.368 4.19-2.592 6.817a9.957 9.957 0 0 0 3.12-1.768c1.9-1.608 3.105-3.733 3.553-6.212-1.454-.216-2.856.37-4.08 1.163Z" />
-            <path d="M13.5 18.75a.75.75 0 0 0 0-1.5H9.75a.75.75 0 0 0 0 1.5h3.75Z" />
-          </svg>
-        </div>
+      <a
+        href="/index.php"
+        class="flex items-center gap-2.5 group focus:outline-none">
+        <img
+          class="w-8 h-8 sm:w-9 sm:h-9 rounded-lg object-cover group-hover:scale-105 transition-transform"
+          src="<?= asset('images/logos/green-to-lime.webp') ?>"
+          alt="Logo Terranova" />
         <span class="text-xl font-extrabold tracking-tight text-ink">Terranova</span>
       </a>
 
