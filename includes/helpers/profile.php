@@ -13,7 +13,8 @@ if (!function_exists('profile_avatar_url')) {
         }
 
         $clean = trim($path);
-        if (str_starts_with($clean, 'http://') || str_starts_with($clean, 'https://') || str_starts_with($clean, '/')) {
+        // Kalau udah berupa link http/https atau path dari root (/), langsung balikin apa adanya
+        if (preg_match('#^https?://#i', $clean) || str_starts_with($clean, '/')) {
             return $clean;
         }
 

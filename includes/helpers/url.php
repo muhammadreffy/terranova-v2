@@ -49,9 +49,14 @@ if (!function_exists('base_url')) {
 }
 
 if (!function_exists('asset')) {
-    // Helper khusus buat manggil file di dalam folder public/assets/
+    // Helper buat manggil file di folder public/assets/, kalau link eksternal (http/https) langsung balikin aja
     function asset(string $path): string
     {
-        return base_url('assets/' . ltrim($path, '/'));
+        $clean = trim($path);
+        if (preg_match('#^https?://#i', $clean)) {
+            return $clean;
+        }
+
+        return base_url('assets/' . ltrim($clean, '/'));
     }
 }

@@ -37,7 +37,8 @@ if ($bizInitials === '') {
 $rawBizLogo = trim((string) ($shellAppData['logo'] ?? ''));
 $bizLogoUrl = null;
 if ($rawBizLogo !== '') {
-  if (str_starts_with($rawBizLogo, 'http://') || str_starts_with($rawBizLogo, 'https://')) {
+  // Kalau logo pakai URL eksternal (http/https), langsung pakai tanpa cek file di disk
+  if (preg_match('#^https?://#i', $rawBizLogo)) {
     $bizLogoUrl = $rawBizLogo;
   } else {
     $relativeLogoPath = ltrim($rawBizLogo, '/');
