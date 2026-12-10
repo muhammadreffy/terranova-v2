@@ -16,6 +16,7 @@ $kpi = is_array($kpiSummary ?? null) ? $kpiSummary : [
     'total_users'                  => 0,
     'volunteer_count'              => 0,
     'partner_count'                => 0,
+    'admin_count'                  => 0,
     'total_points_balance'         => 0,
     'pending_events'               => 0,
     'published_events'             => 0,
@@ -84,7 +85,7 @@ require __DIR__ . '/../partials/dashboard/admin-shell-start.php';
             <?= e(number_format((int) $kpi['total_users'], 0, ',', '.')) ?> Akun
           </div>
           <p class="mt-1 text-xs text-muted">
-            <?= e(number_format((int) $kpi['volunteer_count'], 0, ',', '.')) ?> Volunteer • <?= e(number_format((int) $kpi['partner_count'], 0, ',', '.')) ?> Mitra Terverifikasi
+            <?= e(number_format((int) $kpi['volunteer_count'], 0, ',', '.')) ?> Volunteer • <?= e(number_format((int) $kpi['partner_count'], 0, ',', '.')) ?> Mitra Terverifikasi • <?= e(number_format((int) ($kpi['admin_count'] ?? 0), 0, ',', '.')) ?> Admin
           </p>
         </div>
       </div>

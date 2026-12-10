@@ -49,6 +49,7 @@ class AdminDashboardRepository
                 COUNT(*) AS `total_users`,
                 COALESCE(SUM(CASE WHEN `r`.`name` = 'User' THEN 1 ELSE 0 END), 0) AS `volunteer_count`,
                 COALESCE(SUM(CASE WHEN `r`.`name` = 'Partner' THEN 1 ELSE 0 END), 0) AS `partner_count`,
+                COALESCE(SUM(CASE WHEN `r`.`name` = 'Admin' THEN 1 ELSE 0 END), 0) AS `admin_count`,
                 COALESCE(SUM(`u`.`points_balance`), 0) AS `total_points_balance`
              FROM `users` AS `u`
              INNER JOIN `roles` AS `r` ON `r`.`id` = `u`.`role_id`"
@@ -93,6 +94,7 @@ class AdminDashboardRepository
             'total_users'                  => (int) ($userStats['total_users'] ?? 0),
             'volunteer_count'              => (int) ($userStats['volunteer_count'] ?? 0),
             'partner_count'                => (int) ($userStats['partner_count'] ?? 0),
+            'admin_count'                  => (int) ($userStats['admin_count'] ?? 0),
             'total_points_balance'         => (int) ($userStats['total_points_balance'] ?? 0),
             'pending_events'               => (int) ($eventStats['pending_events'] ?? 0),
             'published_events'             => (int) ($eventStats['published_events'] ?? 0),
