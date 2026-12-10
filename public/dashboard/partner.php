@@ -171,6 +171,7 @@ $applicationRow    = $context['application'] ?? [];
 
 $partnerApplication = [
     'business_name'    => (string) ($profileRow['business_name'] ?? ''),
+    'logo'             => (string) ($profileRow['logo'] ?? ''),
     'description'      => (string) ($profileRow['description'] ?? ''),
     'address'          => (string) ($profileRow['address'] ?? ''),
     'village'          => (string) ($profileRow['village'] ?? ''),

@@ -282,7 +282,7 @@ class PartnerRepository
 
             // Kunci baris pengajuan dengan FOR UPDATE biar nggak bentrok kalau 2 admin proses bersamaan
             $stmtApp = $this->pdo->prepare(
-                'SELECT `id`, `status`
+                'SELECT `id`, `user_id`, `status`
                  FROM `partner_applications`
                  WHERE `id` = :id
                  LIMIT 1
@@ -362,7 +362,7 @@ class PartnerRepository
 
             // Kunci baris pengajuan dengan FOR UPDATE biar nggak bentrok kalau 2 admin proses bersamaan
             $stmtApp = $this->pdo->prepare(
-                'SELECT `id`, `status`
+                'SELECT `id`, `user_id`, `status`
                  FROM `partner_applications`
                  WHERE `id` = :id
                  LIMIT 1

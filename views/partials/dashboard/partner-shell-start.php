@@ -33,6 +33,23 @@ if ($bizInitials === '') {
     $bizInitials = 'MT';
 }
 
+// Ambil URL logo usaha kalau ada dan pastikan filenya beneran ada di disk biar nggak pecah
+$rawBizLogo = trim((string) ($shellAppData['logo'] ?? ''));
+$bizLogoUrl = null;
+if ($rawBizLogo !== '') {
+    if (str_starts_with($rawBizLogo, 'http://') || str_starts_with($rawBizLogo, 'https://')) {
+        $bizLogoUrl = $rawBizLogo;
+    } else {
+        $relativeLogoPath = ltrim($rawBizLogo, '/');
+        $logoDiskPath     = str_starts_with($relativeLogoPath, 'assets/')
+            ? dirname(__DIR__, 3) . '/public/' . $relativeLogoPath
+            : dirname(__DIR__, 3) . '/public/assets/' . $relativeLogoPath;
+        if (is_file($logoDiskPath)) {
+            $bizLogoUrl = profile_avatar_url($rawBizLogo);
+        }
+    }
+}
+
 $shellTitle    = is_string($topbarTitle ?? null) ? $topbarTitle : ($shellIsApproved ? 'Dasbor Mitra' : 'Pendaftaran Mitra Terranova');
 $shellSubtitle = is_string($topbarSubtitle ?? null) ? $topbarSubtitle : ($shellIsApproved
     ? 'Kelola kegiatan lingkungan, verifikasi bukti kehadiran, dan kode voucher mitra.'
@@ -197,9 +214,16 @@ $iconClass = static fn (bool $isActive): string => $isActive
   <div class="p-4 border-t border-slate-200 bg-slate-50">
     <div class="p-3 rounded-2xl bg-white border border-slate-200 shadow-2xs">
       <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-full bg-forest text-lime-accent flex items-center justify-center font-extrabold text-sm ring-2 ring-lime-accent shrink-0">
-          <?= e($bizInitials) ?>
-        </div>
+        <?php if ($bizLogoUrl !== null): ?>
+          <img
+            src="<?= e($bizLogoUrl) ?>"
+            alt="<?= e($bizDisplay) ?>"
+            class="w-10 h-10 rounded-full object-cover bg-white border border-slate-200 shrink-0" />
+        <?php else: ?>
+          <div class="w-10 h-10 rounded-full bg-forest text-lime-accent flex items-center justify-center font-extrabold text-sm ring-2 ring-lime-accent shrink-0">
+            <?= e($bizInitials) ?>
+          </div>
+        <?php endif; ?>
         <div class="min-w-0 flex-1">
           <div class="text-xs font-extrabold text-ink truncate">
             <?= e($bizDisplay) ?>

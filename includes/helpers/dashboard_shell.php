@@ -31,6 +31,7 @@ if (!function_exists('dashboard_partner_shell_data')) {
             'applicationStatus'  => $context['status'],
             'partnerApplication' => [
                 'business_name' => (string) ($profileRow['business_name'] ?? ''),
+                'logo'          => (string) ($profileRow['logo'] ?? ''),
             ],
             'partnerStats'       => $context['status'] === 'approved'
                 ? $partnerRepo->getPartnerActiveStats($partnerUserId)
