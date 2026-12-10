@@ -75,26 +75,21 @@ $currentTz   = (string) ($eventData['timezone'] ?? 'Asia/Jakarta');
         <label for="ev-image" class="block text-xs sm:text-sm font-bold text-ink mb-1.5">
           Gambar Utama Kegiatan <?= empty($isEditMode) ? '<span class="text-rose-600">*</span>' : '<span class="text-xs font-normal text-muted">(Opsional saat edit)</span>' ?>
         </label>
-        <?php if (!empty($eventData['image'])): ?>
-          <div class="mb-3 flex items-center gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200">
-            <img
-              src="<?= e(asset((string) $eventData['image'])) ?>"
-              alt="Banner kegiatan saat ini"
-              class="w-24 h-16 rounded-lg object-cover border border-slate-200 shrink-0" />
-            <div class="text-xs text-muted">
-              <div class="font-bold text-ink">Gambar saat ini tersimpan</div>
-              <div>Unggah file baru jika ingin menggantinya (JPG/PNG/WEBP, maks. 2 MB).</div>
-            </div>
-          </div>
-        <?php endif; ?>
         <input
           id="ev-image"
           name="image"
           type="file"
           accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+          data-image-preview-input="ev-image-preview"
           <?= empty($isEditMode) ? 'required' : '' ?>
           class="w-full px-4 py-2.5 rounded-xl bg-white border <?= !empty($errors['image']) ? 'border-rose-400' : 'border-slate-200' ?> text-xs sm:text-sm text-ink file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-bento file:text-forest hover:file:bg-lime-accent/40 cursor-pointer" />
         <p class="mt-1 text-[11px] text-muted">Format JPG, JPEG, PNG, atau WEBP (maks. 2 MB).</p>
+        <div
+          id="ev-image-preview"
+          data-image-preview-box
+          data-initial-src="<?= !empty($eventData['image']) ? e(asset((string) $eventData['image'])) : '' ?>"
+          data-initial-alt="Banner kegiatan saat ini"
+          class="hidden"></div>
         <?php if (!empty($errors['image'])): ?>
           <p class="mt-1 text-xs font-medium text-rose-600"><?= e((string) $errors['image']) ?></p>
         <?php endif; ?>

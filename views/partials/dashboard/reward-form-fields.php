@@ -321,6 +321,7 @@ $valFeatured = array_key_exists('is_featured', $old)
       name="image"
       <?= $isEdit ? '' : 'required' ?>
       accept=".jpg,.jpeg,.png,.webp"
+      data-image-preview-input="rw-image-preview"
       class="block w-full px-3 py-2 rounded-xl bg-white border <?= isset($errs['image']) ? 'border-rose-400' : 'border-slate-200' ?> text-xs text-muted file:mr-3 file:py-1 file:px-3 file:rounded-lg file:border file:border-slate-200 file:text-xs file:font-semibold file:bg-bento file:text-forest hover:file:bg-lime-accent/40 cursor-pointer" />
     <?php if (isset($errs['image'])): ?>
       <p class="mt-1 text-xs font-medium text-rose-600"><?= e((string) $errs['image']) ?></p>
@@ -328,12 +329,12 @@ $valFeatured = array_key_exists('is_featured', $old)
       <p class="mt-1 text-[11px] text-muted">Format JPG, JPEG, PNG, atau WEBP (maks. 2 MB).</p>
     <?php endif; ?>
 
-    <?php if ($isEdit && !empty($rw['image'])): ?>
-      <div class="mt-2 flex items-center gap-3">
-        <img src="<?= e(asset((string) $rw['image'])) ?>" alt="Preview" class="w-16 h-12 rounded-lg object-cover border border-slate-200" />
-        <span class="text-[11px] text-muted">Gambar saat ini</span>
-      </div>
-    <?php endif; ?>
+    <div
+      id="rw-image-preview"
+      data-image-preview-box
+      data-initial-src="<?= ($isEdit && !empty($rw['image'])) ? e(asset((string) $rw['image'])) : '' ?>"
+      data-initial-alt="Gambar reward saat ini"
+      class="hidden"></div>
   </div>
 
   <?php if ($isEdit): ?>

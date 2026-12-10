@@ -66,7 +66,9 @@ require __DIR__ . '/../partials/dashboard/volunteer-shell-start.php';
                 <img
                   src="<?= e($heroAvatarUrl) ?>"
                   alt="<?= e((string) $ov['display_name']) ?>"
-                  class="w-full h-full rounded-2xl object-cover" />
+                  data-lightbox-src="<?= e($heroAvatarUrl) ?>"
+                  data-lightbox-title="<?= e((string) $ov['display_name']) ?>"
+                  class="w-full h-full rounded-2xl object-cover cursor-zoom-in hover:opacity-90 transition" />
               <?php else: ?>
                 <?= e((string) $ov['initials']) ?>
               <?php endif; ?>

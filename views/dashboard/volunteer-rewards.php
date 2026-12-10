@@ -116,7 +116,9 @@ require __DIR__ . '/../partials/dashboard/volunteer-shell-start.php';
                   <img
                     src="<?= e(asset((string) $rw['image'])) ?>"
                     alt="<?= e((string) ($rw['name'] ?? '-')) ?>"
-                    class="w-full h-44 object-cover bg-bento" />
+                    data-lightbox-src="<?= e(asset((string) $rw['image'])) ?>"
+                    data-lightbox-title="<?= e((string) ($rw['name'] ?? 'Reward')) ?>"
+                    class="w-full h-44 object-cover bg-bento cursor-zoom-in hover:opacity-90 transition" />
                 <?php else: ?>
                   <div class="w-full h-44 bg-bento flex items-center justify-center text-xs font-semibold text-muted">
                     Reward Terranova

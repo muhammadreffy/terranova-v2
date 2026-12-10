@@ -127,7 +127,14 @@ require __DIR__ . '/../partials/dashboard/admin-shell-start.php';
                 type="file"
                 name="image"
                 accept=".jpg,.jpeg,.png,.webp"
+                data-image-preview-input="lvl-img-preview"
                 class="block w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs text-muted file:mr-3 file:py-1 file:px-3 file:rounded-lg file:border file:border-slate-200 file:text-xs file:font-semibold file:bg-bento file:text-forest cursor-pointer" />
+              <div
+                id="lvl-img-preview"
+                data-image-preview-box
+                data-initial-src="<?= !empty($editLvl['image']) ? e(asset((string) $editLvl['image'])) : '' ?>"
+                data-initial-alt="Ikon level saat ini"
+                class="hidden"></div>
             </div>
 
             <div>
@@ -387,7 +394,19 @@ require __DIR__ . '/../partials/dashboard/admin-shell-start.php';
 
             <div>
               <label for="bdg-img" class="block text-xs font-bold text-ink mb-1.5">Ikon Badge <span class="text-muted font-normal">(Opsional)</span></label>
-              <input id="bdg-img" type="file" name="image" accept=".jpg,.jpeg,.png,.webp" class="block w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs text-muted file:mr-3 file:py-1 file:px-3 file:rounded-lg file:border file:border-slate-200 file:text-xs file:font-semibold file:bg-bento file:text-forest cursor-pointer" />
+              <input
+                id="bdg-img"
+                type="file"
+                name="image"
+                accept=".jpg,.jpeg,.png,.webp"
+                data-image-preview-input="bdg-img-preview"
+                class="block w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs text-muted file:mr-3 file:py-1 file:px-3 file:rounded-lg file:border file:border-slate-200 file:text-xs file:font-semibold file:bg-bento file:text-forest cursor-pointer" />
+              <div
+                id="bdg-img-preview"
+                data-image-preview-box
+                data-initial-src="<?= !empty($editBdg['image']) ? e(asset((string) $editBdg['image'])) : '' ?>"
+                data-initial-alt="Ikon badge saat ini"
+                class="hidden"></div>
             </div>
 
             <?php if ($editBdg === null): ?>

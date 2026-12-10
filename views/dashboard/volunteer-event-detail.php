@@ -49,7 +49,9 @@ require __DIR__ . '/../partials/dashboard/volunteer-shell-start.php';
         <img
           src="<?= e(asset((string) $ev['image'])) ?>"
           alt="<?= e((string) ($ev['title'] ?? '-')) ?>"
-          class="w-full h-64 sm:h-80 object-cover bg-bento" />
+          data-lightbox-src="<?= e(asset((string) $ev['image'])) ?>"
+          data-lightbox-title="<?= e((string) ($ev['title'] ?? 'Banner Kegiatan')) ?>"
+          class="w-full h-64 sm:h-80 object-cover bg-bento cursor-zoom-in hover:opacity-90 transition" />
       <?php endif; ?>
 
       <div class="p-6 sm:p-8 space-y-6">

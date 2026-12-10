@@ -102,7 +102,9 @@ require __DIR__ . '/../partials/dashboard/volunteer-shell-start.php';
                   <img
                     src="<?= e(asset((string) $row['event_image'])) ?>"
                     alt="<?= e($evTitle) ?>"
-                    class="w-20 h-16 rounded-xl object-cover border border-slate-200 shrink-0 hidden sm:block" />
+                    data-lightbox-src="<?= e(asset((string) $row['event_image'])) ?>"
+                    data-lightbox-title="<?= e($evTitle) ?>"
+                    class="w-20 h-16 rounded-xl object-cover border border-slate-200 shrink-0 hidden sm:block cursor-zoom-in hover:opacity-90 transition" />
                 <?php endif; ?>
 
                 <div class="min-w-0">
@@ -254,8 +256,15 @@ require __DIR__ . '/../partials/dashboard/volunteer-shell-start.php';
                         name="proof_file"
                         required
                         accept=".jpg,.jpeg,.png,.webp,.pdf"
+                        data-image-preview-input="proof-file-preview-<?= $regId ?>"
                         class="block w-full text-xs text-muted file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border file:border-slate-200 file:text-xs file:font-semibold file:bg-bento file:text-forest hover:file:bg-lime-accent/40 cursor-pointer" />
                       <p class="text-[11px] text-muted">Format: JPG, JPEG, PNG, WEBP, atau PDF (Maks. 5 MB).</p>
+                      <div
+                        id="proof-file-preview-<?= $regId ?>"
+                        data-image-preview-box
+                        data-initial-src=""
+                        data-initial-alt="Pratinjau bukti kehadiran"
+                        class="hidden"></div>
                     </div>
 
                     <button

@@ -109,7 +109,9 @@ require __DIR__ . '/../partials/dashboard/volunteer-shell-start.php';
                   <img
                     src="<?= e(asset((string) $ev['image'])) ?>"
                     alt="<?= e($evTitle) ?>"
-                    class="w-full h-44 object-cover bg-bento" />
+                    data-lightbox-src="<?= e(asset((string) $ev['image'])) ?>"
+                    data-lightbox-title="<?= e($evTitle) ?>"
+                    class="w-full h-44 object-cover bg-bento cursor-zoom-in hover:opacity-90 transition" />
                 <?php else: ?>
                   <div class="w-full h-44 bg-bento flex items-center justify-center text-xs font-semibold text-muted">
                     Kegiatan Terranova

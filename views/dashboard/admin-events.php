@@ -103,7 +103,9 @@ require __DIR__ . '/../partials/dashboard/admin-shell-start.php';
                   <img
                     src="<?= e(asset((string) $ev['image'])) ?>"
                     alt="<?= e($evTitle) ?>"
-                    class="w-20 h-16 rounded-xl object-cover border border-slate-200 shrink-0 hidden sm:block" />
+                    data-lightbox-src="<?= e(asset((string) $ev['image'])) ?>"
+                    data-lightbox-title="<?= e($evTitle) ?>"
+                    class="w-20 h-16 rounded-xl object-cover border border-slate-200 shrink-0 hidden sm:block cursor-zoom-in hover:opacity-90 transition" />
                 <?php endif; ?>
 
                 <div class="min-w-0">

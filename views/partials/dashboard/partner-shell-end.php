@@ -14,6 +14,7 @@ if (!empty($pageModalsHtml)) {
     echo $pageModalsHtml;
 }
 require __DIR__ . '/delete-confirm-modal.php';
+require __DIR__ . '/image-lightbox-modal.php';
 if (!empty($authModal)) {
     require __DIR__ . '/../auth-status-modal.php';
 }

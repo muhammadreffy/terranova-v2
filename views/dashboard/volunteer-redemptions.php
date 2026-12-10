@@ -96,7 +96,9 @@ require __DIR__ . '/../partials/dashboard/volunteer-shell-start.php';
                   <img
                     src="<?= e(asset((string) $it['reward_image_snapshot'])) ?>"
                     alt="<?= e($rwName) ?>"
-                    class="w-20 h-16 rounded-xl object-cover border border-slate-200 shrink-0 hidden sm:block" />
+                    data-lightbox-src="<?= e(asset((string) $it['reward_image_snapshot'])) ?>"
+                    data-lightbox-title="<?= e($rwName) ?>"
+                    class="w-20 h-16 rounded-xl object-cover border border-slate-200 shrink-0 hidden sm:block cursor-zoom-in hover:opacity-90 transition" />
                 <?php endif; ?>
 
                 <div class="min-w-0 space-y-1">

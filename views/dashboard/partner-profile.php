@@ -41,7 +41,12 @@ require __DIR__ . '/../partials/dashboard/partner-shell-start.php';
     <section class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 space-y-6">
       <div class="flex items-center gap-4 pb-5 border-b border-slate-100">
         <?php if ($logoUrl !== null): ?>
-          <img src="<?= e($logoUrl) ?>" alt="<?= e((string) ($pp['business_name'] ?? 'Logo')) ?>" class="w-16 h-16 rounded-2xl object-cover border border-slate-200 shrink-0" />
+          <img
+            src="<?= e($logoUrl) ?>"
+            alt="<?= e((string) ($pp['business_name'] ?? 'Logo')) ?>"
+            data-lightbox-src="<?= e($logoUrl) ?>"
+            data-lightbox-title="<?= e((string) ($pp['business_name'] ?? 'Logo Mitra')) ?>"
+            class="w-16 h-16 rounded-2xl object-cover border border-slate-200 shrink-0 cursor-zoom-in hover:opacity-90 transition" />
         <?php else: ?>
           <div class="w-16 h-16 rounded-2xl bg-forest text-lime-accent flex items-center justify-center font-extrabold text-xl shrink-0"><?= e($bizInit) ?></div>
         <?php endif; ?>

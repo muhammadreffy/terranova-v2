@@ -47,7 +47,9 @@ require __DIR__ . '/../partials/dashboard/admin-shell-start.php';
           <img
             src="<?= e($logoUrl) ?>"
             alt="<?= e((string) ($pp['business_name'] ?? 'Logo Mitra')) ?>"
-            class="w-14 h-14 rounded-2xl object-cover border border-slate-200 shrink-0" />
+            data-lightbox-src="<?= e($logoUrl) ?>"
+            data-lightbox-title="<?= e((string) ($pp['business_name'] ?? 'Logo Mitra')) ?>"
+            class="w-14 h-14 rounded-2xl object-cover border border-slate-200 shrink-0 cursor-zoom-in hover:opacity-90 transition" />
         <?php else: ?>
           <div class="w-14 h-14 rounded-2xl bg-bento text-forest flex items-center justify-center font-extrabold text-lg shrink-0">
             MT
@@ -112,10 +114,17 @@ require __DIR__ . '/../partials/dashboard/admin-shell-start.php';
               type="file"
               name="logo"
               accept=".jpg,.jpeg,.png,.webp"
+              data-image-preview-input="admin-partner-logo-preview"
               class="block w-full px-3 py-2 rounded-xl bg-white border <?= isset($errors['logo']) ? 'border-rose-400' : 'border-slate-200' ?> text-xs text-muted file:mr-3 file:py-1 file:px-3 file:rounded-lg file:border file:border-slate-200 file:text-xs file:font-semibold file:bg-bento file:text-forest hover:file:bg-lime-accent/40 cursor-pointer" />
             <?php if (isset($errors['logo'])): ?>
               <p class="mt-1 text-xs font-medium text-rose-600"><?= e((string) $errors['logo']) ?></p>
             <?php endif; ?>
+            <div
+              id="admin-partner-logo-preview"
+              data-image-preview-box
+              data-initial-src="<?= e((string) ($logoUrl ?? '')) ?>"
+              data-initial-alt="<?= e((string) ($pp['business_name'] ?? 'Logo Mitra')) ?>"
+              class="hidden"></div>
             <?php if ($logoUrl !== null): ?>
               <label class="mt-2 inline-flex items-center gap-2 text-xs text-rose-700 font-semibold cursor-pointer">
                 <input type="checkbox" name="remove_logo" value="1" class="rounded border-slate-300 text-rose-600 focus:ring-rose-500" />

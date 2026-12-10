@@ -47,7 +47,9 @@ require __DIR__ . '/../partials/dashboard/volunteer-shell-start.php';
           <img
             src="<?= e($avatarUrl) ?>"
             alt="<?= e((string) ($ov['display_name'] ?? 'Volunteer')) ?>"
-            class="w-16 h-16 rounded-2xl object-cover border border-slate-200 shrink-0" />
+            data-lightbox-src="<?= e($avatarUrl) ?>"
+            data-lightbox-title="<?= e((string) ($ov['display_name'] ?? 'Foto Profil Volunteer')) ?>"
+            class="w-16 h-16 rounded-2xl object-cover border border-slate-200 shrink-0 cursor-zoom-in hover:opacity-90 transition" />
         <?php else: ?>
           <div class="w-16 h-16 rounded-2xl bg-forest text-lime-accent flex items-center justify-center font-extrabold text-xl shrink-0">
             <?= e((string) ($ov['initials'] ?? 'VL')) ?>
@@ -159,12 +161,19 @@ require __DIR__ . '/../partials/dashboard/volunteer-shell-start.php';
               type="file"
               name="profile_photo"
               accept=".jpg,.jpeg,.png,.webp"
+              data-image-preview-input="volunteer-profile-photo-preview"
               class="block w-full px-3 py-2 rounded-xl bg-white border <?= isset($errors['profile_photo']) ? 'border-rose-400' : 'border-slate-200' ?> text-xs text-muted file:mr-3 file:py-1 file:px-3 file:rounded-lg file:border file:border-slate-200 file:text-xs file:font-semibold file:bg-bento file:text-forest hover:file:bg-lime-accent/40 cursor-pointer" />
             <?php if (isset($errors['profile_photo'])): ?>
               <p class="mt-1 text-xs font-medium text-rose-600"><?= e((string) $errors['profile_photo']) ?></p>
             <?php else: ?>
               <p class="mt-1 text-[11px] text-muted">Format JPG, JPEG, PNG, atau WEBP (maks. 2 MB).</p>
             <?php endif; ?>
+            <div
+              id="volunteer-profile-photo-preview"
+              data-image-preview-box
+              data-initial-src="<?= e((string) ($avatarUrl ?? '')) ?>"
+              data-initial-alt="Foto profil saat ini"
+              class="hidden"></div>
 
             <?php if ($avatarUrl !== null): ?>
               <label class="mt-2 inline-flex items-center gap-2 text-xs text-rose-700 font-semibold cursor-pointer">
