@@ -44,8 +44,8 @@ $currentScript = basename((string) ($_SERVER['SCRIPT_NAME'] ?? 'index.php'));
                 href="/index.php"
                 class="<?= $currentScript === 'index.php' ? 'text-forest font-bold' : '' ?> hover:text-forest transition-colors">Beranda</a>
             <a
-                href="/about.php"
-                class="<?= $currentScript === 'about.php' ? 'text-forest font-bold' : '' ?> hover:text-forest transition-colors">Tentang</a>
+                href="#"
+                class="hover:text-forest transition-colors">Tentang</a>
             <a href="/index.php#cara-kerja" class="hover:text-forest transition-colors">Cara Kerja</a>
             <a href="/index.php#fitur" class="hover:text-forest transition-colors">Fitur</a>
             <a href="/index.php#ekosistem" class="hover:text-forest transition-colors">Ekosistem</a>

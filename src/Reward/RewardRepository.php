@@ -23,7 +23,6 @@ class RewardRepository
         'partner_location',
         'digital_voucher',
         'pickup_point',
-        'delivery',
     ];
 
     private PDO $pdo;

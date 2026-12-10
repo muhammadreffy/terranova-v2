@@ -107,7 +107,7 @@
                 </h3>
                 <ul class="space-y-2.5 text-xs sm:text-sm text-white/65">
                     <li>
-                        <a href="/about.php" class="hover:text-white transition-colors">Tentang Terranova</a>
+                        <a href="#" class="hover:text-white transition-colors">Tentang Terranova</a>
                     </li>
                     <li>
                         <a href="/index.php#ekosistem" class="hover:text-white transition-colors">Visi &amp; Misi</a>

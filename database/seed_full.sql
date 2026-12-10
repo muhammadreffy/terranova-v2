@@ -37,8 +37,8 @@ SELECT 'admin', `id` FROM `roles` WHERE `name` = 'Admin';
 -- =============================================================================
 
 INSERT INTO `levels` (`id`, `name`, `description`, `image`, `min_total_points`, `is_active`) VALUES
-(1, 'Tunas Hijau', 'Langkah awal relawan baru dalam memulai kebiasaan peduli lingkungan.', 'levels/level-1.png', 0, 1),
-(2, 'Sahabat Alam', 'Aktif berpartisipasi dalam aksi nyata dan menjaga kelestarian sekitar.', 'levels/level-2.png', 200, 1)
+(1, 'Tunas Hijau', 'Langkah awal relawan baru dalam memulai kebiasaan peduli lingkungan.', 'https://images.unsplash.com/photo-1501004318641-b39e6451bec6?auto=format&fit=crop&w=400&q=80', 0, 1),
+(2, 'Sahabat Alam', 'Aktif berpartisipasi dalam aksi nyata dan menjaga kelestarian sekitar.', 'https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?auto=format&fit=crop&w=400&q=80', 200, 1)
 ON DUPLICATE KEY UPDATE
     `name` = VALUES(`name`),
     `description` = VALUES(`description`),
@@ -427,10 +427,10 @@ LIMIT 1;
 
 -- 1. Master Level (Tunas Hijau, Sahabat Alam, Penggerak Hijau, Penjaga Bumi)
 INSERT INTO `levels` (`id`, `name`, `description`, `image`, `min_total_points`, `is_active`) VALUES
-(1, 'Tunas Hijau', 'Langkah awal relawan baru dalam memulai kebiasaan peduli lingkungan.', 'levels/level-1.png', 0, 1),
-(2, 'Sahabat Alam', 'Aktif berpartisipasi dalam aksi nyata dan menjaga kelestarian sekitar.', 'levels/level-2.png', 200, 1),
-(3, 'Penggerak Hijau', 'Konsisten menginspirasi komunitas lewat kegiatan lingkungan berkelanjutan.', 'levels/level-3.png', 500, 1),
-(4, 'Penjaga Bumi', 'Relawan teladan dengan kontribusi tinggi untuk kelestarian bumi.', 'levels/level-4.png', 1000, 1)
+(1, 'Tunas Hijau', 'Langkah awal relawan baru dalam memulai kebiasaan peduli lingkungan.', 'https://images.unsplash.com/photo-1501004318641-b39e6451bec6?auto=format&fit=crop&w=400&q=80', 0, 1),
+(2, 'Sahabat Alam', 'Aktif berpartisipasi dalam aksi nyata dan menjaga kelestarian sekitar.', 'https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?auto=format&fit=crop&w=400&q=80', 200, 1),
+(3, 'Penggerak Hijau', 'Konsisten menginspirasi komunitas lewat kegiatan lingkungan berkelanjutan.', 'https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=400&q=80', 500, 1),
+(4, 'Penjaga Bumi', 'Relawan teladan dengan kontribusi tinggi untuk kelestarian bumi.', 'https://images.unsplash.com/photo-1518531933037-91b2f5f229cc?auto=format&fit=crop&w=400&q=80', 1000, 1)
 ON DUPLICATE KEY UPDATE
     `name`             = VALUES(`name`),
     `description`      = VALUES(`description`),
@@ -467,9 +467,9 @@ ON DUPLICATE KEY UPDATE
     `is_active`   = VALUES(`is_active`);
 
 INSERT INTO `badges` (`id`, `category_id`, `name`, `description`, `image`, `criteria_logic`, `is_active`) VALUES
-(1, 1, 'Langkah Pertama', 'Berhasil menyelesaikan 1 kegiatan lingkungan pertamamu di Terranova.', 'badges/langkah-pertama.png', 'AND', 1),
-(2, 2, 'Pejuang Hijau 200 Poin', 'Berhasil mengumpulkan akumulasi 200 poin Earn dari aksi lingkungan.', 'badges/pejuang-hijau-200.png', 'AND', 1),
-(3, 1, 'Sahabat Penghijauan Kota', 'Berhasil menyelesaikan minimal 1 kegiatan pada kategori Penghijauan Kota.', 'badges/sahabat-penghijauan.png', 'AND', 1)
+(1, 1, 'Langkah Pertama', 'Berhasil menyelesaikan 1 kegiatan lingkungan pertamamu di Terranova.', 'https://images.unsplash.com/photo-1466692476868-aef1dfb1e735?auto=format&fit=crop&w=400&q=80', 'AND', 1),
+(2, 2, 'Pejuang Hijau 200 Poin', 'Berhasil mengumpulkan akumulasi 200 poin Earn dari aksi lingkungan.', 'https://images.unsplash.com/photo-1559027615-cd4628902d4a?auto=format&fit=crop&w=400&q=80', 'AND', 1),
+(3, 1, 'Sahabat Penghijauan Kota', 'Berhasil menyelesaikan minimal 1 kegiatan pada kategori Penghijauan Kota.', 'https://images.unsplash.com/photo-1618477461853-cf6ed80faba5?auto=format&fit=crop&w=400&q=80', 'AND', 1)
 ON DUPLICATE KEY UPDATE
     `category_id`    = VALUES(`category_id`),
     `name`           = VALUES(`name`),

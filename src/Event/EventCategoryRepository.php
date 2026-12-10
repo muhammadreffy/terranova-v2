@@ -150,6 +150,17 @@ class EventCategoryRepository
             throw new RuntimeException('Kategori ini sudah terhubung ke kegiatan sehingga tidak dapat dihapus. Nonaktifkan saja bila tidak ingin dipakai lagi.');
         }
 
+        // Cek juga apakah kategori ini masih dipakai sebagai syarat badge biar nggak kena error foreign key
+        $stmtBadgeCrit = $this->pdo->prepare(
+            'SELECT COUNT(*) AS `total` FROM `badge_criteria` WHERE `event_category_id` = :id'
+        );
+        $stmtBadgeCrit->execute(['id' => $id]);
+        $usedByBadgeCount = (int) (($stmtBadgeCrit->fetch()['total'] ?? 0));
+
+        if ($usedByBadgeCount > 0) {
+            throw new RuntimeException('Kategori ini masih dipakai sebagai kriteria badge sehingga tidak dapat dihapus. Nonaktifkan saja bila tidak ingin dipakai lagi.');
+        }
+
         $stmtDel = $this->pdo->prepare('DELETE FROM `event_categories` WHERE `id` = :id');
         $stmtDel->execute(['id' => $id]);
     }

@@ -245,10 +245,10 @@ class VolunteerDashboardRepository
         $stmtCatDone = $this->pdo->prepare(
             "SELECT COUNT(DISTINCT `er`.`id`) AS `total`
              FROM `event_registrations` AS `er`
-             INNER JOIN `event_category_event` AS `ece` ON `ece`.`event_id` = `er`.`event_id`
+             INNER JOIN `event_category` AS `ec` ON `ec`.`event_id` = `er`.`event_id`
              WHERE `er`.`user_id` = :user_id
                AND `er`.`status` = 'Completed'
-               AND `ece`.`event_category_id` = :cat_id"
+               AND `ec`.`category_id` = :cat_id"
         );
 
         $lockedTargets = [];

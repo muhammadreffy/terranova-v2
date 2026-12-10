@@ -23,7 +23,6 @@ if (!function_exists('reward_fulfillment_label')) {
             'partner_location' => 'Ambil / Tukar di Lokasi Mitra',
             'digital_voucher'  => 'Voucher Digital / Kode Online',
             'pickup_point'     => 'Titik Ambil Resmi Terranova',
-            'delivery'         => 'Pengiriman ke Alamat',
             default            => $method,
         };
     }

@@ -56,8 +56,14 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
             }
         } catch (RuntimeException $exception) {
             setFlashError($exception->getMessage(), $old);
+            redirect($action === 'update' && !empty($_POST['category_id'])
+                ? $redirectUrl . '?edit=' . (int) $_POST['category_id']
+                : $redirectUrl);
         } catch (Throwable) {
             setFlashError('Terjadi kesalahan sistem saat menyimpan kategori reward.', $old);
+            redirect($action === 'update' && !empty($_POST['category_id'])
+                ? $redirectUrl . '?edit=' . (int) $_POST['category_id']
+                : $redirectUrl);
         }
 
         redirect($redirectUrl);

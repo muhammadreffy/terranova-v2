@@ -52,7 +52,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
 
         try {
             if ($action === 'create_level') {
-                $imgPath = $uploadedImg ?? 'levels/level-1.png';
+                $imgPath = $uploadedImg ?? 'https://images.unsplash.com/photo-1501004318641-b39e6451bec6?auto=format&fit=crop&w=400&q=80';
                 $gamiRepo->createLevel($name, $desc !== '' ? $desc : null, $imgPath, (int) $minPts, $isActive);
                 setFlashSuccess('Level baru berhasil ditambahkan.');
             } else {
@@ -181,7 +181,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
                     throw new RuntimeException('Target kriteria (threshold) wajib berupa angka bulat > 0.');
                 }
 
-                $imgPath = $uploadedImg ?? 'badges/default-badge.png';
+                $imgPath = $uploadedImg ?? 'https://images.unsplash.com/photo-1466692476868-aef1dfb1e735?auto=format&fit=crop&w=400&q=80';
                 $gamiRepo->createBadgeWithInitialCriterion(
                     (int) $catId,
                     $name,

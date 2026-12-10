@@ -90,6 +90,7 @@ class GamificationRepository
              INNER JOIN `roles` AS `r` ON `r`.`id` = `u`.`role_id`
              LEFT JOIN `user_profiles` AS `up` ON `up`.`user_id` = `u`.`id`
              WHERE `r`.`name` = 'User'
+               AND `u`.`account_type` = 'personal'
              ORDER BY `display_name` ASC"
         );
         $stmt->execute();
