@@ -13,6 +13,10 @@ $shouldShowNavbar = isset($showNavbar) ? (bool) $showNavbar : empty($hideNavbar)
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <?php if (!empty($pageDescription)): ?>
+        <!-- Deskripsi singkat halaman buat SEO dan preview link -->
+        <meta name="description" content="<?= e((string) $pageDescription) ?>">
+    <?php endif; ?>
     <title><?= e($titleText) ?></title>
     <link rel="stylesheet" href="/assets/css/app.css">
 

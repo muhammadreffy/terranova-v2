@@ -24,8 +24,9 @@ if ($requestPath !== '/' && $requestPath !== '/index.php') {
 }
 
 // Landing page pakai navbar khusus di dalam hero, jadi navbar bawaan dimatikan
-$pageTitle  = $appName . ' — Environmental Action Gamification Platform';
-$showNavbar = false;
-$showFooter = true;
+$pageTitle       = $appName . ' — Every action for the environment deserves appreciation.';
+$pageDescription = 'Platform Environmental Action Gamification. Every action for the environment deserves appreciation — ikuti aksi hijau relawan, kumpulkan poin, naik level, dan tukarkan reward bersama mitra.';
+$showNavbar      = false;
+$showFooter      = true;
 
 require_once __DIR__ . '/../views/home/index.php';

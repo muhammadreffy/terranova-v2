@@ -12,6 +12,11 @@
                     <span class="text-lg font-extrabold tracking-tight text-white">Terranova</span>
                 </a>
 
+                <!-- Tagline singkat brand di footer biar konsisten sama hero -->
+                <p class="text-xs sm:text-sm text-white/65 max-w-sm leading-relaxed">
+                    Every action for the environment deserves appreciation.
+                </p>
+
                 <div class="space-y-2.5 pt-2 text-xs sm:text-sm text-white/70">
                     <a
                         href="mailto:halo@terranova.id"

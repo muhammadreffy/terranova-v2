@@ -196,10 +196,11 @@ require __DIR__ . '/../layouts/header.php';
                 </div>
             </div>
 
+            <!-- Eyebrow badge kategori platform di atas headline utama -->
             <div
-                class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-surface border border-black/10 shadow-2xs mb-7">
+                class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-surface border border-forest/15 shadow-2xs mb-7">
                 <svg
-                    class="w-3.5 h-3.5 text-forest"
+                    class="w-3.5 h-3.5 text-forest shrink-0"
                     viewBox="0 0 24 24"
                     fill="currentColor"
                     aria-hidden="true">
@@ -212,23 +213,19 @@ require __DIR__ . '/../layouts/header.php';
                     class="text-[11px] font-bold tracking-widest uppercase text-forest">ENVIRONMENTAL ACTION GAMIFICATION</span>
             </div>
 
+            <!-- Headline utama brand Terranova dengan aksen hijau di frasa kunci -->
             <h1
-                class="text-4xl sm:text-5xl md:text-[56px] font-extrabold tracking-tight text-ink leading-[1.14] max-w-3xl mx-auto">
-                Satu platform untuk
-                <span class="relative inline-block z-10">
-                    mengubah
-                    <span
-                        class="absolute left-0 right-0 bottom-1.5 h-3.5 bg-lime-accent -z-10 rounded-xs"
-                        aria-hidden="true"></span>
-                </span>
-                aksi lingkungan jadi apresiasi
+                class="text-4xl sm:text-5xl md:text-[54px] lg:text-[58px] font-extrabold tracking-tight text-ink leading-[1.12] max-w-3xl mx-auto">
+                Every action for the environment
+                <span class="text-forest underline decoration-lime-accent decoration-[5px] sm:decoration-[6px] underline-offset-4 sm:underline-offset-6">deserves appreciation.</span>
             </h1>
 
+            <!-- Subheading pendukung yang nyambung sama ekosistem relawan, mitra, poin, level, dan reward -->
             <p
                 class="mt-6 text-base sm:text-lg text-muted max-w-2xl mx-auto leading-relaxed font-normal">
-                Temukan kegiatan volunteer lingkungan, unggah bukti aksi nyata,
-                kumpulkan poin untuk naik level, dan tukarkan dengan berbagai
-                reward menarik dari mitra.
+                Wujudkan dampak nyata bersama relawan dan mitra komunitas hijau.
+                Ikuti aksi lingkungan, kumpulkan poin untuk naik level, dan
+                tukarkan dengan beragam reward menarik.
             </p>
 
             <div
